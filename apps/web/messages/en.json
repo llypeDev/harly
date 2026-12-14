@@ -10708,6 +10708,8 @@
       "empty": "No saved views yet. Set your filters, then save them here.",
       "saveCurrent": "Save the current filters as a view",
       "namePlaceholder": "For example: My open candidates",
+      "namePlaceholderReports": "For example: Last 12 months by conversion",
+      "namePlaceholderTasks": "For example: My overdue tasks",
       "save": "Save",
       "help": "Views are private to you. To share a list, send its link.",
       "saved": "Saved view \"{name}\"",

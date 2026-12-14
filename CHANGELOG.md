@@ -13,6 +13,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ## [Unreleased]
 
+### Added
+
+- **Saved report views and task queues.** **Reports** and **Tasks** now have the same **Views** menu as Candidates and the pipeline. On Reports, a view keeps the period and the sort of the source table, which is now also part of the page address. On Tasks, a view is a task queue: assignee, priority, status and due date. Views are private to each person, up to 25 per screen, and need the same permission as the page (`reports:read` or `tasks:read`). No database migration is needed.
+
 ### Fixed
 
 - The sign-up page no longer fails with "Something went wrong". Since 0.6.0 it crashed for every visitor, which blocked creating the first owner account after `/setup` and joining through an invite link.

@@ -9,6 +9,7 @@ import { getWorkspaceTimeZone } from "@/features/reports/canonical";
 import { resolveWindow } from "@/features/reports/window";
 import { normalizeReportRange } from "@/features/reports/ranges";
 import { ReportsDashboard } from "@/features/reports/ReportsDashboard";
+import { listMySavedViews } from "@/features/saved-views/data";
 import {
   getRolePermissions,
   getRolePolicy,
@@ -43,7 +44,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
   const rangeDays = normalizeReportRange(parsed);
 
   const workspaceId = context.organization.id;
-  const [data, permissions, diversity] = await Promise.all([
+  const [data, permissions, diversity, savedViews] = await Promise.all([
     getReportsData(rangeDays),
     getRolePermissions(workspaceId, context.roleKey),
     getWorkspaceTimeZone(workspaceId).then((timeZone) =>
@@ -53,7 +54,16 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
         actor: { scope: policy.scope },
       }),
     ),
+    listMySavedViews("reports"),
   ]);
 
-  return <ReportsDashboard data={data} diversity={diversity} canViewCandidates={permissions.includes("candidates:view")} canViewJobs={permissions.includes("jobs:view")} />;
+  return (
+    <ReportsDashboard
+      data={data}
+      diversity={diversity}
+      canViewCandidates={permissions.includes("candidates:view")}
+      canViewJobs={permissions.includes("jobs:view")}
+      savedViews={savedViews}
+    />
+  );
 }

@@ -10577,6 +10577,8 @@
       "empty": "Aún no hay vistas guardadas. Configura tus filtros y guárdalos aquí.",
       "saveCurrent": "Guardar los filtros actuales como vista",
       "namePlaceholder": "Por ejemplo: Mis candidatos abiertos",
+      "namePlaceholderReports": "Por ejemplo: Últimos 12 meses por conversión",
+      "namePlaceholderTasks": "Por ejemplo: Mis tareas vencidas",
       "save": "Guardar",
       "help": "Las vistas son privadas. Para compartir una lista, envía su enlace.",
       "saved": "Vista «{name}» guardada",

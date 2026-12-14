@@ -18,11 +18,19 @@ import {
 } from "./shared";
 import { toast } from "@/lib/notification-island/toast";
 
+/** An example name that fits what the screen filters. */
+const NAME_PLACEHOLDER_KEYS = {
+  candidates: "namePlaceholder",
+  pipeline: "namePlaceholder",
+  reports: "namePlaceholderReports",
+  tasks: "namePlaceholderTasks",
+} as const satisfies Record<SavedViewSurface, string>;
+
 /**
- * "Views" menu for the candidates directory and the pipeline: apply, save the
- * current filters, rename and delete the member's own saved views. The
- * filters live in the URL, so saving reads the address bar at click time
- * (the list mirrors its filters there as they change).
+ * "Views" menu for the candidates directory, the pipeline, reports and tasks:
+ * apply, save the current filters, rename and delete the member's own saved
+ * views. The filters live in the URL, so saving reads the address bar at
+ * click time (each screen mirrors its filters there as they change).
  */
 export function SavedViewsMenu({
   surface,
@@ -68,7 +76,7 @@ export function SavedViewsMenu({
     if (!renaming) return;
     setError(null);
     startTransition(async () => {
-      const result = await renameViewAction(renaming);
+      const result = await renameViewAction({ surface, ...renaming });
       if (!result.success) {
         setError(result.error);
         return;
@@ -81,7 +89,7 @@ export function SavedViewsMenu({
   function remove(view: SavedViewItem) {
     setError(null);
     startTransition(async () => {
-      const result = await deleteViewAction(view.id);
+      const result = await deleteViewAction({ surface, id: view.id });
       if (!result.success) {
         setError(result.error);
         return;
@@ -182,7 +190,7 @@ export function SavedViewsMenu({
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={MAX_SAVED_VIEW_NAME_LENGTH}
-              placeholder={t("namePlaceholder")}
+              placeholder={t(NAME_PLACEHOLDER_KEYS[surface])}
               className="h-8"
             />
             <Button

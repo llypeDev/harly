@@ -10577,6 +10577,8 @@
       "empty": "Ainda não há visualizações salvas. Defina seus filtros e salve-os aqui.",
       "saveCurrent": "Salvar os filtros atuais como uma visualização",
       "namePlaceholder": "Por exemplo: Meus candidatos abertos",
+      "namePlaceholderReports": "Por exemplo: Últimos 12 meses por conversão",
+      "namePlaceholderTasks": "Por exemplo: Minhas tarefas atrasadas",
       "save": "Salvar",
       "help": "As visualizações são privadas para você. Para compartilhar uma lista, envie o link dela.",
       "saved": "Visualização \"{name}\" salva",

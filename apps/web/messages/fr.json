@@ -10577,6 +10577,8 @@
       "empty": "Aucune vue enregistrée pour l’instant. Définissez vos filtres, puis enregistrez-les ici.",
       "saveCurrent": "Enregistrer les filtres actuels comme vue",
       "namePlaceholder": "Par exemple : Mes candidats ouverts",
+      "namePlaceholderReports": "Par exemple : 12 derniers mois par conversion",
+      "namePlaceholderTasks": "Par exemple : Mes tâches en retard",
       "save": "Enregistrer",
       "help": "Les vues sont privées. Pour partager une liste, envoyez son lien.",
       "saved": "Vue « {name} » enregistrée",

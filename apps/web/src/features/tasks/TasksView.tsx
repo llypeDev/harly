@@ -31,6 +31,8 @@ import {
 import { TASK_PRIORITIES, TASK_STATUSES } from "./shared";
 import type { TaskContextOptions } from "./TaskLinkFields";
 import { useOpenFromQuery } from "@/components/dashboard/use-open-from-query";
+import { SavedViewsMenu } from "@/features/saved-views/SavedViewsMenu";
+import type { SavedViewItem } from "@/features/saved-views/shared";
 
 type Member = { id: string; name: string; image: string | null };
 type View = "list" | "board";
@@ -57,6 +59,7 @@ export function TasksView({
   members,
   contextOptions,
   currentUserId,
+  savedViews,
 }: {
   tasks: TaskItem[];
   members: Member[];
@@ -64,6 +67,8 @@ export function TasksView({
   currentUserId: string;
   counts: Record<string, number>;
   contextOptions: TaskContextOptions;
+  /** The viewer's saved task queues (filter sets). */
+  savedViews: readonly SavedViewItem[];
 }) {
   const t = useTranslations("features.tasks.tasksView");
   // Optimistic edits are derived on top of the server's `initialTasks` , a
@@ -294,6 +299,7 @@ export function TasksView({
           }}
           allValue="all"
         />
+        <SavedViewsMenu surface="tasks" views={savedViews} />
 
         <div className="flex items-center gap-1.5 sm:ml-auto">
           <SummaryChip count={summary.open} label={t("summaryOpen")} tone="bg-slate-info" />

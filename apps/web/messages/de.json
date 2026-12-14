@@ -10577,6 +10577,8 @@
       "empty": "Noch keine gespeicherten Ansichten. Lege deine Filter fest und speichere sie hier.",
       "saveCurrent": "Aktuelle Filter als Ansicht speichern",
       "namePlaceholder": "Zum Beispiel: Meine offenen Kandidaten",
+      "namePlaceholderReports": "Zum Beispiel: Letzte 12 Monate nach Konversion",
+      "namePlaceholderTasks": "Zum Beispiel: Meine überfälligen Aufgaben",
       "save": "Speichern",
       "help": "Ansichten sind nur für dich sichtbar. Um eine Liste zu teilen, sende ihren Link.",
       "saved": "Ansicht „{name}“ gespeichert",

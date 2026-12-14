@@ -49,15 +49,45 @@ describe.skipIf(!runPipelineIntegration)("saved views (database)", () => {
     expect(await listSavedViewsFor(owner(me), "pipeline")).toHaveLength(0);
     expect(await listSavedViewsFor(owner(you), "candidates")).toHaveLength(0);
 
-    const renamed = await renameSavedView(owner(me), { id: view.id, name: "Interviews" });
+    const renamed = await renameSavedView(owner(me), { surface: "candidates", id: view.id, name: "Interviews" });
     expect(renamed.name).toBe("Interviews");
 
     // Another user cannot rename or delete it.
-    await expect(renameSavedView(owner(you), { id: view.id, name: "Mine now" })).rejects.toThrow(/not found/i);
-    await expect(deleteSavedView(owner(you), view.id)).rejects.toThrow(/not found/i);
+    await expect(
+      renameSavedView(owner(you), { surface: "candidates", id: view.id, name: "Mine now" }),
+    ).rejects.toThrow(/not found/i);
+    await expect(deleteSavedView(owner(you), { surface: "candidates", id: view.id })).rejects.toThrow(/not found/i);
 
-    await deleteSavedView(owner(me), view.id);
+    await deleteSavedView(owner(me), { surface: "candidates", id: view.id });
     expect(await listSavedViewsFor(owner(me), "candidates")).toHaveLength(0);
+  });
+
+  it("keeps report views and task queues on their own screens", async () => {
+    const report = await createSavedView(owner(me), {
+      surface: "reports",
+      name: "Year by conversion",
+      search: "?range=365&sources=conversion",
+    });
+    const queue = await createSavedView(owner(me), {
+      surface: "tasks",
+      name: "My overdue",
+      search: "?owner=me&due=overdue&task=abc",
+    });
+    expect(report.query).toBe("range=365&sources=conversion");
+    expect(queue.query).toBe("owner=me&due=overdue");
+    expect((await listSavedViewsFor(owner(me), "reports")).map((view) => view.id)).toEqual([report.id]);
+    expect((await listSavedViewsFor(owner(me), "tasks")).map((view) => view.id)).toEqual([queue.id]);
+
+    // Rename and delete only reach views of the screen they name, so a
+    // tasks permission never touches a report view.
+    await expect(
+      renameSavedView(owner(me), { surface: "tasks", id: report.id, name: "Moved" }),
+    ).rejects.toThrow(/not found/i);
+    await expect(deleteSavedView(owner(me), { surface: "tasks", id: report.id })).rejects.toThrow(/not found/i);
+
+    await deleteSavedView(owner(me), { surface: "reports", id: report.id });
+    await deleteSavedView(owner(me), { surface: "tasks", id: queue.id });
+    expect(await listSavedViewsFor(owner(me), "reports")).toHaveLength(0);
   });
 
   it("refuses duplicate names (case-insensitive), empty names and too many views", async () => {

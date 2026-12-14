@@ -3698,10 +3698,11 @@ export type Notification = typeof notifications.$inferSelect;
 export type NewNotification = typeof notifications.$inferInsert;
 
 /**
- * A member's saved filter set for the candidates directory or the pipeline.
- * Both screens keep their filters in the URL, so a view is just a name, the
- * screen it belongs to and the query string. Per user: a view is applied
- * through the viewer's own permissions and role scope, never shared.
+ * A member's saved filter set for a dashboard screen: the candidates
+ * directory, the pipeline, reports or tasks (a task queue). Each screen keeps
+ * its filters in the URL, so a view is just a name, the screen it belongs to
+ * and the query string. Per user: a view is applied through the viewer's own
+ * permissions and role scope, never shared.
  */
 export const savedViews = pgTable(
   "saved_views",
@@ -3713,7 +3714,7 @@ export const savedViews = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    // "candidates" or "pipeline".
+    // "candidates", "pipeline", "reports" or "tasks".
     surface: text("surface").notNull(),
     name: text("name").notNull(),
     // The URL query string without the leading "?".

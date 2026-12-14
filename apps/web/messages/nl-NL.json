@@ -10577,6 +10577,8 @@
       "empty": "Nog geen opgeslagen weergaven. Stel je filters in en sla ze hier op.",
       "saveCurrent": "De huidige filters als weergave opslaan",
       "namePlaceholder": "Bijvoorbeeld: Mijn open kandidaten",
+      "namePlaceholderReports": "Bijvoorbeeld: Afgelopen 12 maanden op conversie",
+      "namePlaceholderTasks": "Bijvoorbeeld: Mijn achterstallige taken",
       "save": "Opslaan",
       "help": "Weergaven zijn alleen voor jou zichtbaar. Stuur de link om een lijst te delen.",
       "saved": "Weergave \"{name}\" opgeslagen",

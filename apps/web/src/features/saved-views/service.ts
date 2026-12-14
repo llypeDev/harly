@@ -17,7 +17,9 @@ import {
  * Per-user saved views. Always the caller's own rows: a view is just a filter
  * string applied through the viewer's own permissions and role scope, so it
  * is never shared (a colleague can share the URL, which is the same thing).
- * The caller must hold `candidates:view`; the action layer checks it.
+ * The caller must hold the surface's permission (`SAVED_VIEW_PERMISSIONS`);
+ * the action and data layers check it. Rename and delete match the surface
+ * too, so that permission only ever reaches views of its own screen.
  */
 
 type Owner = { workspaceId: string; userId: string };
@@ -93,7 +95,7 @@ export async function createSavedView(
 
 export async function renameSavedView(
   owner: Owner,
-  input: { id: string; name: string },
+  input: { surface: SavedViewSurface; id: string; name: string },
 ): Promise<SavedViewItem> {
   const name = normalizeViewName(input.name);
   if (!name) throw ApiError.unprocessable("Give the view a name.");
@@ -106,6 +108,7 @@ export async function renameSavedView(
           eq(savedViews.id, input.id),
           eq(savedViews.workspaceId, owner.workspaceId),
           eq(savedViews.userId, owner.userId),
+          eq(savedViews.surface, input.surface),
         ),
       )
       .returning({ id: savedViews.id, name: savedViews.name, query: savedViews.query });
@@ -119,14 +122,18 @@ export async function renameSavedView(
   }
 }
 
-export async function deleteSavedView(owner: Owner, id: string): Promise<void> {
+export async function deleteSavedView(
+  owner: Owner,
+  input: { surface: SavedViewSurface; id: string },
+): Promise<void> {
   const deleted = await db
     .delete(savedViews)
     .where(
       and(
-        eq(savedViews.id, id),
+        eq(savedViews.id, input.id),
         eq(savedViews.workspaceId, owner.workspaceId),
         eq(savedViews.userId, owner.userId),
+        eq(savedViews.surface, input.surface),
       ),
     )
     .returning({ id: savedViews.id });

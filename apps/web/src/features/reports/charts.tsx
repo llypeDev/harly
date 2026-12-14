@@ -15,6 +15,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import { SourceLogo } from "./brand-logos";
+import { SOURCE_SORTS, type SourceSort } from "./view-params";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
@@ -348,12 +349,23 @@ export type SourceDatum = {
   conversion: number | null;
 };
 
-export function SourceBars({ sources }: { sources: SourceDatum[] }) {
+/**
+ * Source effectiveness bars. The sort is controlled by the caller, which keeps
+ * it in the URL (`?sources=`) so a link or saved view reopens the same order.
+ */
+export function SourceBars({
+  sources,
+  sort,
+  onSortChange: setSort,
+}: {
+  sources: SourceDatum[];
+  sort: SourceSort;
+  onSortChange: (sort: SourceSort) => void;
+}) {
   const shouldReduceMotion = useReducedMotion();
   const t = useTranslations("features.reports.charts");
   const locale = useLocale();
   const fmt = new Intl.NumberFormat(locale);
-  const [sort, setSort] = useState<"candidates" | "hires" | "conversion">("candidates");
   const sorted = useMemo(
     () =>
       [...sources].sort(
@@ -367,7 +379,7 @@ export function SourceBars({ sources }: { sources: SourceDatum[] }) {
     <div className="space-y-4">
       <div className="flex justify-end">
         <div className="flex rounded-full bg-soft-kraft p-1">
-          {(["candidates", "hires", "conversion"] as const).map((key) => (
+          {SOURCE_SORTS.map((key) => (
             <button
               key={key}
               type="button"

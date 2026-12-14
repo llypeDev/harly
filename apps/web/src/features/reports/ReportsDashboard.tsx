@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { Route } from "next";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -42,6 +42,9 @@ import {
 import type { ReportsData } from "./data";
 import { DiversityPanel, type DiversityReport } from "./DiversityPanel";
 import { REPORT_RANGE_DAYS } from "./ranges";
+import { parseSourceSort, withReportParam, type SourceSort } from "./view-params";
+import { SavedViewsMenu } from "@/features/saved-views/SavedViewsMenu";
+import type { SavedViewItem } from "@/features/saved-views/shared";
 import { monthLabel } from "./window";
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
@@ -240,12 +243,14 @@ function ChartTable({
   );
 }
 
-export function ReportsDashboard({ data, diversity = null, canViewCandidates = false, canViewJobs = false }: {
+export function ReportsDashboard({ data, diversity = null, canViewCandidates = false, canViewJobs = false, savedViews = null }: {
   data: ReportsData;
   /** Aggregate voluntary self-identification for the same window. */
   diversity?: DiversityReport | null;
   canViewCandidates?: boolean;
   canViewJobs?: boolean;
+  /** The viewer's saved report views; null hides the Views menu. */
+  savedViews?: readonly SavedViewItem[] | null;
 }) {
   const t = useTranslations("features.reports.reportsDashboard");
   const tStage = useTranslations("labels.reports.funnelStages");
@@ -259,6 +264,14 @@ export function ReportsDashboard({ data, diversity = null, canViewCandidates = f
     ? { href: "/dashboard/jobs", label: t("viewJobs") }
     : pipelineAction;
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // The source sort lives in the URL (like the period) so a saved view or a
+  // link reopens the same report. Written with the History API: no refetch.
+  const sourceSort = parseSourceSort(searchParams.get("sources"));
+  const setSourceSort = useCallback((next: SourceSort) => {
+    const qs = withReportParam(window.location.search, "sources", next);
+    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+  }, []);
   const shouldReduceMotion = useReducedMotion();
   const { summary, comparison, range } = data;
   const rangeLabel = formatRangeLabel(t, range.days);
@@ -424,11 +437,14 @@ export function ReportsDashboard({ data, diversity = null, canViewCandidates = f
           <FilterPill
             label={t("period")}
             value={String(comparison.rangeDays)}
-            onChange={(v) => router.push(`/dashboard/reports?range=${v}`)}
+            onChange={(v) =>
+              router.push(`/dashboard/reports?${withReportParam(window.location.search, "range", v)}` as Route)
+            }
             options={rangeOptions.map((o) => o.value)}
             labelMap={Object.fromEntries(rangeOptions.map((o) => [o.value, o.label]))}
             allValue={String(comparison.rangeDays)}
           />
+          {savedViews ? <SavedViewsMenu surface="reports" views={savedViews} /> : null}
           <Button variant="outline" onClick={exportReportCsv}>
             <Download className="size-4" />
             {t("exportCsv")}
@@ -556,7 +572,7 @@ export function ReportsDashboard({ data, diversity = null, canViewCandidates = f
             subtitle={t("sources.subtitle", { range: rangeLower })}
           />
           {sourceData.length ? (
-            <SourceBars sources={sourceData} />
+            <SourceBars sources={sourceData} sort={sourceSort} onSortChange={setSourceSort} />
           ) : (
             <EmptyPanel icon={Users} text={t("sources.empty", { range: rangeLower })} action={jobsAction} />
           )}
