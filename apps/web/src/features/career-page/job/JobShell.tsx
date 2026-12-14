@@ -405,6 +405,7 @@ export function JobShell({
             workspaceName={workspace.name}
             maxWidth={widthClass}
             portalEnabled={portalEnabled}
+            hideHarlyBranding={workspace.hideHarlyBranding}
             legalBasePath={`${base}/legal`}
           />
         </div>

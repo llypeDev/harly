@@ -14050,7 +14050,8 @@
           "notRequester": "Nur die anfragende Person kann die Anfrage zurücknehmen.",
           "expired": "Das Antwortdatum ist verstrichen. Gib dem Angebot zuerst ein neues Datum.",
           "offerChanged": "Dieses Angebot wurde von einem anderen Recruiter geändert. Lade die Seite neu und versuche es erneut.",
-          "notApprover": "Du hast keine Berechtigung, Angebote freizugeben."
+          "notApprover": "Du hast keine Berechtigung, Angebote freizugeben.",
+          "alreadyPending": "Dieses Angebot wartet bereits auf Genehmigung."
         },
         "approvalNotice": {
           "offerApprovalRequested": "Freigabe angefragt: {title}",

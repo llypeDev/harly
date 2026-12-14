@@ -42,7 +42,7 @@ export function screeningTemplateQuestion(
         id: template,
         type: "select",
         required: true,
-        label: country ? t("workAuthorization.labelCountry", { country }) : t("workAuthorization.label"),
+        label: country ? t("work-authorization.labelCountry", { country }) : t("work-authorization.label"),
         options: yesNo,
       };
     case "visa-sponsorship":
@@ -50,7 +50,7 @@ export function screeningTemplateQuestion(
         id: template,
         type: "select",
         required: true,
-        label: country ? t("visaSponsorship.labelCountry", { country }) : t("visaSponsorship.label"),
+        label: country ? t("visa-sponsorship.labelCountry", { country }) : t("visa-sponsorship.label"),
         options: yesNo,
       };
     case "minimum-age":
@@ -58,7 +58,7 @@ export function screeningTemplateQuestion(
         id: template,
         type: "select",
         required: true,
-        label: t("minimumAge.label"),
+        label: t("minimum-age.label"),
         options: yesNo,
       };
     case "relocation":
@@ -76,13 +76,13 @@ export function screeningTemplateQuestion(
         id: template,
         type: "select",
         required: false,
-        label: t("noticePeriod.label"),
+        label: t("notice-period.label"),
         options: [
-          t("noticePeriod.immediately"),
-          t("noticePeriod.twoWeeks"),
-          t("noticePeriod.oneMonth"),
-          t("noticePeriod.twoMonths"),
-          t("noticePeriod.threeMonths"),
+          t("notice-period.immediately"),
+          t("notice-period.twoWeeks"),
+          t("notice-period.oneMonth"),
+          t("notice-period.twoMonths"),
+          t("notice-period.threeMonths"),
         ],
       };
   }

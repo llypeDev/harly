@@ -14050,7 +14050,8 @@
           "notRequester": "Alleen de aanvrager kan het verzoek terugtrekken.",
           "expired": "De uiterste reactiedatum is verstreken. Geef het aanbod eerst een nieuwe datum.",
           "offerChanged": "Dit aanbod is gewijzigd door een andere recruiter. Vernieuw de pagina en probeer het opnieuw.",
-          "notApprover": "Je hebt geen toestemming om aanbiedingen goed te keuren."
+          "notApprover": "Je hebt geen toestemming om aanbiedingen goed te keuren.",
+          "alreadyPending": "Dit aanbod wacht al op goedkeuring."
         },
         "approvalNotice": {
           "offerApprovalRequested": "Goedkeuring aangevraagd: {title}",

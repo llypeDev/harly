@@ -345,9 +345,13 @@ export function CalendarBoard({
       </header>
 
       <p className="text-[13px] text-soft-ink">
-        {hasAnyFilter
-          ? t("summaryFiltered", { count: shownCount })
-          : t("summary", { count: shownCount })}
+        {view === "week"
+          ? hasAnyFilter
+            ? t("summaryWeekFiltered", { count: shownCount })
+            : t("summaryWeek", { count: shownCount })
+          : hasAnyFilter
+            ? t("summaryFiltered", { count: shownCount })
+            : t("summary", { count: shownCount })}
       </p>
 
       {/* Mobile: agenda list grouped by day (7-col grid is unreadable under sm) */}

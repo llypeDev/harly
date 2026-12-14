@@ -14050,7 +14050,8 @@
           "notRequester": "Somente quem fez o pedido pode retirá-lo.",
           "expired": "A data limite de resposta passou. Dê uma nova data à proposta primeiro.",
           "offerChanged": "Esta proposta foi alterada por outro recrutador. Atualize e tente novamente.",
-          "notApprover": "Você não tem permissão para aprovar propostas."
+          "notApprover": "Você não tem permissão para aprovar propostas.",
+          "alreadyPending": "Esta proposta já está aguardando aprovação."
         },
         "approvalNotice": {
           "offerApprovalRequested": "Aprovação solicitada: {title}",

@@ -14050,7 +14050,8 @@
           "notRequester": "Seule la personne à l’origine de la demande peut la retirer.",
           "expired": "La date limite de réponse est dépassée. Donnez d’abord une nouvelle date à l’offre.",
           "offerChanged": "Cette offre a été modifiée par un autre recruteur. Actualisez et réessayez.",
-          "notApprover": "Vous n’avez pas l’autorisation d’approuver les offres."
+          "notApprover": "Vous n’avez pas l’autorisation d’approuver les offres.",
+          "alreadyPending": "Cette offre est déjà en attente d’approbation."
         },
         "approvalNotice": {
           "offerApprovalRequested": "Approbation demandée : {title}",

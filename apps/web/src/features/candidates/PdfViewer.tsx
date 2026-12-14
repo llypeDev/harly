@@ -88,11 +88,9 @@ export function PdfViewer({
         setState({ status: "ready", numPages: pdf.numPages });
       } catch (err) {
         if (!cancelled) {
-          setState({
-            status: "error",
-            message:
-              err instanceof Error ? err.message : t("loadError"),
-          });
+          // pdf.js errors carry the internal file URL; never show them.
+          console.warn("PDF preview failed to load", err);
+          setState({ status: "error", message: t("loadError") });
         }
       }
     })();

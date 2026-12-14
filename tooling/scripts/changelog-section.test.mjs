@@ -111,7 +111,8 @@ test("the command exits as the release workflows expect", async () => {
   const { mkdtempSync, writeFileSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
-  const script = new URL("./changelog-section.mjs", import.meta.url).pathname;
+  const { fileURLToPath } = await import("node:url");
+  const script = fileURLToPath(new URL("./changelog-section.mjs", import.meta.url));
   const file = join(mkdtempSync(join(tmpdir(), "changelog-")), "CHANGELOG.md");
   writeFileSync(file, sample);
   const run = (...args) =>

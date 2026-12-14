@@ -14050,7 +14050,8 @@
           "notRequester": "Only the person who asked can take the request back.",
           "expired": "The respond-by date has passed. Give the offer a new date first.",
           "offerChanged": "This offer was changed by another recruiter. Refresh and try again.",
-          "notApprover": "You don't have permission to approve offers."
+          "notApprover": "You don't have permission to approve offers.",
+          "alreadyPending": "This offer is already waiting for approval."
         },
         "approvalNotice": {
           "offerApprovalRequested": "Approval requested: {title}",

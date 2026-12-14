@@ -480,6 +480,7 @@ export function JoinTemplate({
             maxWidth="max-w-4xl"
             iconRounded="rounded-full"
             portalEnabled={portalEnabled}
+            hideHarlyBranding={workspace.hideHarlyBranding}
             legalBasePath={`${base}/legal`}
           />
         </div>

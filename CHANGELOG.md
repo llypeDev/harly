@@ -16,6 +16,15 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 ### Fixed
 
 - The sign-up page no longer fails with "Something went wrong". Since 0.6.0 it crashed for every visitor, which blocked creating the first owner account after `/setup` and joining through an invite link.
+- **Remove Harly branding** applies again to public job pages, the application form, the Join career template and the candidate portal sign-in. These still showed "Powered by Harly" with the setting on.
+- Home lists applications past their stage time limit again in the **No movement** card, and the approvals row opens **Offers** when only offers are waiting for approval.
+- The candidate portal shows salaries in the same format as the public job page instead of rounding them to thousands, and no longer repeats "Remote" next to a remote location.
+- Offers: the Job and Owner filters no longer list a raw `__all__` option, **Reissue** is offered only for applications that can still receive an offer, and asking for approval twice shows a clear message.
+- The work authorization, visa sponsorship, minimum age and notice period screening templates add the question text instead of an internal key. Questions added from these templates since 0.6.0 need to be removed and added again.
+- The calendar week view counts interviews "this week" instead of "this month".
+- A resume or document that cannot be previewed shows a translated message instead of the internal PDF error.
+- Tooltips, command palette items and menu shortcuts are back to their intended text size and colour.
+- The Workable and Lever import limit message uses the same number format on every server.
 
 ## [0.6.2] - 2026-12-10
 

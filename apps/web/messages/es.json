@@ -14050,7 +14050,8 @@
           "notRequester": "Solo quien la solicitó puede retirar la solicitud.",
           "expired": "La fecha límite de respuesta ya pasó. Asigna primero una nueva fecha a la oferta.",
           "offerChanged": "Otro reclutador modificó esta oferta. Actualiza e inténtalo de nuevo.",
-          "notApprover": "No tienes permiso para aprobar ofertas."
+          "notApprover": "No tienes permiso para aprobar ofertas.",
+          "alreadyPending": "Esta oferta ya está pendiente de aprobación."
         },
         "approvalNotice": {
           "offerApprovalRequested": "Aprobación solicitada: {title}",

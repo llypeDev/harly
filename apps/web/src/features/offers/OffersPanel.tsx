@@ -158,7 +158,8 @@ export function OffersPanel({
             const canReissue =
               canManage &&
               ["declined", "expired", "withdrawn"].includes(offer.status) &&
-              !hasOpenOffer(offer.applicationId);
+              !hasOpenOffer(offer.applicationId) &&
+              applications.some((application) => application.id === offer.applicationId);
             return (
               <div
                 key={offer.id}

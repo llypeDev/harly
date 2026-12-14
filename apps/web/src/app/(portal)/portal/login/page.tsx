@@ -36,6 +36,7 @@ async function getOrgBranding(workspaceId: string) {
       tagline: workspaceSettings.tagline,
       primaryColor: workspaceSettings.primaryColor,
       heroImageUrl: workspaceSettings.heroImageUrl,
+      hideHarlyBranding: workspaceSettings.hideHarlyBranding,
     })
     .from(organization)
     .leftJoin(
@@ -63,6 +64,7 @@ async function getOrgBranding(workspaceId: string) {
       tagline: null,
       primaryColor: null,
       heroImageUrl: null,
+      hideHarlyBranding: false,
     }),
     departments,
   };
@@ -204,13 +206,15 @@ export default async function PortalLoginPage() {
             />
           </Suspense>
 
-          <p className="text-center text-xs text-muted-foreground">
-            {t.rich("poweredBy", {
-              b: (chunks) => (
-                <span className="font-medium text-foreground">{chunks}</span>
-              ),
-            })}
-          </p>
+          {org.hideHarlyBranding ? null : (
+            <p className="text-center text-xs text-muted-foreground">
+              {t.rich("poweredBy", {
+                b: (chunks) => (
+                  <span className="font-medium text-foreground">{chunks}</span>
+                ),
+              })}
+            </p>
+          )}
         </div>
       </div>
     </div>
