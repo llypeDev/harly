@@ -34,6 +34,7 @@ export default async function SignupPage({
     isRootBoardPublished(),
   ]);
   const googleEnabled = methods.social.includes("google");
+  const closed = inviteOnly && !inviteWorkspace;
 
   return (
     <AuthShell
@@ -66,7 +67,7 @@ export default async function SignupPage({
           </div>
         }
       >
-        {inviteOnly && !inviteWorkspace ? (
+        {closed ? (
           <div className="rounded-lg bg-muted px-4 py-3">
             <p className="text-sm font-medium text-foreground">
               {t("inviteOnly")}
