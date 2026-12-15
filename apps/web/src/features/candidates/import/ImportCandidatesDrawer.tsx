@@ -44,11 +44,15 @@ import {
   type ImportMapping,
 } from "@/features/candidates/import/mapping";
 import {
+  autoMapCustomFieldColumns,
   buildCandidateImportRows,
   MAX_IMPORT_FILE_BYTES,
   prepareCandidateImport,
   validateCandidateImportMapping,
+  type CustomFieldImportMapping,
 } from "@/features/candidates/import/candidate-import";
+import { getCustomFieldFormDefinitionsAction } from "@/features/custom-fields/actions";
+import type { CustomFieldDefinitionView } from "@/features/custom-fields/shared";
 import {
   AshbyLogo,
   GreenhouseLogo,
@@ -131,6 +135,8 @@ type ParsedFile = {
   dataRows: string[][];
   truncated: boolean;
   mapping: ImportMapping;
+  /** Columns mapped to candidate custom fields, by field key. */
+  customMapping: CustomFieldImportMapping;
 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -162,6 +168,8 @@ export function ImportCandidatesDrawer({
   const openRef = useRef(open);
   const drivingRef = useRef<string | null>(null);
 
+  const [customFields, setCustomFields] = useState<CustomFieldDefinitionView[]>([]);
+
   useEffect(() => {
     openRef.current = open;
     if (!open) return;
@@ -169,6 +177,12 @@ export function ImportCandidatesDrawer({
     void listCandidateImportsAction().then((runs) => {
       if (!cancelled) setUnfinished(runs);
     });
+    // Candidate custom fields a CSV column can fill.
+    getCustomFieldFormDefinitionsAction("candidate")
+      .then((definitions) => {
+        if (!cancelled) setCustomFields(definitions);
+      })
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
@@ -207,7 +221,27 @@ export function ImportCandidatesDrawer({
       headers: prepared.headers,
       dataRows: prepared.dataRows,
       truncated: prepared.truncated,
-      mapping: autoMapColumns(prepared.headers),
+      ...(() => {
+        const mapping = autoMapColumns(prepared.headers);
+        return {
+          mapping,
+          customMapping: autoMapCustomFieldColumns(
+            prepared.headers,
+            customFields,
+            Object.values(mapping).filter((index): index is number => index !== undefined),
+          ),
+        };
+      })(),
+    });
+  }
+
+  function setCustomMapping(key: string, value: string) {
+    setFile((prev) => {
+      if (!prev) return prev;
+      const customMapping = { ...prev.customMapping };
+      if (value === UNMAPPED) delete customMapping[key];
+      else customMapping[key] = Number(value);
+      return { ...prev, customMapping };
     });
   }
 
@@ -230,7 +264,7 @@ export function ImportCandidatesDrawer({
   );
 
   const mappingIssue = file
-    ? validateCandidateImportMapping(file.mapping)
+    ? validateCandidateImportMapping(file.mapping, file.customMapping)
     : null;
   const mappingError = mappingIssue
     ? t(`mappingErrors.${mappingIssue}`, {
@@ -902,6 +936,39 @@ export function ImportCandidatesDrawer({
                     ))}
                   </div>
                 </div>
+                {customFields.length > 0 ? (
+                  <div className="space-y-2">
+                    <Label>{t("mapCustomFields")}</Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      {customFields.map((field) => (
+                        <div key={field.key} className="space-y-1.5">
+                          <Label
+                            htmlFor={`map-cf-${field.key}`}
+                            className="font-normal text-muted-foreground"
+                          >
+                            {field.label}
+                          </Label>
+                          <Select
+                            value={file.customMapping[field.key]?.toString() ?? UNMAPPED}
+                            onValueChange={(value) => setCustomMapping(field.key, value)}
+                          >
+                            <SelectTrigger id={`map-cf-${field.key}`} className="w-full">
+                              <SelectValue placeholder={t("notMapped")} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value={UNMAPPED}>{t("notMapped")}</SelectItem>
+                              {file.headers.map((header, index) => (
+                                <SelectItem key={index} value={index.toString()}>
+                                  {header || t("columnNumber", { number: index + 1 })}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
                 {mappingError ? (
                   <p className="text-sm text-destructive">{mappingError}</p>
                 ) : null}

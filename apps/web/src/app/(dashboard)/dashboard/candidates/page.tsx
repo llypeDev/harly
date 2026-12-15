@@ -1,3 +1,4 @@
+import { getCustomFieldDefinitions } from "@/features/custom-fields/data";
 import type { Route } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -176,6 +177,7 @@ const initialImportSource: ImportSource | undefined =
       status: candidate.latestApplication?.status ?? null,
       source: candidate.latestApplication?.source ?? null,
       tags: candidate.tags,
+      customFields: candidate.customFields,
       appliedAt: applied ? applied.getTime() : null,
       appliedLabel: applied ? appliedLabel(applied, locale) : null,
       applicationId: candidate.latestApplication?.applicationId ?? null,
@@ -348,6 +350,7 @@ const initialImportSource: ImportSource | undefined =
           initialFilters={{ query: q ?? "", dept: dept ?? "__all__", role: role ?? "__all__", stage: stage ?? "__all__", status: candidateStatus ?? "__all__", source: source ?? "__all__", tag: tag ?? "__all__", mine: mine === "1" ? "1" : "", stalled: stalled === "1" ? "1" : "", sort: candidateSort }}
           emailTemplates={emailTemplates}
           access={{ canReject, canDelete, canExport, canAssignOwner: canEditCandidates }}
+          customFieldDefinitions={canExport ? await getCustomFieldDefinitions(workspaceContext.organization.id, "candidate") : []}
         />
       )}
     </div>

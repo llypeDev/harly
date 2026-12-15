@@ -71,8 +71,15 @@ import {
   type ExistingImportCandidate,
   type StagedRowInput,
 } from "./matching";
-import { importMergeChanges } from "./merge-row";
-import { parseImportRow, stagedImportValues, type ParsedImportRow } from "./rows";
+import { importMergeChanges, importMergeCustomFields } from "./merge-row";
+import {
+  parseImportCustomFields,
+  parseImportRow,
+  stagedImportValues,
+  type ParsedImportRow,
+} from "./rows";
+import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
+import type { CustomFieldDefinitionView } from "@/features/custom-fields/shared";
 
 const log = createLogger("candidate-import");
 
@@ -278,14 +285,18 @@ export async function stageCandidateImport(input: {
   // Row numbers identify rows in messages and must be unique per import.
   const numbers = new Set(input.rows.map((row) => row.rowNumber));
   const renumber = numbers.size !== input.rows.length;
+  const customFieldDefinitions = await listCustomFieldDefinitions(actor.workspaceId, {
+    entity: "candidate",
+  });
   const staged = input.rows.map((row, index) => {
     const values = stagedImportValues(row.values);
     const parsed = parseImportRow(values);
+    const customFields = parseImportCustomFields(values, customFieldDefinitions);
     return {
       rowNumber: renumber ? index + 1 : row.rowNumber,
       values,
-      parsed: parsed.ok ? parsed.value : null,
-      issue: parsed.ok ? null : parsed.issue,
+      parsed: parsed.ok && customFields.ok ? parsed.value : null,
+      issue: !parsed.ok ? parsed.issue : customFields.ok ? null : ("invalidCustomField" as const),
     } satisfies StagedRowInput & { values: Record<string, string> };
   });
 
@@ -804,6 +815,7 @@ const MERGE_TARGET_COLUMNS = {
   skills: candidates.skills,
   educationEntries: candidates.educationEntries,
   experienceEntries: candidates.experienceEntries,
+  customFields: candidates.customFields,
 };
 
 function counterFor(status: ImportRowStatus) {
@@ -859,9 +871,11 @@ async function processRow(
   run: CandidateImport,
   actor: ImportActor,
   row: typeof candidateImportRows.$inferSelect,
+  customFieldDefinitions: CustomFieldDefinitionView[],
 ): Promise<RowOutcome> {
   const parsed = parseImportRow(row.payload);
-  if (row.decision === "skip" || row.issue || !parsed.ok) {
+  const customFields = parseImportCustomFields(row.payload, customFieldDefinitions);
+  if (row.decision === "skip" || row.issue || !parsed.ok || !customFields.ok) {
     await recordRow(db, run, row.id, "skipped");
     return { kind: "done" };
   }
@@ -943,10 +957,19 @@ async function processRow(
         if (blocked || openRequest) throw new RowFailure("candidateBeingDeleted");
 
         const changes = importMergeChanges(target, values, run.updateExisting);
-        if (Object.keys(changes).length > 0) {
+        const mergedCustomFields = importMergeCustomFields(
+          target.customFields,
+          customFields.values,
+          run.updateExisting,
+        );
+        if (Object.keys(changes).length > 0 || mergedCustomFields) {
           await tx
             .update(candidates)
-            .set({ ...(changes as Partial<typeof candidates.$inferInsert>), updatedAt: new Date() })
+            .set({
+              ...(changes as Partial<typeof candidates.$inferInsert>),
+              ...(mergedCustomFields ? { customFields: mergedCustomFields } : {}),
+              updatedAt: new Date(),
+            })
             .where(eq(candidates.id, target.id));
           await tx.insert(activityEvents).values({
             workspaceId: run.workspaceId,
@@ -957,7 +980,7 @@ async function processRow(
             metadata: {
               candidateName: `${(changes.firstName as string | undefined) ?? target.firstName} ${(changes.lastName as string | undefined) ?? target.lastName}`,
               source: importApplicationSource(isImportSource(run.source) ? run.source : "csv"),
-              fields: Object.keys(changes),
+              fields: [...Object.keys(changes), ...(mergedCustomFields ? ["customFields"] : [])],
             },
           });
         }
@@ -981,6 +1004,7 @@ async function processRow(
             skills: values.skills,
             educationEntries: values.educationEntries,
             experienceEntries: values.experienceEntries,
+            customFields: customFields.values,
           })
           .returning({ id: candidates.id });
         if (!inserted) throw new RowFailure("importRowFailed");
@@ -1071,6 +1095,7 @@ export async function processImportBatch(input: {
   const deadline = Date.now() + (input.timeBudgetMs ?? 10_000);
   const maxRows = input.maxRows ?? 25;
   let processedNow = 0;
+  let customFieldDefinitions: CustomFieldDefinitionView[] | undefined;
   try {
     const actor = await resolveImportActor(run.workspaceId, run.createdById, run.jobId);
     if (!actor) {
@@ -1107,8 +1132,11 @@ export async function processImportBatch(input: {
         reachedEnd = true;
         break;
       }
+      customFieldDefinitions ??= await listCustomFieldDefinitions(run.workspaceId, {
+        entity: "candidate",
+      });
       for (const row of pending) {
-        const outcome = await processRow(run, actor, row);
+        const outcome = await processRow(run, actor, row, customFieldDefinitions);
         processedNow += 1;
         // Events, webhooks and the usual follow-up work, now that the row is stored.
         if ("effects" in outcome && outcome.effects) {

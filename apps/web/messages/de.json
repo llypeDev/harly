@@ -1473,7 +1473,8 @@
         "compensation": "Vergütung",
         "application": "Bewerbungsformular",
         "advanced": "Erweitert",
-        "review": "Team und Veröffentlichung"
+        "review": "Team und Veröffentlichung",
+        "customFields": "Eigene Felder"
       },
       "sectionBlurb": {
         "essentials": "Verwende einen gängigen, gut auffindbaren Stellentitel. Lege für jede Art von Einstellung eine eigene Stelle an.",
@@ -1481,7 +1482,8 @@
         "compensation": "Eine Gehaltsspanne erhöht erfahrungsgemäß die Zahl der Bewerbungen.",
         "application": "Frage nur, was du für die Entscheidung brauchst. Weniger Pflichtfelder erleichtern die Bewerbung.",
         "advanced": "Schlagwörter helfen Harly, Bewerbungen zuzuordnen und zu bewerten; sie werden auf der Stellenseite nicht angezeigt. Ein eigener Slug hält URLs übersichtlich.",
-        "review": "Weise ein Recruitingteam zu und prüfe die Anzeige aus Sicht der Bewerbenden."
+        "review": "Weise ein Recruitingteam zu und prüfe die Anzeige aus Sicht der Bewerbenden.",
+        "customFields": "Die eigenen Stellenfelder deines Workspaces. Nur öffentliche Felder erscheinen auf der Stellenseite."
       },
       "viewJob": "Job ansehen",
       "sectionRequirements": "Anforderungen",
@@ -2177,7 +2179,8 @@
       "actions": "Stellenaktionen",
       "allOffers": "Alle Angebote",
       "offersTitle": "Offene Angebote",
-      "viewPublic": "Öffentliche Seite ansehen"
+      "viewPublic": "Öffentliche Seite ansehen",
+      "customFields": "Eigene Felder"
     },
     "applicationsTab": {
       "groupsLabel": "Bewerbungen nach Phase",
@@ -2491,7 +2494,8 @@
         "email": "E-Mail",
         "event": "Veranstaltung",
         "manual": "Manuell"
-      }
+      },
+      "customFields": "Eigene Felder"
     },
     "actionBar": {
       "jobTitle": "Stelle: {job}",
@@ -5340,7 +5344,8 @@
           "invalidRow": "Diese Zeile konnte nicht gelesen werden.",
           "duplicateInFile": "Gleiche E-Mail-Adresse wie eine frühere Zeile.",
           "candidateInTrash": "Ein Kandidat mit dieser E-Mail-Adresse ist im Papierkorb. Stelle ihn zuerst wieder her.",
-          "existsOutsideScope": "Ein Kandidat mit dieser E-Mail-Adresse existiert außerhalb der Stellen, auf die du Zugriff hast."
+          "existsOutsideScope": "Ein Kandidat mit dieser E-Mail-Adresse existiert außerhalb der Stellen, auf die du Zugriff hast.",
+          "invalidCustomField": "Ein Wert passt nicht zu seinem eigenen Feld, etwa eine Option, die es nicht gibt."
         },
         "rowErrors": {
           "matchUnavailable": "Der passende Kandidat wurde gelöscht oder zusammengeführt, oder du kannst ihn nicht mehr sehen.",
@@ -5374,7 +5379,8 @@
           "failed": "{count, plural, one {# Zeile fehlgeschlagen} other {# Zeilen fehlgeschlagen}}",
           "kept": "Kandidaten, die vor dem Abbruch importiert wurden, bleiben erhalten.",
           "importMore": "Weitere importieren"
-        }
+        },
+        "mapCustomFields": "Eigene Felder"
       },
       "candidateReferrals": {
         "updateError": "Empfehlung konnte nicht aktualisiert werden.",
@@ -6000,7 +6006,10 @@
         "office": "Büro",
         "officeLocation": "Bürostandort",
         "officeAlt": "Büro",
-        "howWeHire": "So stellen wir ein"
+        "howWeHire": "So stellen wir ein",
+        "details": "Details",
+        "yes": "Ja",
+        "no": "Nein"
       },
       "jobShell": {
         "tabsOverview": "Übersicht",
@@ -11054,6 +11063,77 @@
         "disabled": "Überblick per E-Mail deaktiviert.",
         "saveError": "Deine Einstellung konnte nicht gespeichert werden."
       }
+    },
+    "customFields": {
+      "inputs": {
+        "title": "Eigene Felder",
+        "requiredMark": "(Pflichtfeld)",
+        "noValue": "Kein Wert"
+      },
+      "values": {
+        "yes": "Ja",
+        "no": "Nein",
+        "archived": "(archiviertes Feld)"
+      },
+      "settings": {
+        "title": "Eigene Felder",
+        "description": "Eigene Felder für Kandidaten und Stellen. Sie erscheinen in Formularen, Profilen, Exporten und in der API.",
+        "addField": "Feld hinzufügen",
+        "entityLabel": "Felder für",
+        "candidateFields": "Kandidaten",
+        "jobFields": "Stellen",
+        "emptyCandidate": "Noch keine Kandidatenfelder. Füge eines hinzu, um festzuhalten, was dein Team verfolgt, etwa Kündigungsfrist oder Visumstatus.",
+        "emptyJob": "Noch keine Stellenfelder. Füge eines hinzu, etwa für Kostenstelle oder Anforderungsnummer.",
+        "types": {
+          "text": "Kurzer Text",
+          "long_text": "Langer Text",
+          "number": "Zahl",
+          "date": "Datum",
+          "select": "Einfachauswahl",
+          "multi_select": "Mehrfachauswahl",
+          "checkbox": "Ja/Nein",
+          "url": "Link"
+        },
+        "required": "Pflicht",
+        "public": "Öffentlich",
+        "archived": "Archiviert",
+        "moveUp": "Nach oben",
+        "moveUpSr": "{label} nach oben verschieben",
+        "moveDown": "Nach unten",
+        "moveDownSr": "{label} nach unten verschieben",
+        "edit": "Bearbeiten",
+        "editSr": "{label} bearbeiten",
+        "archive": "Archivieren",
+        "archiveSr": "{label} archivieren",
+        "restore": "Wiederherstellen",
+        "restoreSr": "{label} wiederherstellen",
+        "fieldAdded": "Feld hinzugefügt",
+        "fieldUpdated": "Feld gespeichert",
+        "fieldArchived": "Feld archiviert. Seine Werte bleiben erhalten.",
+        "fieldRestored": "Feld wiederhergestellt",
+        "reordered": "Reihenfolge gespeichert",
+        "couldNotSave": "Speichern fehlgeschlagen. Versuche es erneut.",
+        "addTitle": "Eigenes Feld hinzufügen",
+        "editTitle": "Eigenes Feld bearbeiten",
+        "addCandidateDescription": "Erscheint beim Anlegen oder Bearbeiten eines Kandidaten und im Profil.",
+        "addJobDescription": "Erscheint im Stelleneditor und in der Stellenübersicht. Öffentliche Felder erscheinen auch auf der Karriereseite.",
+        "label": "Bezeichnung",
+        "type": "Typ",
+        "key": "Schlüssel",
+        "keyHelp": "Wird von der API, CSV-Importen und Integrationen verwendet. Er kann nach dem Anlegen nicht mehr geändert werden.",
+        "options": "Optionen",
+        "optionSr": "Option {index}",
+        "removeOptionSr": "Option {index} entfernen",
+        "addOption": "Option hinzufügen",
+        "optionsHelp": "Beim Umbenennen bleiben gewählte Werte erhalten. Eine entfernte Option verschwindet beim nächsten Speichern aus den Datensätzen.",
+        "helpText": "Hilfetext",
+        "requiredLabel": "Pflichtfeld",
+        "requiredHelp": "Dein Team muss es beim Speichern ausfüllen. Kandidaten sehen es nie im Bewerbungsformular.",
+        "publicLabel": "Auf der Karriereseite zeigen",
+        "publicHelp": "Der Wert erscheint auf der Stellenseite und in der öffentlichen Stellen-API. Für interne Daten ausgeschaltet lassen.",
+        "cancel": "Abbrechen",
+        "save": "Speichern"
+      }
     }
   },
   "labels": {
@@ -14770,6 +14850,31 @@
       "actions": {
         "invalidSettings": "Prüfe die Einstellungen und versuche es erneut.",
         "saveFailed": "Die Einstellungen konnten nicht gespeichert werden. Versuche es erneut."
+      }
+    },
+    "customFields": {
+      "actions": {
+        "invalidField": "Prüfe das Feld: Es braucht eine Bezeichnung mit höchstens 80 Zeichen.",
+        "invalidKey": "Verwende einen Schlüssel, der mit einem Buchstaben beginnt und nur Kleinbuchstaben, Ziffern und Unterstriche enthält (höchstens 40).",
+        "duplicateOption": "Zwei Optionen haben dieselbe Bezeichnung.",
+        "optionsRequired": "Füge mindestens eine Option hinzu.",
+        "keyTaken": "Ein anderes Feld verwendet diesen Schlüssel bereits.",
+        "labelTaken": "Ein anderes Feld hat diese Bezeichnung bereits.",
+        "tooManyFields": "Hier sind höchstens {max} aktive Felder möglich. Archiviere zuerst eines.",
+        "unknownField": "Dieses Feld gibt es nicht mehr.",
+        "staleOrder": "Die Felder haben sich inzwischen geändert. Lade neu und versuche es erneut."
+      },
+      "validation": {
+        "tooLong": "{field} ist zu lang.",
+        "notANumber": "{field} muss eine Zahl sein.",
+        "invalidDate": "{field} muss ein Datum sein (JJJJ-MM-TT).",
+        "unknownOption": "{field} hat einen Wert, der keine seiner Optionen ist.",
+        "notABoolean": "{field} muss Ja oder Nein sein.",
+        "invalidUrl": "{field} muss ein Link sein, der mit http:// oder https:// beginnt.",
+        "invalidValue": "{field} hat einen Wert, der nicht gespeichert werden kann.",
+        "unknownField": "{field} ist kein eigenes Feld dieses Workspaces.",
+        "archivedField": "{field} ist archiviert und kann nicht geändert werden.",
+        "required": "{field} ist ein Pflichtfeld."
       }
     }
   },

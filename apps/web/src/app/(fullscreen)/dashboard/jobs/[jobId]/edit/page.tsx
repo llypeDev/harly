@@ -1,3 +1,4 @@
+import { getCustomFieldDefinitions } from "@/features/custom-fields/data";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
@@ -72,6 +73,7 @@ export default async function DashboardJobEditPage({
     approval,
     workspaceTimeZone,
     hiringCompliance,
+    customFieldDefinitions,
   ] = await Promise.all([
       listWorkspaceDepartments(),
       listJobHiringTeam(jobId),
@@ -89,6 +91,7 @@ export default async function DashboardJobEditPage({
       getJobApprovalSummary(jobId),
       getWorkspaceTimeZoneForJobs(workspace.id),
       getWorkspaceHiringCompliance(workspace.id),
+      getCustomFieldDefinitions(workspace.id, "job"),
     ]);
   const approvers =
     canEditJobs && result.job.status === "draft"
@@ -117,6 +120,7 @@ export default async function DashboardJobEditPage({
       previewConfig={careerPageData?.config ?? null}
       previewBoardBase={await getPublicBoardBase(workspace.slug)}
       hiringCompliance={hiringCompliance}
+      customFieldDefinitions={customFieldDefinitions}
       previewMessages={careerPageData ? careerPreviewMessages(careerPageData.config.language) : undefined}
       headerActions={
         <JobActionsMenu

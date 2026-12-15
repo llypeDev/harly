@@ -155,6 +155,16 @@ function refineJobSalary(values: JobSalaryValues, ctx: z.RefinementCtx) {
   }
 }
 
+/**
+ * Custom field values keyed by the field's key (Settings → Hiring). A value is
+ * text, a number, true/false or a list of option ids or labels; null clears
+ * it. The workspace's definitions decide which keys and values are valid.
+ */
+export const customFieldValuesSchema = z.record(
+  z.string().min(1).max(40),
+  z.union([z.string().max(5000), z.number(), z.boolean(), z.array(z.string().max(200)).max(50), z.null()]),
+);
+
 const jobFields = z.object({
   title: z.string().trim().min(1).max(200),
   description: z.string().trim().max(50_000),
@@ -173,6 +183,8 @@ const jobFields = z.object({
   salaryPeriod: z.enum(["annual", "monthly", "hourly"]).nullish(),
   /** How many hires fill the job; it closes itself when that many are hired. */
   openings: z.number().int().min(1).max(500).optional(),
+  /** Job custom field values; on update only the keys sent change. */
+  customFields: customFieldValuesSchema.optional(),
 });
 
 export function jobReadableText(html?: string | null): string {
@@ -223,6 +235,8 @@ export const candidateCreateSchema = z.object({
   websiteUrl: httpUrlSchema.nullish(),
   educationEntries: z.array(candidateEducationEntrySchema).max(100).nullish(),
   experienceEntries: z.array(candidateExperienceEntrySchema).max(100).nullish(),
+  /** Candidate custom field values; on update only the keys sent change. */
+  customFields: customFieldValuesSchema.optional(),
 });
 export const candidateUpdateSchema = candidateCreateSchema.partial();
 

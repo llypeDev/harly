@@ -1467,6 +1467,13 @@ export const jobs = pgTable(
     publishedAt: timestamp("published_at", { withTimezone: true }),
     // Soft-delete: non-null = in trash, restorable.
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    // Values of the workspace's job custom fields, keyed by definition key
+    // (see customFieldDefinitions). Only fields marked public may reach the
+    // career page or publishable API keys.
+    customFields: jsonb("custom_fields")
+      .$type<CustomFieldValues>()
+      .default(sql`'{}'::jsonb`)
+      .notNull(),
     createdById: text("created_by_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
@@ -1644,6 +1651,13 @@ export const candidates = pgTable(
     experienceEntries: jsonb("experience_entries")
       .$type<CandidateExperienceEntry[]>()
       .default(sql`'[]'::jsonb`)
+      .notNull(),
+    // Values of the workspace's candidate custom fields, keyed by definition
+    // key (see customFieldDefinitions). Personal data: exported with the
+    // candidate's data and cleared by anonymization.
+    customFields: jsonb("custom_fields")
+      .$type<CustomFieldValues>()
+      .default(sql`'{}'::jsonb`)
       .notNull(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     // Set by the data-retention cron when this candidate's PII was redacted
@@ -3583,6 +3597,75 @@ export const rejectionReasons = pgTable(
 
 export type RejectionReason = typeof rejectionReasons.$inferSelect;
 export type NewRejectionReason = typeof rejectionReasons.$inferInsert;
+
+/** A value stored for one custom field: text, number, yes/no or option ids. */
+export type CustomFieldValue = string | number | boolean | string[];
+/** Custom field values of one candidate or job, keyed by definition key. */
+export type CustomFieldValues = Record<string, CustomFieldValue>;
+/** One choice of a select or multi-select custom field. The id is stable. */
+export type CustomFieldOption = { id: string; label: string };
+
+/**
+ * A workspace-defined field on candidates or jobs. The key is chosen once and
+ * never changes, because values (candidates.custom_fields, jobs.custom_fields),
+ * the API and CSV imports refer to it. Archiving hides the field from forms but
+ * keeps stored values readable.
+ */
+export const customFieldDefinitions = pgTable(
+  "custom_field_definitions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    entity: text("entity", { enum: ["candidate", "job"] }).notNull(),
+    key: text("key").notNull(),
+    label: text("label").notNull(),
+    type: text("type", {
+      enum: [
+        "text",
+        "long_text",
+        "number",
+        "date",
+        "select",
+        "multi_select",
+        "checkbox",
+        "url",
+      ],
+    }).notNull(),
+    options: jsonb("options")
+      .$type<CustomFieldOption[]>()
+      .default(sql`'[]'::jsonb`)
+      .notNull(),
+    required: boolean("required").default(false).notNull(),
+    helpText: text("help_text"),
+    // Jobs only: the value may be shown on the career page and returned to
+    // publishable API keys. Candidate fields are never public.
+    isPublic: boolean("is_public").default(false).notNull(),
+    position: integer("position").default(0).notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdById: text("created_by_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("custom_field_definitions_workspace_entity_key_idx").on(
+      table.workspaceId,
+      table.entity,
+      table.key,
+    ),
+    index("custom_field_definitions_workspace_entity_position_idx").on(
+      table.workspaceId,
+      table.entity,
+      table.position,
+    ),
+  ],
+);
+
+export type CustomFieldDefinition = typeof customFieldDefinitions.$inferSelect;
+export type NewCustomFieldDefinition =
+  typeof customFieldDefinitions.$inferInsert;
 
 export const emailTemplates = pgTable(
   "email_templates",

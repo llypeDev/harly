@@ -133,7 +133,9 @@ curl -I 'https://hiring.example.com/api/v1/jobs'
 
 Jobs, candidates, applications, interviews, offers, scorecards, tasks,
 pool entries, activity events, webhooks, and API keys are available through
-the versioned API.
+the versioned API. Candidates and jobs carry the workspace's
+[custom fields](/product/custom-fields) as `customFields`; list their
+definitions with `GET /api/v1/custom-fields`.
 
 Use [webhooks](/developers/webhooks) to react to changes instead of polling
 every resource. See [API resource reference](/developers/api-reference) for

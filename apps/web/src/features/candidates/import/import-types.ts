@@ -60,6 +60,7 @@ export const IMPORT_ROW_ISSUES = [
   "lastNameRequired",
   "invalidEmailAddress",
   "invalidRow",
+  "invalidCustomField",
   "duplicateInFile",
   "candidateInTrash",
   "existsOutsideScope",

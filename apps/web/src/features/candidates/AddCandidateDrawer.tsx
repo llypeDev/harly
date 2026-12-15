@@ -8,6 +8,8 @@ import { UserPlus } from "lucide-react";
 import { toast } from "@/lib/notification-island/toast";
 
 import { attachCandidateFile, createCandidate } from "@/features/candidates/actions";
+import { readCustomFieldsFromForm } from "@/features/custom-fields/shared";
+import { CustomFieldInputs } from "@/features/custom-fields/CustomFieldInputs";
 import { uploadCandidateResume } from "@/features/candidates/resume-upload-client";
 import { getResumeFileValidationError } from "@/lib/storage-validation";
 import { Callout } from "@/components/ui/callout";
@@ -100,6 +102,7 @@ export function AddCandidateDrawer({
           : undefined,
         applyToJobId: applyJobId === NO_JOB ? undefined : applyJobId,
         restoreExisting,
+        customFields: readCustomFieldsFromForm(formData),
       });
       if (!result.success) {
         if (result.code === "candidateInTrash" && result.existingCandidateId) {
@@ -201,6 +204,7 @@ export function AddCandidateDrawer({
           <Field name="linkedinUrl" label="LinkedIn" type="url" placeholder="https://linkedin.com/in/…" />
           <Field name="githubUrl" label="GitHub" type="url" placeholder="https://github.com/…" />
           <Field name="websiteUrl" label={t("website")} type="url" placeholder="https://yoursite.com" />
+          {open ? <CustomFieldInputs entity="candidate" idPrefix="add-candidate-field" /> : null}
 
           <div className="space-y-1.5">
             <Label htmlFor="add-candidate-resume">{t("resume")}</Label>

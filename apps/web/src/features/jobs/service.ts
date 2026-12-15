@@ -1,3 +1,5 @@
+import { validateEntityCustomFields } from "@/features/custom-fields/server";
+import { sanitizeStoredValues } from "@/features/custom-fields/shared";
 import "server-only";
 
 import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
@@ -50,7 +52,28 @@ export type JobApiInput = {
   currency?: string | null;
   salaryPeriod?: string | null;
   openings?: number;
+  /** Custom field values by key; on update only the keys sent change, null clears. */
+  customFields?: Record<string, unknown>;
 };
+
+/** Validates API custom field values, or throws a 422 naming the field. */
+async function apiCustomFields(input: {
+  workspaceId: string;
+  values: Record<string, unknown> | undefined;
+  existing?: unknown;
+  mode: "merge" | "replace";
+}) {
+  const result = await validateEntityCustomFields({
+    workspaceId: input.workspaceId,
+    entity: "job",
+    values: input.values ?? {},
+    existing: sanitizeStoredValues(input.existing),
+    mode: input.mode,
+    enforceRequired: true,
+  });
+  if (!result.ok) throw ApiError.unprocessable(result.error);
+  return result.values;
+}
 
 export {
   serializeJob,
@@ -142,6 +165,11 @@ export async function createJobForApi(input: {
     const blockers = getPublishBlockers(values);
     if (blockers.length) throw ApiError.unprocessable(publishBlockerMessage(blockers[0]!));
   }
+  const customFields = await apiCustomFields({
+    workspaceId,
+    values: values.customFields,
+    mode: "replace",
+  });
 
   const { job, effects } = await db.transaction(async (tx) => {
     const [created] = await tx
@@ -164,6 +192,7 @@ export async function createJobForApi(input: {
         currency: values.currency ?? null,
         salaryPeriod: values.salaryPeriod ?? null,
         openings: values.openings ?? 1,
+        customFields,
         status: "draft",
         createdById: actorUserId,
       })
@@ -235,6 +264,15 @@ export async function updateJobForApi(input: {
     if (blockers.length) throw ApiError.unprocessable(publishBlockerMessage(blockers[0]!));
   }
   const hasFieldChanges = Object.values(fields).some((value) => value !== undefined);
+  const customFields =
+    fields.customFields === undefined
+      ? undefined
+      : await apiCustomFields({
+          workspaceId: input.workspaceId,
+          values: fields.customFields,
+          existing: existing.customFields,
+          mode: "merge",
+        });
 
   const { updated, effects } = await db.transaction(async (tx) => {
     let current = existing;
@@ -258,6 +296,7 @@ export async function updateJobForApi(input: {
           currency: fields.currency === undefined ? existing.currency : fields.currency,
           salaryPeriod: fields.salaryPeriod === undefined ? existing.salaryPeriod : fields.salaryPeriod,
           openings: fields.openings ?? existing.openings,
+          customFields: customFields ?? existing.customFields,
           updatedAt: new Date(),
         })
         .where(

@@ -1473,7 +1473,8 @@
         "compensation": "Compensation",
         "application": "Application form",
         "advanced": "Advanced",
-        "review": "Team & publish"
+        "review": "Team & publish",
+        "customFields": "Custom fields"
       },
       "sectionBlurb": {
         "essentials": "Use a common, searchable job title. Create one job for each kind of hire.",
@@ -1481,7 +1482,8 @@
         "compensation": "Listing a salary range measurably increases applications.",
         "application": "Ask only what you need to decide. Fewer required fields mean more completed applications.",
         "advanced": "Keywords help Harly match and score applicants; they are not shown on the job page. A custom slug keeps URLs clean.",
-        "review": "Assign a hiring team, then preview the listing as candidates will see it."
+        "review": "Assign a hiring team, then preview the listing as candidates will see it.",
+        "customFields": "Your workspace's own job fields. Only fields marked public appear on the job page."
       },
       "viewJob": "View job",
       "sectionRequirements": "Requirements",
@@ -2177,7 +2179,8 @@
       "actions": "Job actions",
       "allOffers": "All offers",
       "offersTitle": "Open offers",
-      "viewPublic": "View public page"
+      "viewPublic": "View public page",
+      "customFields": "Custom fields"
     },
     "applicationsTab": {
       "groupsLabel": "Applications by stage",
@@ -2491,7 +2494,8 @@
         "email": "Email",
         "event": "Event",
         "manual": "Manual"
-      }
+      },
+      "customFields": "Custom fields"
     },
     "actionBar": {
       "jobTitle": "Job: {job}",
@@ -5340,7 +5344,8 @@
           "invalidRow": "This row could not be read.",
           "duplicateInFile": "Same email as an earlier row.",
           "candidateInTrash": "A candidate with this email is in the trash. Restore them first.",
-          "existsOutsideScope": "A candidate with this email exists outside the jobs you can access."
+          "existsOutsideScope": "A candidate with this email exists outside the jobs you can access.",
+          "invalidCustomField": "A custom field value does not fit its field, such as an option that does not exist."
         },
         "rowErrors": {
           "matchUnavailable": "The matching candidate was deleted or merged, or you can no longer see them.",
@@ -5374,7 +5379,8 @@
           "failed": "{count, plural, one {# row failed} other {# rows failed}}",
           "kept": "Candidates imported before it stopped are kept.",
           "importMore": "Import more"
-        }
+        },
+        "mapCustomFields": "Custom fields"
       },
       "candidateReferrals": {
         "updateError": "Unable to update referral.",
@@ -6000,7 +6006,10 @@
         "office": "Office",
         "officeLocation": "Office location",
         "officeAlt": "Office",
-        "howWeHire": "How we hire"
+        "howWeHire": "How we hire",
+        "details": "Details",
+        "yes": "Yes",
+        "no": "No"
       },
       "jobShell": {
         "tabsOverview": "Overview",
@@ -11054,6 +11063,77 @@
         "disabled": "Brief email turned off.",
         "saveError": "Could not save your preference."
       }
+    },
+    "customFields": {
+      "inputs": {
+        "title": "Custom fields",
+        "requiredMark": "(required)",
+        "noValue": "No value"
+      },
+      "values": {
+        "yes": "Yes",
+        "no": "No",
+        "archived": "(archived field)"
+      },
+      "settings": {
+        "title": "Custom fields",
+        "description": "Your own fields on candidates and jobs. They appear in the forms, on profiles, in exports and in the API.",
+        "addField": "Add field",
+        "entityLabel": "Fields for",
+        "candidateFields": "Candidates",
+        "jobFields": "Jobs",
+        "emptyCandidate": "No candidate fields yet. Add one to record what your team tracks, such as notice period or visa status.",
+        "emptyJob": "No job fields yet. Add one for things like cost center or requisition number.",
+        "types": {
+          "text": "Short text",
+          "long_text": "Long text",
+          "number": "Number",
+          "date": "Date",
+          "select": "Single choice",
+          "multi_select": "Multiple choice",
+          "checkbox": "Yes/no",
+          "url": "Link"
+        },
+        "required": "Required",
+        "public": "Public",
+        "archived": "Archived",
+        "moveUp": "Move up",
+        "moveUpSr": "Move {label} up",
+        "moveDown": "Move down",
+        "moveDownSr": "Move {label} down",
+        "edit": "Edit",
+        "editSr": "Edit {label}",
+        "archive": "Archive",
+        "archiveSr": "Archive {label}",
+        "restore": "Restore",
+        "restoreSr": "Restore {label}",
+        "fieldAdded": "Field added",
+        "fieldUpdated": "Field saved",
+        "fieldArchived": "Field archived. Its values stay on records.",
+        "fieldRestored": "Field restored",
+        "reordered": "Order saved",
+        "couldNotSave": "Could not save. Try again.",
+        "addTitle": "Add a custom field",
+        "editTitle": "Edit custom field",
+        "addCandidateDescription": "Shown when adding or editing a candidate, and on the candidate profile.",
+        "addJobDescription": "Shown in the job editor and on the job overview. Public fields also appear on the career page.",
+        "label": "Label",
+        "type": "Type",
+        "key": "Key",
+        "keyHelp": "Used by the API, CSV imports and integrations. It cannot change after the field is created.",
+        "options": "Options",
+        "optionSr": "Option {index}",
+        "removeOptionSr": "Remove option {index}",
+        "addOption": "Add option",
+        "optionsHelp": "Renaming an option keeps the values already chosen. Removing one clears it from records the next time they are saved.",
+        "helpText": "Help text",
+        "requiredLabel": "Required",
+        "requiredHelp": "Your team must fill it in when saving. Candidates never see it on the application form.",
+        "publicLabel": "Show on the career page",
+        "publicHelp": "The value appears on the job page and in the public jobs API. Leave it off for internal data.",
+        "cancel": "Cancel",
+        "save": "Save"
+      }
     }
   },
   "labels": {
@@ -14770,6 +14850,31 @@
       "actions": {
         "invalidSettings": "Check the settings and try again.",
         "saveFailed": "Could not save the settings. Try again."
+      }
+    },
+    "customFields": {
+      "actions": {
+        "invalidField": "Check the field: it needs a label of up to 80 characters.",
+        "invalidKey": "Use a key that starts with a letter and has only lowercase letters, numbers and underscores (up to 40).",
+        "duplicateOption": "Two options have the same label.",
+        "optionsRequired": "Add at least one option.",
+        "keyTaken": "Another field already uses this key.",
+        "labelTaken": "Another field already has this label.",
+        "tooManyFields": "You can have up to {max} active fields here. Archive one first.",
+        "unknownField": "This field no longer exists.",
+        "staleOrder": "The fields changed meanwhile. Reload and try again."
+      },
+      "validation": {
+        "tooLong": "{field} is too long.",
+        "notANumber": "{field} must be a number.",
+        "invalidDate": "{field} must be a date (YYYY-MM-DD).",
+        "unknownOption": "{field} has a value that is not one of its options.",
+        "notABoolean": "{field} must be yes or no.",
+        "invalidUrl": "{field} must be a link starting with http:// or https://.",
+        "invalidValue": "{field} has a value that cannot be saved.",
+        "unknownField": "{field} is not a custom field of this workspace.",
+        "archivedField": "{field} is archived and cannot be changed.",
+        "required": "{field} is required."
       }
     }
   },

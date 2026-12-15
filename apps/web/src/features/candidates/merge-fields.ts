@@ -8,6 +8,11 @@
  * merging picks a side, defaulting to the survivor. Skills are combined.
  */
 
+import {
+  sanitizeStoredValues,
+  type CustomFieldValues,
+} from "@/features/custom-fields/shared";
+
 export const TEXT_MERGE_FIELDS = [
   "firstName",
   "lastName",
@@ -102,6 +107,14 @@ export function resolveMergedProfile(
   }
   resolved.skills = mergeSkills(keep.skills, merge.skills);
   return resolved as Pick<MergeProfile, MergeFieldKey | "skills">;
+}
+
+/**
+ * Custom field values after a merge: the survivor keeps every value it has;
+ * fields only the duplicate filled are taken from it.
+ */
+export function mergeCustomFieldValues(keep: unknown, merge: unknown): CustomFieldValues {
+  return { ...sanitizeStoredValues(merge), ...sanitizeStoredValues(keep) };
 }
 
 /** Union of both skill lists, case-insensitive, survivor's spelling and order first. */

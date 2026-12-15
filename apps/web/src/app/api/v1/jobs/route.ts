@@ -8,6 +8,7 @@ import {
   serializeJob,
 } from "@/features/jobs/service";
 import type { JobStatus } from "@/features/jobs/validation";
+import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
 import { resolveWorkspaceActorUserId } from "@/server/api/actor";
 import { requireOperation, requireScope } from "@/server/api/auth";
 import { buildRouteHandler } from "@/server/api/contracts";
@@ -43,7 +44,13 @@ export const GET = withApi(
         id: job.id,
       }),
     );
-    return apiOk(items.map((job) => serializeJobForKey(job, auth.type)), { pagination: meta });
+    const definitions =
+      auth.type === "publishable"
+        ? await listCustomFieldDefinitions(auth.workspaceId, { entity: "job" })
+        : [];
+    return apiOk(items.map((job) => serializeJobForKey(job, auth.type, definitions)), {
+      pagination: meta,
+    });
   }),
 );
 

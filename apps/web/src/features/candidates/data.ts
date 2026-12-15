@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { CustomFieldValues } from "@harly/db";
+
 import { deleteSelfIdentification } from "@/features/compliance/self-id-store";
 import { hasNoHiredApplication } from "@/features/candidates/lifecycle-sql";
 
@@ -136,6 +138,8 @@ export type CandidateListItem = {
   location: string | null;
   avatarUrl: string | null;
   githubUrl: string | null;
+  /** Stored custom field values, keyed by field key. */
+  customFields: CustomFieldValues;
   applicationCount: number;
   inPool: boolean;
   hasOpenPrivacyRequest: boolean;
@@ -466,6 +470,7 @@ export async function listCandidates() {
       >`coalesce(${candidates.address}, ${candidates.location})`,
       avatarUrl: candidates.avatarUrl,
       githubUrl: candidates.githubUrl,
+      customFields: candidates.customFields,
       candidateCreatedAt: candidates.createdAt,
       candidateUpdatedAt: candidates.updatedAt,
       applicationId: applications.id,
@@ -525,6 +530,7 @@ export async function listCandidates() {
       location: row.location,
       avatarUrl: row.avatarUrl,
       githubUrl: row.githubUrl,
+      customFields: row.customFields ?? {},
       applicationCount: 0,
       inPool: false,
       hasOpenPrivacyRequest: false,
@@ -723,6 +729,7 @@ export async function listCandidateDirectory(
         location: sql<string | null>`coalesce(${candidates.address}, ${candidates.location})`,
         avatarUrl: candidates.avatarUrl,
         githubUrl: candidates.githubUrl,
+        customFields: candidates.customFields,
         updatedAt: candidates.updatedAt,
         applicationCount: sql<number>`coalesce(${applicationCounts.value}, 0)::int`,
         applicationId: latestApplication.id,
@@ -876,6 +883,7 @@ export async function listCandidateDirectory(
       location: row.location,
       avatarUrl: row.avatarUrl,
       githubUrl: row.githubUrl,
+      customFields: row.customFields ?? {},
       applicationCount: row.applicationCount,
       inPool: poolIds.has(row.id),
       hasOpenPrivacyRequest: privacyIds.has(row.id),

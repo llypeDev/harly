@@ -1,6 +1,8 @@
 import { BlindFeedbackSettingsCard } from "@/features/workspaces/BlindFeedbackSettingsCard";
 import { GravatarSettingsCard } from "@/features/workspaces/GravatarSettingsCard";
 import { ResumePhotoSettingsCard } from "@/features/workspaces/ResumePhotoSettingsCard";
+import { CustomFieldsCard } from "@/features/custom-fields/CustomFieldsCard";
+import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
 import { RejectionReasonsCard } from "@/features/rejection-reasons/RejectionReasonsCard";
 import { listRejectionReasons } from "@/features/rejection-reasons/data";
 import { getWorkspaceHiringCompliance } from "@/features/compliance/data";
@@ -13,20 +15,23 @@ export const dynamic = "force-dynamic";
 
 /**
  * Hiring policies: how feedback is shared, why candidates are rejected,
- * candidate photos, voluntary self-identification and hiring notices.
+ * custom fields on candidates and jobs, candidate photos, voluntary
+ * self-identification and hiring notices.
  */
 export default async function HiringSettingsPage() {
   await requirePagePermission("settings:edit");
   const { context, branding } = await getWorkspaceSettingsData();
-  const [rejectionReasons, compliance] = await Promise.all([
+  const [rejectionReasons, compliance, customFields] = await Promise.all([
     listRejectionReasons(context.organization.id, { includeArchived: true }),
     getWorkspaceHiringCompliance(context.organization.id),
+    listCustomFieldDefinitions(context.organization.id),
   ]);
 
   return (
     <div className="space-y-6">
       <BlindFeedbackSettingsCard enabled={branding.blindFeedbackEnabled} />
       <RejectionReasonsCard reasons={rejectionReasons} />
+      <CustomFieldsCard definitions={customFields} />
       <GravatarSettingsCard enabled={branding.gravatarEnabled} />
       <ResumePhotoSettingsCard enabled={branding.useResumePhoto} />
       <SelfIdentificationSettingsCard settings={compliance.selfIdentification} />

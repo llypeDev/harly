@@ -65,3 +65,13 @@ describe("candidate merge profile rules", () => {
     expect(mergeSkills(["TypeScript", "SQL"], ["sql", "Go", " "])).toEqual(["TypeScript", "SQL", "Go"]);
   });
 });
+
+describe("mergeCustomFieldValues", () => {
+  it("keeps the survivor's values and takes the ones only the duplicate has", async () => {
+    const { mergeCustomFieldValues } = await import("./merge-fields");
+    expect(mergeCustomFieldValues({ notice: "15 days" }, { notice: "30 days", level: "opt_sr", bad: { x: 1 } })).toEqual({
+      notice: "15 days",
+      level: "opt_sr",
+    });
+  });
+});

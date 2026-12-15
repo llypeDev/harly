@@ -14,6 +14,7 @@ import {
   updateJobContract,
 } from "@/server/api/contracts/jobs";
 import { jobUpdateSchema } from "@/server/api/schemas";
+import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
 
 export const runtime = "nodejs";
 
@@ -24,7 +25,11 @@ export const GET = withApi(
       jobId: params.id,
       publicOnly: auth.type === "publishable",
     });
-    return apiOk(serializeJobForKey(job, auth.type));
+    const definitions =
+      auth.type === "publishable"
+        ? await listCustomFieldDefinitions(auth.workspaceId, { entity: "job" })
+        : [];
+    return apiOk(serializeJobForKey(job, auth.type, definitions));
   }),
 );
 

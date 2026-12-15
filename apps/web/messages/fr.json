@@ -1473,7 +1473,8 @@
         "compensation": "Rémunération",
         "application": "Formulaire de candidature",
         "advanced": "Options avancées",
-        "review": "Équipe et publication"
+        "review": "Équipe et publication",
+        "customFields": "Champs personnalisés"
       },
       "sectionBlurb": {
         "essentials": "Utilisez un intitulé de poste courant et facile à trouver. Créez un poste pour chaque type de recrutement.",
@@ -1481,7 +1482,8 @@
         "compensation": "Une fourchette de salaire augmente souvent le nombre de candidatures.",
         "application": "Demandez uniquement les informations utiles à votre décision. Moins de champs obligatoires facilitent l’envoi.",
         "advanced": "Les mots-clés aident Harly à associer et à noter les candidats ; ils ne sont pas affichés sur la page du poste. Un slug personnalisé garde des URL propres.",
-        "review": "Attribuez une équipe de recrutement, puis vérifiez l’annonce telle que les candidats la verront."
+        "review": "Attribuez une équipe de recrutement, puis vérifiez l’annonce telle que les candidats la verront.",
+        "customFields": "Les champs d’offre propres à votre espace de travail. Seuls les champs publics apparaissent sur la page de l’offre."
       },
       "viewJob": "Voir l’emploi",
       "sectionRequirements": "Exigences",
@@ -2177,7 +2179,8 @@
       "actions": "Actions du poste",
       "allOffers": "Toutes les offres",
       "offersTitle": "Offres ouvertes",
-      "viewPublic": "Voir la page publique"
+      "viewPublic": "Voir la page publique",
+      "customFields": "Champs personnalisés"
     },
     "applicationsTab": {
       "groupsLabel": "Candidatures par étape",
@@ -2491,7 +2494,8 @@
         "email": "E-mail",
         "event": "Événement",
         "manual": "Saisie manuelle"
-      }
+      },
+      "customFields": "Champs personnalisés"
     },
     "actionBar": {
       "jobTitle": "Poste : {job}",
@@ -5340,7 +5344,8 @@
           "invalidRow": "Impossible de lire cette ligne.",
           "duplicateInFile": "Même e-mail qu’une ligne précédente.",
           "candidateInTrash": "Un candidat avec cet e-mail est dans la corbeille. Restaurez-le d’abord.",
-          "existsOutsideScope": "Un candidat avec cet e-mail existe en dehors des postes auxquels vous avez accès."
+          "existsOutsideScope": "Un candidat avec cet e-mail existe en dehors des postes auxquels vous avez accès.",
+          "invalidCustomField": "Une valeur de champ personnalisé ne correspond pas à son champ, par exemple une option qui n’existe pas."
         },
         "rowErrors": {
           "matchUnavailable": "Le candidat correspondant a été supprimé ou fusionné, ou vous ne pouvez plus le voir.",
@@ -5374,7 +5379,8 @@
           "failed": "{count, plural, one {# ligne en échec} other {# lignes en échec}}",
           "kept": "Les candidats importés avant l’arrêt sont conservés.",
           "importMore": "Importer d’autres candidats"
-        }
+        },
+        "mapCustomFields": "Champs personnalisés"
       },
       "candidateReferrals": {
         "updateError": "Impossible de mettre à jour la recommandation.",
@@ -6000,7 +6006,10 @@
         "office": "Bureau",
         "officeLocation": "Lieu du bureau",
         "officeAlt": "Bureau",
-        "howWeHire": "Notre processus de recrutement"
+        "howWeHire": "Notre processus de recrutement",
+        "details": "Détails",
+        "yes": "Oui",
+        "no": "Non"
       },
       "jobShell": {
         "tabsOverview": "Aperçu",
@@ -11054,6 +11063,77 @@
         "disabled": "Point par e-mail désactivé.",
         "saveError": "Impossible d'enregistrer votre préférence."
       }
+    },
+    "customFields": {
+      "inputs": {
+        "title": "Champs personnalisés",
+        "requiredMark": "(obligatoire)",
+        "noValue": "Aucune valeur"
+      },
+      "values": {
+        "yes": "Oui",
+        "no": "Non",
+        "archived": "(champ archivé)"
+      },
+      "settings": {
+        "title": "Champs personnalisés",
+        "description": "Vos propres champs sur les candidats et les offres. Ils apparaissent dans les formulaires, les profils, les exports et l’API.",
+        "addField": "Ajouter un champ",
+        "entityLabel": "Champs pour",
+        "candidateFields": "Candidats",
+        "jobFields": "Offres",
+        "emptyCandidate": "Aucun champ candidat pour l’instant. Ajoutez-en un pour noter ce que suit votre équipe, comme le préavis ou le statut de visa.",
+        "emptyJob": "Aucun champ d’offre pour l’instant. Ajoutez-en un pour des données comme le centre de coûts ou le numéro de demande.",
+        "types": {
+          "text": "Texte court",
+          "long_text": "Texte long",
+          "number": "Nombre",
+          "date": "Date",
+          "select": "Choix unique",
+          "multi_select": "Choix multiple",
+          "checkbox": "Oui/non",
+          "url": "Lien"
+        },
+        "required": "Obligatoire",
+        "public": "Public",
+        "archived": "Archivé",
+        "moveUp": "Monter",
+        "moveUpSr": "Monter {label}",
+        "moveDown": "Descendre",
+        "moveDownSr": "Descendre {label}",
+        "edit": "Modifier",
+        "editSr": "Modifier {label}",
+        "archive": "Archiver",
+        "archiveSr": "Archiver {label}",
+        "restore": "Restaurer",
+        "restoreSr": "Restaurer {label}",
+        "fieldAdded": "Champ ajouté",
+        "fieldUpdated": "Champ enregistré",
+        "fieldArchived": "Champ archivé. Ses valeurs restent sur les fiches.",
+        "fieldRestored": "Champ restauré",
+        "reordered": "Ordre enregistré",
+        "couldNotSave": "Enregistrement impossible. Réessayez.",
+        "addTitle": "Ajouter un champ personnalisé",
+        "editTitle": "Modifier le champ personnalisé",
+        "addCandidateDescription": "Affiché lors de l’ajout ou de la modification d’un candidat, et sur son profil.",
+        "addJobDescription": "Affiché dans l’éditeur d’offre et sur la vue d’ensemble. Les champs publics apparaissent aussi sur la page carrières.",
+        "label": "Libellé",
+        "type": "Type",
+        "key": "Clé",
+        "keyHelp": "Utilisée par l’API, les imports CSV et les intégrations. Elle ne peut plus changer une fois le champ créé.",
+        "options": "Options",
+        "optionSr": "Option {index}",
+        "removeOptionSr": "Supprimer l’option {index}",
+        "addOption": "Ajouter une option",
+        "optionsHelp": "Renommer une option conserve les valeurs déjà choisies. En supprimer une l’efface des fiches lors de leur prochain enregistrement.",
+        "helpText": "Texte d’aide",
+        "requiredLabel": "Obligatoire",
+        "requiredHelp": "Votre équipe doit le remplir à l’enregistrement. Les candidats ne le voient jamais dans le formulaire de candidature.",
+        "publicLabel": "Afficher sur la page carrières",
+        "publicHelp": "La valeur apparaît sur la page de l’offre et dans l’API publique des offres. Laissez désactivé pour les données internes.",
+        "cancel": "Annuler",
+        "save": "Enregistrer"
+      }
     }
   },
   "labels": {
@@ -14770,6 +14850,31 @@
       "actions": {
         "invalidSettings": "Vérifiez les paramètres et réessayez.",
         "saveFailed": "Impossible d’enregistrer les paramètres. Réessayez."
+      }
+    },
+    "customFields": {
+      "actions": {
+        "invalidField": "Vérifiez le champ : il lui faut un libellé de 80 caractères maximum.",
+        "invalidKey": "Utilisez une clé qui commence par une lettre et ne contient que des minuscules, des chiffres et des tirets bas (40 maximum).",
+        "duplicateOption": "Deux options ont le même libellé.",
+        "optionsRequired": "Ajoutez au moins une option.",
+        "keyTaken": "Un autre champ utilise déjà cette clé.",
+        "labelTaken": "Un autre champ porte déjà ce libellé.",
+        "tooManyFields": "Vous pouvez avoir jusqu’à {max} champs actifs ici. Archivez-en un d’abord.",
+        "unknownField": "Ce champ n’existe plus.",
+        "staleOrder": "Les champs ont changé entre-temps. Rechargez et réessayez."
+      },
+      "validation": {
+        "tooLong": "{field} est trop long.",
+        "notANumber": "{field} doit être un nombre.",
+        "invalidDate": "{field} doit être une date (AAAA-MM-JJ).",
+        "unknownOption": "{field} contient une valeur qui ne fait pas partie de ses options.",
+        "notABoolean": "{field} doit être oui ou non.",
+        "invalidUrl": "{field} doit être un lien commençant par http:// ou https://.",
+        "invalidValue": "{field} contient une valeur impossible à enregistrer.",
+        "unknownField": "{field} n’est pas un champ personnalisé de cet espace de travail.",
+        "archivedField": "{field} est archivé et ne peut pas être modifié.",
+        "required": "{field} est obligatoire."
       }
     }
   },

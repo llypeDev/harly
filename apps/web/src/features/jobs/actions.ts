@@ -47,6 +47,9 @@ import { normalizeJobApplicationConfig } from "./config";
 import type { JobActionErrorKey } from "./action-errors";
 import type { RejectTarget } from "@/features/rejection-reasons/shared";
 import { operationPermission } from "@/features/workspaces/operation-permissions";
+import type { CustomFieldValues } from "@harly/db";
+import { validateEntityCustomFields } from "@/features/custom-fields/server";
+import { readCustomFieldsFromForm } from "@/features/custom-fields/shared";
 
 function parseJobFormData(formData: FormData) {
   return jobFormSchema.safeParse({
@@ -180,9 +183,25 @@ export async function createJobAction(formData: FormData): Promise<SaveJobResult
   if (team === "forbidden") return failure("notPermitted");
   if (team === "invalid") return failure("invalidHiringTeamRole");
 
+  const customFields = await validateEntityCustomFields({
+    workspaceId: context.organization.id,
+    entity: "job",
+    values: readCustomFieldsFromForm(formData, "customFieldsJson") ?? {},
+    mode: "replace",
+    enforceRequired: true,
+  });
+  if (!customFields.ok) {
+    return { success: false, code: "invalidJob", error: customFields.error };
+  }
+
   let job;
   try {
-    job = await createJob(values, { publish: canPublish, source: "dashboard", team });
+    job = await createJob(values, {
+      publish: canPublish,
+      source: "dashboard",
+      team,
+      customFields: customFields.values,
+    });
   } catch (error) {
     if (error instanceof JobCreatePublishError) return failure(error.code);
     throw error;
@@ -242,7 +261,25 @@ export async function updateJobAction(formData: FormData): Promise<SaveJobResult
     if (blocker) return failure(blocker);
   }
 
-  const job = await updateJob(jobId, values);
+  // A missing custom fields payload (older clients) leaves stored values alone.
+  const submittedCustomFields = readCustomFieldsFromForm(formData, "customFieldsJson");
+  let customFieldValues: CustomFieldValues | undefined;
+  if (submittedCustomFields) {
+    const customFields = await validateEntityCustomFields({
+      workspaceId: context.organization.id,
+      entity: "job",
+      values: submittedCustomFields,
+      existing: current.job.customFields,
+      mode: "replace",
+      enforceRequired: true,
+    });
+    if (!customFields.ok) {
+      return { success: false, code: "invalidJob", error: customFields.error };
+    }
+    customFieldValues = customFields.values;
+  }
+
+  const job = await updateJob(jobId, values, { customFields: customFieldValues });
   if (!job) return failure("jobNotFound");
 
   revalidateJobSurfaces(context.organization.slug, job);

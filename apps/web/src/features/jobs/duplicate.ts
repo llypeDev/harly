@@ -1,3 +1,4 @@
+import { sanitizeStoredValues } from "@/features/custom-fields/shared";
 import "server-only";
 
 import { revalidatePath } from "next/cache";
@@ -19,7 +20,7 @@ export type DuplicateJobResult =
 
 /**
  * Copy a job's content (title suffixed "(copy)", description, sections, salary,
- * location, keywords, application form) into a new DRAFT. Candidates, custom
+ * location, keywords, application form, custom fields) into a new DRAFT. Candidates, custom
  * stages, the hiring team and the closing date are not copied: the copy gets
  * the default stages and the caller as recruiter. One implementation for the
  * dashboard and MCP.
@@ -42,7 +43,11 @@ export async function duplicateJob(input: {
   const scope = await checkJobCreateScope(values.department);
   if (!scope.ok) return scope;
 
-  const job = await createJob(values, { source: input.source });
+  // Custom field values are copied as stored; the copy is a draft to edit.
+  const job = await createJob(values, {
+    source: input.source,
+    customFields: sanitizeStoredValues(source.job.customFields),
+  });
   await logAuditEvent({
     workspaceId: context.organization.id,
     actorId: context.user.id,

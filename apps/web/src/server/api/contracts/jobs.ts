@@ -46,6 +46,11 @@ const jobSchema = z.object({
   createdAt: z.string().optional(),
   /** Omitted for publishable keys. */
   updatedAt: z.string().optional(),
+  /**
+   * Custom field values keyed by field key (see GET /api/v1/custom-fields).
+   * Publishable keys get only fields marked public, with option labels.
+   */
+  customFields: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())])),
 });
 
 const jobStageSchema = z.object({

@@ -6,6 +6,7 @@ vi.mock("./JobChrome", () => ({
   JobChrome: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("./JobOverviewBody", () => ({ JobOverviewBody: () => <p>body</p> }));
+vi.mock("@/features/custom-fields/data", () => ({ listCustomFieldDefinitions: async () => [] }));
 vi.mock("@/i18n/server", () => ({ getTranslations: async () => (k: string) => k }));
 vi.mock("@/lib/public-urls", () => ({
   // Acme is the workspace served at the site root.

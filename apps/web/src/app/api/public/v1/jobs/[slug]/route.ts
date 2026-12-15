@@ -1,6 +1,7 @@
 import { getPublicJobDetail } from "@/features/jobs/data";
 import { getPublicJobApplicationContext } from "@/features/applications/data";
 import { serializePublicJob } from "@/features/jobs/service";
+import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
 import { ApiError } from "@harly/api";
 import { resolvePublicWorkspace } from "@/server/api/public";
 import { getPublicBoardLinks } from "@/lib/public-urls";
@@ -40,16 +41,17 @@ export const GET = withApi(async (request, context) => {
   // CAPTCHA challenge (when configured) must render there too. The site key is
   // public by design; the secret never leaves the server. `turnstileSiteKey`
   // is kept as an alias so older embedded widgets keep rendering.
-  const [captcha, links, siteLocale] = await Promise.all([
+  const [captcha, links, siteLocale, definitions] = await Promise.all([
     resolveCaptchaSiteKey(workspace.workspaceId),
     getPublicBoardLinks(workspace.slug),
     getCareerSiteLocale(workspace.slug),
+    listCustomFieldDefinitions(workspace.workspaceId, { entity: "job" }),
   ]);
   const language = siteLocale ?? defaultLocale;
 
   return apiOk(
     {
-      job: serializePublicJob(detail.job, links),
+      job: serializePublicJob(detail.job, links, definitions),
       applicationConfig: applicationContext?.applicationConfig ?? null,
       captchaProvider: captcha?.provider ?? null,
       captchaSiteKey: captcha?.siteKey ?? null,

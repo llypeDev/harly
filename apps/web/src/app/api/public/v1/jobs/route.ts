@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { listOpenJobsForWorkspaceSlug } from "@/features/jobs/data";
 import { serializePublicJob } from "@/features/jobs/service";
+import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
 import { resolvePublicWorkspace } from "@/server/api/public";
 import { getPublicBoardLinks } from "@/lib/public-urls";
 import { getCareerSiteLocale } from "@/features/career-page/site-locale";
@@ -20,10 +21,11 @@ export const GET = withApi(async (request) => {
   });
 
   const workspace = await resolvePublicWorkspace(request, "jobs:read");
-  const [{ workspace: branding, jobs }, links, siteLocale] = await Promise.all([
+  const [{ workspace: branding, jobs }, links, siteLocale, definitions] = await Promise.all([
     listOpenJobsForWorkspaceSlug(workspace.slug),
     getPublicBoardLinks(workspace.slug),
     getCareerSiteLocale(workspace.slug),
+    listCustomFieldDefinitions(workspace.workspaceId, { entity: "job" }),
   ]);
   const language = siteLocale ?? defaultLocale;
 
@@ -55,7 +57,7 @@ export const GET = withApi(async (request) => {
         brandName: branding?.name ?? null,
         accentColor: branding?.primaryColor ?? null,
       },
-      jobs: filtered.map((job) => serializePublicJob(job, links)),
+      jobs: filtered.map((job) => serializePublicJob(job, links, definitions)),
     },
     { cors: true },
   ) as NextResponse;

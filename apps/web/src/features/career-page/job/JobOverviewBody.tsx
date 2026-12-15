@@ -1,3 +1,4 @@
+import type { PublicCustomField } from "@/features/custom-fields/shared";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -57,8 +58,11 @@ export async function JobOverviewBody({
   accent,
   rounded,
   notices = [],
+  customFields = [],
 }: {
   job: JobLike;
+  /** Job custom fields marked public (publicJobCustomFields), already filtered. */
+  customFields?: PublicCustomField[];
   /** Optional "How we hire" block from the career-page config. Rendered after
    *  the role content when enabled and it has titled steps. */
   process?: CareerPageConfig["process"];
@@ -114,6 +118,28 @@ export async function JobOverviewBody({
           ) : null}
         </>
       )}
+
+      {customFields.length > 0 ? (
+        <section>
+          <Heading>{t("details")}</Heading>
+          <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,12rem)_1fr]">
+            {customFields.map((field) => (
+              <div key={field.key} className="contents">
+                <dt className="font-medium text-zinc-900 dark:text-zinc-100">{field.label}</dt>
+                <dd className="break-words">
+                  {typeof field.value === "boolean"
+                    ? field.value
+                      ? t("yes")
+                      : t("no")
+                    : Array.isArray(field.value)
+                      ? field.value.join(", ")
+                      : String(field.value)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
 
       {mapSrc || officePhotos.length > 0 ? (
         <section data-preview-section="office">

@@ -19,6 +19,8 @@ import {
   mailMessages,
 } from "@harly/db";
 import { neutralizeSpreadsheetFormula } from "@/lib/csv";
+import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
+import { describeCustomFields } from "@/features/custom-fields/shared";
 
 export type CandidateExportFormat = "json" | "csv";
 
@@ -111,7 +113,8 @@ export async function buildCandidateDataExport(input: {
     answersByApplication.set(answer.applicationId, list);
   }
 
-  const [files, tags, consents, evaluations, evaluationRevisions, evaluationEvidence, messages] = await Promise.all([
+  const [customFieldDefinitions, files, tags, consents, evaluations, evaluationRevisions, evaluationEvidence, messages] = await Promise.all([
+    listCustomFieldDefinitions(input.workspaceId, { entity: "candidate" }),
     db
       .select({
         fileName: candidateFiles.fileName,
@@ -273,6 +276,10 @@ export async function buildCandidateDataExport(input: {
       experienceYears: valueOrNull(candidate.experienceYears),
       educationEntries: candidate.educationEntries,
       experienceEntries: candidate.experienceEntries,
+      // Labels instead of internal keys, so the person can read their data.
+      customFields: describeCustomFields(customFieldDefinitions, candidate.customFields).map(
+        (field) => ({ label: field.label, value: field.text }),
+      ),
       createdAt: candidate.createdAt,
       updatedAt: candidate.updatedAt,
     },
@@ -296,7 +303,7 @@ export function candidateExportCsv(exportData: JsonRecord): string {
   const fields = [
     "firstName", "lastName", "email", "phone", "address", "location",
     "linkedinUrl", "githubUrl", "websiteUrl", "headline", "summary", "skills",
-    "experienceYears", "educationEntries", "experienceEntries", "createdAt", "updatedAt",
+    "experienceYears", "educationEntries", "experienceEntries", "customFields", "createdAt", "updatedAt",
   ];
   const header = ["recordType", "applicationJobTitle", ...fields];
   const rows = [header, ...applications.map((application) => [

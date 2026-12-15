@@ -10,6 +10,8 @@ import type {
 } from "@harly/db";
 
 import { hasNoHiredApplication } from "@/features/candidates/lifecycle-sql";
+import { validateEntityCustomFields } from "@/features/custom-fields/server";
+import { sanitizeStoredValues } from "@/features/custom-fields/shared";
 import { candidateScopeSql } from "@/features/search/scope";
 import { type ActorAccess } from "@/features/workspaces/actor-access";
 import { emitWebhookEvent } from "@/server/webhooks/emit";
@@ -35,7 +37,28 @@ export type CandidateApiInput = {
   websiteUrl?: string | null;
   educationEntries?: CandidateEducationEntry[] | null;
   experienceEntries?: CandidateExperienceEntry[] | null;
+  /** Custom field values by key; on update only the keys sent change, null clears. */
+  customFields?: Record<string, unknown>;
 };
+
+/** Validates API custom field values, or throws a 422 naming the field. */
+async function apiCustomFields(input: {
+  workspaceId: string;
+  values: Record<string, unknown> | undefined;
+  existing?: unknown;
+  mode: "merge" | "replace";
+}) {
+  const result = await validateEntityCustomFields({
+    workspaceId: input.workspaceId,
+    entity: "candidate",
+    values: input.values ?? {},
+    existing: sanitizeStoredValues(input.existing),
+    mode: input.mode,
+    enforceRequired: true,
+  });
+  if (!result.ok) throw ApiError.unprocessable(result.error);
+  return result.values;
+}
 
 export function serializeCandidate(candidate: Candidate) {
   return {
@@ -53,6 +76,8 @@ export function serializeCandidate(candidate: Candidate) {
     websiteUrl: candidate.websiteUrl,
     educationEntries: candidate.educationEntries,
     experienceEntries: candidate.experienceEntries,
+    /** Stored custom field values, keyed by field key. */
+    customFields: sanitizeStoredValues(candidate.customFields),
     createdAt: candidate.createdAt.toISOString(),
     updatedAt: candidate.updatedAt.toISOString(),
   };
@@ -115,6 +140,11 @@ export async function createCandidateForApi(input: {
   values: CandidateApiInput;
 }): Promise<Candidate> {
   const email = input.values.email.trim().toLowerCase();
+  const customFields = await apiCustomFields({
+    workspaceId: input.workspaceId,
+    values: input.values.customFields,
+    mode: "replace",
+  });
 
   const { candidate, event } = await db.transaction(async (tx) => {
     const [existing] = await tx
@@ -146,6 +176,7 @@ export async function createCandidateForApi(input: {
         websiteUrl: input.values.websiteUrl ?? null,
         educationEntries: input.values.educationEntries ?? [],
         experienceEntries: input.values.experienceEntries ?? [],
+        customFields,
       })
       .returning();
     if (!created) throw ApiError.internal("Candidate could not be created.");
@@ -188,6 +219,15 @@ export async function updateCandidateForApi(input: {
     workspaceId: input.workspaceId,
     candidateId: input.candidateId,
   });
+  const customFields =
+    input.values.customFields === undefined
+      ? undefined
+      : await apiCustomFields({
+          workspaceId: input.workspaceId,
+          values: input.values.customFields,
+          existing: existing.customFields,
+          mode: "merge",
+        });
 
   const { updated, event } = await db.transaction(async (tx) => {
     const [candidate] = await tx
@@ -206,6 +246,7 @@ export async function updateCandidateForApi(input: {
           input.values.educationEntries ?? existing.educationEntries,
         experienceEntries:
           input.values.experienceEntries ?? existing.experienceEntries,
+        customFields: customFields ?? existing.customFields,
         updatedAt: new Date(),
       })
       .where(

@@ -1,5 +1,11 @@
 "use client";
 
+import type { CustomFieldValues } from "@harly/db";
+import {
+  customFieldValueText,
+  sanitizeStoredValues,
+  type CustomFieldDefinitionView,
+} from "@/features/custom-fields/shared";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
@@ -103,6 +109,8 @@ export type CandidateRow = {
   status: "active" | "hired" | "rejected" | "withdrawn" | null;
   source: string | null;
   tags: string[];
+  /** Stored custom field values, for the CSV export of selected rows. */
+  customFields?: CustomFieldValues;
   /** Epoch millis for sorting (null when no application). */
   appliedAt: number | null;
   /** Pre-formatted label (computed server-side to avoid hydration drift). */
@@ -143,7 +151,12 @@ function uniqueSorted(values: (string | null)[]) {
   ).sort((a, b) => a.localeCompare(b));
 }
 
-function candidateToCsvRow(row: CandidateRow): string[] {
+function candidateToCsvRow(
+  row: CandidateRow,
+  customFieldDefinitions: CustomFieldDefinitionView[],
+  words: { yes: string; no: string },
+): string[] {
+  const customValues = sanitizeStoredValues(row.customFields);
   return [
     row.fullName,
     row.email,
@@ -156,6 +169,9 @@ function candidateToCsvRow(row: CandidateRow): string[] {
     row.source ?? "",
     row.tags.join("; "),
     row.appliedAt ? new Date(row.appliedAt).toISOString().slice(0, 10) : "",
+    ...customFieldDefinitions.map((definition) =>
+      customFieldValueText(definition, customValues[definition.key], words),
+    ),
   ];
 }
 
@@ -196,7 +212,10 @@ export function CandidatesTable({
   filterOptions,
   emailTemplates = [],
   access,
+  customFieldDefinitions = [],
 }: {
+  /** Candidate custom fields, exported as extra CSV columns. */
+  customFieldDefinitions?: CustomFieldDefinitionView[];
   /** What the viewer may do. Omitted means everything (the server still checks). */
   access?: {
     canReject?: boolean;
@@ -240,6 +259,7 @@ export function CandidatesTable({
   const t = useTranslations("candidates.table");
   const tConfirm = useTranslations("labels.pipeline.confirmation");
   const tx = useTranslations("features.candidates.candidatesTable");
+  const tValues = useTranslations("features.customFields.values");
   const tChoice = useTranslations("features.candidates.applicationFocus");
   const stageLabel = useStageLabel();
   const statusLabel = useApplicationStatusLabel();
@@ -624,8 +644,23 @@ export function CandidatesTable({
     }
     if (selectedCount > 0) {
       downloadCsv(`candidates-${new Date().toISOString().slice(0, 10)}.csv`, [
-        [t("fullName"), t("email"), t("phone"), t("location"), t("role"), t("department"), t("stage"), t("status"), t("source"), t("tags"), t("appliedAt")],
-        ...exportRows.map(candidateToCsvRow),
+        [
+          t("fullName"),
+          t("email"),
+          t("phone"),
+          t("location"),
+          t("role"),
+          t("department"),
+          t("stage"),
+          t("status"),
+          t("source"),
+          t("tags"),
+          t("appliedAt"),
+          ...customFieldDefinitions.map((definition) => definition.label),
+        ],
+        ...exportRows.map((row) =>
+          candidateToCsvRow(row, customFieldDefinitions, { yes: tValues("yes"), no: tValues("no") }),
+        ),
       ]);
       return;
     }

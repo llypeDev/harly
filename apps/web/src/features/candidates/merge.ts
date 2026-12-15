@@ -65,6 +65,7 @@ import { logAuditEvent } from "@/lib/audit-log";
 
 import {
   conflictingFields,
+  mergeCustomFieldValues,
   resolveMergedProfile,
   type MergeFieldChoices,
   type MergeFieldKey,
@@ -185,10 +186,15 @@ const PROFILE_COLUMNS = {
   skills: candidates.skills,
   educationEntries: candidates.educationEntries,
   experienceEntries: candidates.experienceEntries,
+  customFields: candidates.customFields,
   anonymizedAt: candidates.anonymizedAt,
 };
 
-type LoadedCandidate = MergeProfile & { id: string; anonymizedAt: Date | null };
+type LoadedCandidate = MergeProfile & {
+  id: string;
+  anonymizedAt: Date | null;
+  customFields: unknown;
+};
 
 /** Both candidates, live and inside the actor's scope, or a single "not found". */
 async function loadPair(
@@ -675,6 +681,7 @@ export async function mergeCandidates(input: {
         skills: [],
         educationEntries: [],
         experienceEntries: [],
+        customFields: {},
         deletedAt: now,
         mergedIntoId: survivorId,
         mergedAt: now,
@@ -703,6 +710,7 @@ export async function mergeCandidates(input: {
         skills: profile.skills,
         educationEntries: profile.educationEntries as typeof candidates.$inferInsert.educationEntries,
         experienceEntries: profile.experienceEntries as typeof candidates.$inferInsert.experienceEntries,
+        customFields: mergeCustomFieldValues(pair.survivor.customFields, pair.duplicate.customFields),
         updatedAt: now,
       })
       .where(eq(candidates.id, survivorId));

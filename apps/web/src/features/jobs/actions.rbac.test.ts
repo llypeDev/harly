@@ -41,6 +41,9 @@ vi.mock("./status", () => ({
 }));
 vi.mock("./lifecycle", () => ({ getJobTrashImpact: vi.fn() }));
 vi.mock("./duplicate", () => ({ duplicateJob: vi.fn() }));
+vi.mock("@/features/custom-fields/server", () => ({
+  validateEntityCustomFields: vi.fn(async () => ({ ok: true, values: {}, definitions: [] })),
+}));
 vi.mock("@/features/workspaces/permissions-server", () => ({
   requireJobPermission: mocks.requireJobPermission,
   requirePermission: mocks.requirePermission,
@@ -243,6 +246,7 @@ describe("creating a job", () => {
       publish: true,
       source: "dashboard",
       team: [],
+      customFields: {},
     });
     expect(result).toMatchObject({ success: true, jobId: JOB_ID, published: true });
   });
@@ -256,6 +260,7 @@ describe("creating a job", () => {
       publish: false,
       source: "dashboard",
       team: [],
+      customFields: {},
     });
     expect(result).toMatchObject({
       success: true,

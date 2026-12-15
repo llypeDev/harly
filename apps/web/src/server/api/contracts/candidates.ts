@@ -56,6 +56,8 @@ const candidateSchema = z.object({
   websiteUrl: httpUrlSchema.nullable(),
   educationEntries: z.array(z.any()),
   experienceEntries: z.array(z.any()),
+  /** Custom field values keyed by field key (see GET /api/v1/custom-fields). */
+  customFields: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())])),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

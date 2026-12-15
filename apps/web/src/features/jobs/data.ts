@@ -1,3 +1,4 @@
+import type { CustomFieldValues } from "@harly/db";
 import "server-only";
 
 import { readHiringComplianceSettings } from "@/features/compliance/config";
@@ -464,6 +465,8 @@ export type CreateJobOptions = {
   source?: JobLifecycleSource;
   /** Extra hiring-team members (the creator is always the first recruiter). */
   team?: ReadonlyArray<{ userId: string; role: "recruiter" | "hiring_manager" | "interviewer" }>;
+  /** Validated job custom field values (see validateEntityCustomFields). */
+  customFields?: CustomFieldValues;
 };
 
 export async function createJob(
@@ -510,6 +513,7 @@ export async function createJob(
         remoteEligibleCountries: values.remoteEligibleCountries,
         validThrough: normalizeValidThrough(values.validThrough, timeZone),
         officePhotos: values.officePhotos,
+        customFields: options.customFields ?? {},
         applicationConfig: values.applicationConfig,
         boardConfig: values.boardConfig,
         createdById: user.id,
@@ -598,7 +602,11 @@ export async function createJob(
 export async function updateJob(
   jobId: string,
   values: JobFormValues,
-  options: { source?: JobLifecycleSource } = {},
+  options: {
+    source?: JobLifecycleSource;
+    /** Validated job custom field values; left out, stored values stay. */
+    customFields?: CustomFieldValues;
+  } = {},
 ) {
   const { organization: workspace, user } = await getWorkspaceContext();
   const [timeZone, departments] = await Promise.all([
@@ -642,6 +650,7 @@ export async function updateJob(
         remoteEligibleCountries: values.remoteEligibleCountries,
         validThrough: normalizeValidThrough(values.validThrough, timeZone) ?? null,
         officePhotos: values.officePhotos,
+        customFields: options.customFields,
         applicationConfig: values.applicationConfig,
         boardConfig: values.boardConfig,
         updatedAt: new Date(),

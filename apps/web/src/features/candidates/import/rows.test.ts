@@ -74,3 +74,53 @@ describe("stagedImportValues", () => {
     expect(staged.summary).toHaveLength(20_000);
   });
 });
+
+describe("candidate custom fields in imported rows", () => {
+  const definitions = [
+    {
+      id: "1",
+      entity: "candidate" as const,
+      key: "level",
+      label: "Level",
+      type: "select" as const,
+      options: [{ id: "opt_sr", label: "Senior" }],
+      required: true,
+      helpText: null,
+      isPublic: false,
+      position: 0,
+      archived: false,
+    },
+    {
+      id: "2",
+      entity: "candidate" as const,
+      key: "old",
+      label: "Old",
+      type: "text" as const,
+      options: [],
+      required: false,
+      helpText: null,
+      isPublic: false,
+      position: 1,
+      archived: true,
+    },
+  ];
+
+  it("keeps cf: keys when staging and drops other unknown keys", async () => {
+    const { stagedImportValues } = await import("./rows");
+    expect(stagedImportValues({ email: "a@example.test", "cf:level": "Senior", "cf:Bad Key": "x", other: "y" })).toEqual({
+      email: "a@example.test",
+      "cf:level": "Senior",
+    });
+  });
+
+  it("normalizes values, ignores archived or unknown fields and flags values a field cannot hold", async () => {
+    const { parseImportCustomFields } = await import("./rows");
+    expect(parseImportCustomFields({ "cf:level": "senior", "cf:old": "x", "cf:gone": "y" }, definitions)).toEqual({
+      ok: true,
+      values: { level: "opt_sr" },
+    });
+    expect(parseImportCustomFields({ "cf:level": "Lead" }, definitions)).toEqual({ ok: false, key: "level" });
+    // Imports do not enforce required fields.
+    expect(parseImportCustomFields({}, definitions)).toEqual({ ok: true, values: {} });
+  });
+});

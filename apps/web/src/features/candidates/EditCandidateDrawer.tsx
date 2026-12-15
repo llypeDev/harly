@@ -4,12 +4,14 @@ import { useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Globe, Plus, Trash2 } from "lucide-react";
-import type { CandidateExperienceEntry } from "@harly/db";
+import type { CandidateExperienceEntry, CustomFieldValues } from "@harly/db";
 import { toast } from "@/lib/notification-island/toast";
 
 import { GithubIcon } from "@/components/ui/icons/GithubIcon";
 import { LinkedinLogo } from "@/components/ui/icons/brands";
 import { updateCandidateProfile } from "@/features/candidates/actions";
+import { CustomFieldInputs } from "@/features/custom-fields/CustomFieldInputs";
+import { readCustomFieldsFromForm } from "@/features/custom-fields/shared";
 import { withKeyLock } from "@/lib/client-mutex";
 import { randomId } from "@/lib/utils";
 import { dateFieldProps } from "@/features/candidates/experience-dates";
@@ -37,6 +39,7 @@ export type EditableCandidate = {
   headline: string | null;
   summary: string | null;
   experienceEntries: CandidateExperienceEntry[];
+  customFields?: CustomFieldValues;
 };
 
 export function EditCandidateDrawer({
@@ -111,6 +114,7 @@ export function EditCandidateDrawer({
                   avatarUrl: String(formData.get("avatarUrl") ?? ""),
                   headline: String(formData.get("headline") ?? ""),
                   summary: String(formData.get("summary") ?? ""),
+                  customFields: readCustomFieldsFromForm(formData),
                   // Only sent when the recruiter changed it, so imported entries
                   // are never rewritten by an unrelated profile edit.
                   experienceEntries: experienceChanged
@@ -167,6 +171,11 @@ export function EditCandidateDrawer({
           <Field name="linkedinUrl" label="LinkedIn" type="url" defaultValue={candidate.linkedinUrl ?? ""} placeholder="https://linkedin.com/in/…" icon={<LinkedinLogo className="size-3.5" />} />
           <Field name="githubUrl" label="GitHub" type="url" defaultValue={candidate.githubUrl ?? ""} placeholder="https://github.com/…" icon={<GithubIcon className="size-3.5" />} />
           <Field name="websiteUrl" label={t("website")} type="url" defaultValue={candidate.websiteUrl ?? ""} placeholder="https://yoursite.com" icon={<Globe className="size-3.5" />} />
+          <CustomFieldInputs
+            entity="candidate"
+            initialValues={candidate.customFields}
+            idPrefix="edit-candidate-field"
+          />
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label>{t("workExperience")}</Label>

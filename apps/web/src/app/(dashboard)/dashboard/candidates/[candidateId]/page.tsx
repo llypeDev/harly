@@ -60,6 +60,7 @@ import { getWorkspaceEsignStatus } from "@/lib/esign/config";
 import { candidateAvatarFallbackSrcs } from "@/lib/candidate-avatar";
 import { getWorkspaceGravatarEnabled } from "@/lib/gravatar";
 import { isDemoMode } from "@harly/config";
+import { getCustomFieldDefinitions } from "@/features/custom-fields/data";
 import { DemoCandidatePortalCard } from "@/features/demo/DemoCandidatePortalCard";
 import { isLiveSandboxWorkspace } from "@/features/demo/sandbox-state";
 
@@ -222,12 +223,13 @@ export default async function CandidateDetailPage({
     gravatarEnabled,
   });
 
-  const [suspectCandidates, dismissedDuplicates, stagesByJob] = await Promise.all([
+  const [suspectCandidates, dismissedDuplicates, stagesByJob, candidateCustomFieldDefinitions] = await Promise.all([
     // Rule-based duplicate check (same email, phone, profile or full name; no AI at load time)
     findSuspectDuplicates(candidate.id, workspaceId),
     listDismissedDuplicates(candidate.id, workspaceId),
     // One query for the pipelines of every job the candidate applied to.
     listActiveStagesForJobs(applications.map((application) => application.jobId)),
+    getCustomFieldDefinitions(workspaceId, "candidate"),
   ]);
 
   const applicationOptions: ProfileApplicationOption[] = applications.map((application) => ({
@@ -265,6 +267,7 @@ export default async function CandidateDetailPage({
     headline: candidate.headline,
     summary: candidate.summary,
     experienceEntries: candidate.experienceEntries ?? [],
+    customFields: candidate.customFields ?? {},
   };
   const actionCal = {
     enabled: calStatus.enabled,
@@ -527,6 +530,8 @@ export default async function CandidateDetailPage({
               candidateSummary={candidate.summary}
               candidateEducationEntries={candidate.educationEntries ?? []}
               candidateExperienceEntries={candidate.experienceEntries ?? []}
+              candidateCustomFields={candidate.customFields ?? {}}
+              customFieldDefinitions={candidateCustomFieldDefinitions}
               focusedApplicationId={focusedApplicationId}
               applications={applications.map((application) => ({
                 ...application,

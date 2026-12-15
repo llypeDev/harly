@@ -1,3 +1,5 @@
+import type { CustomFieldValues } from "@harly/db";
+import type { CustomFieldDefinitionView } from "@/features/custom-fields/shared";
 import type { ApplicationActions } from "@/features/applications/next-steps";
 import type { ApplicationRejectionSummary } from "@/features/rejection-reasons/RejectionReasonTag";
 import type {
@@ -123,6 +125,9 @@ export type CandidateProfileTabsProps = {
   candidateSummary: string | null;
   candidateEducationEntries: CandidateEducationEntry[];
   candidateExperienceEntries: CandidateExperienceEntry[];
+  /** Stored candidate custom field values and the workspace definitions. */
+  candidateCustomFields?: CustomFieldValues;
+  customFieldDefinitions?: CustomFieldDefinitionView[];
   /** The application the whole profile acts on (`?application=`). */
   focusedApplicationId: string | null;
   applications: CandidateProfileApplication[];

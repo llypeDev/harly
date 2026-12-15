@@ -6,6 +6,8 @@ import { JobOverviewBody } from "./JobOverviewBody";
 import { effectiveRounded } from "../theme";
 import { resolveNotices } from "@/features/compliance/config";
 import { normalizeJobApplicationConfig } from "@/features/jobs/config";
+import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
+import { publicJobCustomFields } from "@/features/custom-fields/shared";
 
 type PublicJobDetail = NonNullable<Awaited<ReturnType<typeof getPublicJobDetail>>>;
 
@@ -28,6 +30,11 @@ export async function PublicJobOverview({
     compliance,
     normalizeJobApplicationConfig(job.applicationConfig).compliance,
     "job",
+  );
+  // Only fields an admin marked public reach the page; nothing else is loaded into it.
+  const customFields = publicJobCustomFields(
+    await listCustomFieldDefinitions(workspace.id, { entity: "job" }),
+    job.customFields,
   );
   const jsonLd = config.seo.indexable
     ? jobPostingJsonLd(workspace, job, (await canonicalBoardLinks(workspace.slug)).jobUrl(job.slug))
@@ -55,6 +62,7 @@ export async function PublicJobOverview({
           accent={config.theme.accent ?? workspace.primaryColor ?? undefined}
           rounded={effectiveRounded(config)}
           notices={notices}
+          customFields={customFields}
         />
       </JobChrome>
     </>

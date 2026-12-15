@@ -197,6 +197,7 @@ export async function anonymizeCandidateForRetention(
           skills: [],
           educationEntries: [],
           experienceEntries: [],
+          customFields: {},
           anonymizedAt: now,
           updatedAt: now,
         })

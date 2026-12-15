@@ -14,6 +14,11 @@ import {
   type MergeProfile,
 } from "@/features/candidates/merge-fields";
 
+import {
+  sanitizeStoredValues,
+  type CustomFieldValues,
+} from "@/features/custom-fields/shared";
+
 import type { ParsedImportRow } from "./rows";
 
 /** Profile columns an import may write on an existing candidate. */
@@ -56,6 +61,24 @@ function incomingProfile(row: ParsedImportRow): MergeProfile {
     educationEntries: row.educationEntries,
     experienceEntries: row.experienceEntries,
   };
+}
+
+/**
+ * Custom field values after merging an imported row: fields the profile has no
+ * value for are filled; with "update existing profiles" the imported values
+ * replace the profile's own. Null when nothing changes.
+ */
+export function importMergeCustomFields(
+  existing: unknown,
+  incoming: CustomFieldValues,
+  updateExisting: boolean,
+): CustomFieldValues | null {
+  const current = sanitizeStoredValues(existing);
+  const next: CustomFieldValues = { ...current };
+  for (const [key, value] of Object.entries(incoming)) {
+    if (updateExisting || current[key] === undefined) next[key] = value;
+  }
+  return JSON.stringify(next) === JSON.stringify(current) ? null : next;
 }
 
 /** Only the columns whose value actually changes; empty when nothing does. */

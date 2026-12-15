@@ -1,5 +1,9 @@
 import "server-only";
 
+import { customFieldValuesSchema } from "@harly/validators";
+import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
+import { describeCustomFields } from "@/features/custom-fields/shared";
+
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { hireWithoutOfferReasonSchema } from "@harly/validators";
@@ -325,6 +329,10 @@ const candidatesGet = defineMcpTool({
       createdAt: iso(candidate.createdAt),
       updatedAt: iso(candidate.updatedAt),
       url: candidateUrl(ctx.appOrigin, candidate.id),
+      customFields: describeCustomFields(
+        await listCustomFieldDefinitions(ctx.workspaceId, { entity: "candidate" }),
+        candidate.customFields,
+      ),
       untrusted_text: {
         headline: cleanText(candidate.headline, 300),
         summary: cleanText(candidate.summary, 3000),
@@ -840,6 +848,9 @@ const candidatesCreate = defineMcpTool({
     jobId: jobIdField.optional().describe("Also apply the candidate to this open job (first pipeline stage)."),
     source: z.string().trim().min(1).max(50).default("sourced").describe("Application source label when jobId is given, e.g. 'sourced', 'referral', 'agency'."),
     resume: resumeInputSchema.optional().describe("Resume file to store and parse."),
+    customFields: customFieldValuesSchema
+      .optional()
+      .describe("Custom field values by key (see custom_fields_list): text, number, true/false, YYYY-MM-DD dates, or option labels/ids for selects."),
   }),
   async run(input, ctx) {
     // Validate everything that can fail cheaply before the candidate exists.
@@ -861,6 +872,7 @@ const candidatesCreate = defineMcpTool({
         linkedinUrl: input.linkedinUrl,
         githubUrl: input.githubUrl,
         websiteUrl: input.websiteUrl,
+        customFields: input.customFields,
       }),
     );
     if (!created.success || !created.candidateId) {
@@ -939,6 +951,9 @@ const candidatesUpdate = defineMcpTool({
     linkedinUrl: nullableUrl.describe("LinkedIn URL (https://); empty or null clears it."),
     githubUrl: nullableUrl.describe("GitHub URL (https://); empty or null clears it."),
     websiteUrl: nullableUrl.describe("Website URL (https://); empty or null clears it."),
+    customFields: customFieldValuesSchema
+      .optional()
+      .describe("Custom field values to change, by key (see custom_fields_list); keys not sent stay, null clears one."),
   }),
   async run(input, ctx) {
     await guard(() => requireCandidatePermission("candidates:edit", input.candidateId));
@@ -958,7 +973,13 @@ const candidatesUpdate = defineMcpTool({
       summary: pick(input.summary, candidate.summary),
     };
     const result = await guard(() =>
-      updateCandidateProfile({ candidateId: input.candidateId, workspaceId: ctx.workspaceId, ...merged }),
+      updateCandidateProfile({
+        candidateId: input.candidateId,
+        workspaceId: ctx.workspaceId,
+        ...merged,
+        customFields: input.customFields,
+        customFieldsMode: "merge",
+      }),
     );
     if (!result.success) failure(result.error, "Could not update the candidate.");
     return {
@@ -1678,8 +1699,25 @@ const applicationsSetOwner = defineMcpTool({
   },
 });
 
+
+const candidatesListCustomFields = defineMcpTool({
+  name: "candidates_list_custom_fields",
+  title: "List candidate custom fields",
+  description:
+    "The workspace's own candidate fields (Settings → Hiring → Custom fields): key, label, type (text, long_text, number, date, select, multi_select, checkbox, url), options for selects, whether it is required, help text and whether it is archived (archived fields are read-only). Use the keys in candidates_create and candidates_update under customFields; candidates_get returns the values. Takes no input.",
+  group: "candidates",
+  scope: "candidates:read",
+  permission: "candidates:view",
+  annotations: READ,
+  input: z.object({}),
+  async run(_input, ctx) {
+    return { fields: await listCustomFieldDefinitions(ctx.workspaceId, { entity: "candidate" }) };
+  },
+});
+
 export const candidatesTools: McpToolDefinition[] = [
   candidatesSearch,
+  candidatesListCustomFields,
   candidatesListFacets,
   candidatesGet,
   candidatesGetResume,

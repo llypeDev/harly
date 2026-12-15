@@ -64,3 +64,16 @@ describe("importMergeChanges", () => {
     expect(importMergeChanges(EXISTING, row({}), true)).toEqual({});
   });
 });
+
+describe("importMergeCustomFields", () => {
+  it("fills empty custom fields and keeps the profile's values unless updating", async () => {
+    const { importMergeCustomFields } = await import("./merge-row");
+    const existing = { notice: "15 days" };
+    expect(importMergeCustomFields(existing, { notice: "30 days", level: "opt_sr" }, false)).toEqual({
+      notice: "15 days",
+      level: "opt_sr",
+    });
+    expect(importMergeCustomFields(existing, { notice: "30 days" }, true)).toEqual({ notice: "30 days" });
+    expect(importMergeCustomFields(existing, { notice: "30 days" }, false)).toBeNull();
+  });
+});

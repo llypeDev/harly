@@ -48,6 +48,11 @@ import { ApplicationSection } from "./sections/ApplicationSection";
 import type { HiringComplianceSettings } from "@/features/compliance/config";
 import type { JobPostingDraft } from "@/features/compliance/JobComplianceFields";
 import { AdvancedSection } from "./sections/AdvancedSection";
+import { CustomFieldInputs } from "@/features/custom-fields/CustomFieldInputs";
+import {
+  activeDefinitions,
+  type CustomFieldDefinitionView,
+} from "@/features/custom-fields/shared";
 import { ReviewSection } from "./sections/ReviewSection";
 import { JobEditorTopBar } from "./JobEditorTopBar";
 import { JobEditorMobileNav, JobEditorRail, type EditorRailSection } from "./JobEditorRail";
@@ -99,6 +104,8 @@ type JobFormProps = {
   hiringCompliance?: HiringComplianceSettings | null;
   /** New jobs only: lets the creator pick the hiring team up front. */
   newJobTeam?: { members: WorkspaceMemberOption[]; currentUserId: string };
+  /** The workspace's job custom fields (Settings → Hiring). */
+  customFieldDefinitions?: CustomFieldDefinitionView[];
 };
 
 function initialSectionsFor(
@@ -147,6 +154,9 @@ const SECTIONS = [
     key: "advanced",
   },
   {
+    key: "customFields",
+  },
+  {
     key: "review",
   },
 ] as const;
@@ -188,6 +198,7 @@ const FIELD_TO_SECTION: Record<string, SectionKey> = {
   keywordsJson: "advanced",
   officeAddress: "advanced",
   officePhotosJson: "advanced",
+  customFieldsJson: "customFields",
 };
 
 /** Preview anchor each editor section points at when it becomes active. */
@@ -237,6 +248,7 @@ export function JobForm({
   previewMessages,
   newJobTeam,
   hiringCompliance = null,
+  customFieldDefinitions = [],
 }: JobFormProps) {
   const t = useTranslations("jobs.form");
   // Without a resolved base, `/board/<slug>` still works: it redirects to the
@@ -245,7 +257,11 @@ export function JobForm({
     previewBoardBase ?? (previewWorkspace ? boardBasePath(previewWorkspace.slug, null) : undefined);
   const tValidation = useTranslations("jobs.validation");
   const tErrors = useTranslations("jobs.errors");
-  const localizedSections = SECTIONS.map((section) => ({
+  const jobCustomFields = activeDefinitions(customFieldDefinitions, "job");
+  // The custom fields step only appears when the workspace defined some.
+  const localizedSections = SECTIONS.filter(
+    (section) => section.key !== "customFields" || jobCustomFields.length > 0,
+  ).map((section) => ({
     key: section.key,
     label: t(`section.${section.key}`),
     blurb: t(`sectionBlurb.${section.key}`),
@@ -847,6 +863,19 @@ export function JobForm({
                     </Card>
                   ) : null}
 
+                  {s.key === "customFields" ? (
+                    <Card className="p-5">
+                      <CustomFieldInputs
+                        entity="job"
+                        definitions={jobCustomFields}
+                        initialValues={job?.customFields}
+                        name="customFieldsJson"
+                        idPrefix="job-custom-field"
+                        showTitle={false}
+                      />
+                    </Card>
+                  ) : null}
+
                   {s.key === "review" ? (
                     <div ref={reviewSectionRef}>
                       <ReviewSection
@@ -917,7 +946,8 @@ export function JobForm({
           docked={previewDocked}
           open={previewOpen}
           onClose={() => setPreviewOpen(false)}
-          step={activeSection}
+          // Custom fields are not part of the listing preview; keep the last step's.
+          step={activeSection === "customFields" ? "advanced" : activeSection}
           draft={stepDraft}
           status={job?.status ?? "draft"}
           aiConfigured={aiOn}

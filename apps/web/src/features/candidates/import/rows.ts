@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+import {
+  normalizeCustomFieldValue,
+  type CustomFieldDefinitionView,
+  type CustomFieldValues,
+} from "@/features/custom-fields/shared";
+
 import type { ImportRowIssue } from "./import-types";
 
 /**
@@ -154,6 +160,11 @@ export const IMPORT_ROW_KEYS = [
 /** Longest value kept per field; longer text is cut, never rejected. */
 const MAX_VALUE_LENGTH = 20_000;
 
+/** Candidate custom field values travel in a row as `cf:<field key>`. */
+export const CUSTOM_FIELD_IMPORT_PREFIX = "cf:";
+const CUSTOM_FIELD_IMPORT_KEY = /^cf:[a-z][a-z0-9_]{0,39}$/;
+const MAX_CUSTOM_FIELD_VALUES = 50;
+
 /** Known keys only, every value a string of bounded length. */
 export function stagedImportValues(values: Record<string, unknown>): Record<string, string> {
   const result: Record<string, string> = {};
@@ -163,7 +174,44 @@ export function stagedImportValues(values: Record<string, unknown>): Record<stri
       result[key] = value.slice(0, MAX_VALUE_LENGTH);
     }
   }
+  let customCount = 0;
+  for (const [key, value] of Object.entries(values)) {
+    if (customCount >= MAX_CUSTOM_FIELD_VALUES) break;
+    if (CUSTOM_FIELD_IMPORT_KEY.test(key) && typeof value === "string" && value.trim()) {
+      result[key] = value.slice(0, MAX_VALUE_LENGTH);
+      customCount += 1;
+    }
+  }
   return result;
+}
+
+export type ImportCustomFieldsParse =
+  | { ok: true; values: CustomFieldValues }
+  | { ok: false; key: string };
+
+/**
+ * The candidate custom field values of a staged row, checked against the
+ * workspace's active candidate fields. Values for unknown or archived fields
+ * are ignored (the field may have been archived since the file was mapped);
+ * a value the field cannot hold makes the row a problem row.
+ */
+export function parseImportCustomFields(
+  values: Record<string, string> | null | undefined,
+  definitions: readonly CustomFieldDefinitionView[],
+): ImportCustomFieldsParse {
+  const result: CustomFieldValues = {};
+  for (const [key, raw] of Object.entries(values ?? {})) {
+    if (!key.startsWith(CUSTOM_FIELD_IMPORT_PREFIX)) continue;
+    const fieldKey = key.slice(CUSTOM_FIELD_IMPORT_PREFIX.length);
+    const definition = definitions.find(
+      (item) => item.key === fieldKey && item.entity === "candidate" && !item.archived,
+    );
+    if (!definition) continue;
+    const normalized = normalizeCustomFieldValue(definition, raw);
+    if (!normalized.ok) return { ok: false, key: fieldKey };
+    if (normalized.value !== null) result[fieldKey] = normalized.value;
+  }
+  return { ok: true, values: result };
 }
 
 const ROW_ISSUES = new Set<string>(["firstNameRequired", "lastNameRequired", "invalidEmailAddress"]);

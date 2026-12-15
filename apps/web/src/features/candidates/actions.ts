@@ -115,6 +115,14 @@ import {
   startCandidateDeletionJob,
 } from "./deletion-jobs";
 import { operationPermission } from "@/features/workspaces/operation-permissions";
+import {
+  customFieldsInputSchema,
+  customFieldValueText,
+  sanitizeStoredValues,
+  type CustomFieldValues,
+} from "@/features/custom-fields/shared";
+import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
+import { validateEntityCustomFields } from "@/features/custom-fields/server";
 
 export type CandidateActionState = {
   success: boolean;
@@ -177,8 +185,25 @@ export async function exportCandidateDirectoryAction(input: CandidateDirectoryFi
     rows.push(...next.rows);
   }
 
+  // One column per candidate custom field, archived ones included (their values are still stored).
+  const customFieldDefinitions = await listCustomFieldDefinitions(context.organization.id, {
+    entity: "candidate",
+  });
   const csv = toSafeCsv([
-    ["Full name", "Email", "Phone", "Location", "Role", "Department", "Stage", "Status", "Source", "Tags", "Applied at"],
+    [
+      "Full name",
+      "Email",
+      "Phone",
+      "Location",
+      "Role",
+      "Department",
+      "Stage",
+      "Status",
+      "Source",
+      "Tags",
+      "Applied at",
+      ...customFieldDefinitions.map((definition) => definition.label),
+    ],
     ...rows.map((row) => [
       row.fullName,
       row.email,
@@ -191,6 +216,12 @@ export async function exportCandidateDirectoryAction(input: CandidateDirectoryFi
       row.latestApplication?.source ?? "",
       row.tags.join("; "),
       row.latestApplication?.appliedAt.toISOString().slice(0, 10) ?? "",
+      ...customFieldDefinitions.map((definition) =>
+        customFieldValueText(definition, sanitizeStoredValues(row.customFields)[definition.key], {
+          yes: "Yes",
+          no: "No",
+        }),
+      ),
     ]),
   ]);
 
@@ -336,6 +367,7 @@ const candidateUpdateSchema = z.object({
   headline: optionalText,
   summary: optionalText,
   experienceEntries: z.array(candidateExperienceEntrySchema).max(100).optional(),
+  customFields: customFieldsInputSchema.optional(),
 });
 
 const candidateFileSchema = z.object({
@@ -769,6 +801,7 @@ const createCandidateSchema = z.object({
   applyToJobId: z.string().uuid().optional(),
   /** Bring back a trashed candidate with the same email instead of refusing. */
   restoreExisting: z.boolean().optional(),
+  customFields: customFieldsInputSchema.optional(),
 });
 
 /**
@@ -796,6 +829,8 @@ export async function createCandidate(input: {
   };
   applyToJobId?: string;
   restoreExisting?: boolean;
+  /** Values for the workspace's candidate custom fields, keyed by field key. */
+  customFields?: Record<string, unknown>;
 }): Promise<{
   success: boolean;
   error?: string;
@@ -823,6 +858,15 @@ export async function createCandidate(input: {
     }
 
     await requirePermission(operationPermission("candidate.create"));
+
+    const customFields = await validateEntityCustomFields({
+      workspaceId: workspace.id,
+      entity: "candidate",
+      values: parsed.data.customFields ?? {},
+      mode: "replace",
+      enforceRequired: true,
+    });
+    if (!customFields.ok) return { success: false, error: customFields.error };
 
     const referral = parsed.data.referral;
     if (referral?.jobId) {
@@ -903,6 +947,7 @@ export async function createCandidate(input: {
               linkedinUrl: parsed.data.linkedinUrl,
               githubUrl: parsed.data.githubUrl,
               websiteUrl: parsed.data.websiteUrl,
+              customFields: customFields.values,
             })
             .returning();
       if (!created) throw new Error("Candidate could not be created.");
@@ -1056,6 +1101,13 @@ export async function updateCandidateProfile(input: {
   headline: string;
   summary: string;
   experienceEntries?: CandidateExperienceEntry[];
+  /**
+   * Every active candidate custom field, keyed by field key (null clears).
+   * Left out, stored custom field values are not touched.
+   */
+  customFields?: Record<string, unknown>;
+  /** "merge" (MCP): only the keys sent change. Default "replace" (forms). */
+  customFieldsMode?: "merge" | "replace";
 }): Promise<{ success: boolean; error?: string }> {
   const t = await getTranslations("server.candidates.actions");
   try {
@@ -1096,6 +1148,31 @@ export async function updateCandidateProfile(input: {
         return { error: t("candidateEmailExists") } as const;
       }
 
+      let customFieldValues: CustomFieldValues | undefined;
+      if (parsed.data.customFields) {
+        const [current] = await tx
+          .select({ customFields: candidates.customFields })
+          .from(candidates)
+          .where(
+            and(
+              eq(candidates.id, input.candidateId),
+              eq(candidates.workspaceId, input.workspaceId),
+            ),
+          )
+          .limit(1)
+          .for("update");
+        const validated = await validateEntityCustomFields({
+          workspaceId: input.workspaceId,
+          entity: "candidate",
+          values: parsed.data.customFields,
+          existing: current?.customFields,
+          mode: input.customFieldsMode ?? "replace",
+          enforceRequired: true,
+        });
+        if (!validated.ok) return { error: validated.error } as const;
+        customFieldValues = validated.values;
+      }
+
       const [row] = await tx
         .update(candidates)
         .set({
@@ -1111,6 +1188,7 @@ export async function updateCandidateProfile(input: {
           headline: parsed.data.headline,
           summary: parsed.data.summary,
           experienceEntries: parsed.data.experienceEntries,
+          customFields: customFieldValues,
           updatedAt: new Date(),
         })
         .where(

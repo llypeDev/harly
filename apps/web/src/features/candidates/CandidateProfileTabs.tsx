@@ -58,6 +58,8 @@ export function CandidateProfileTabs({
   candidateSummary,
   candidateEducationEntries,
   candidateExperienceEntries,
+  candidateCustomFields,
+  customFieldDefinitions,
   focusedApplicationId,
   applications,
   notes,
@@ -213,6 +215,8 @@ export function CandidateProfileTabs({
           summary={candidateSummary}
           educationEntries={candidateEducationEntries}
           experienceEntries={candidateExperienceEntries}
+          customFields={candidateCustomFields}
+          customFieldDefinitions={customFieldDefinitions}
         />
 
       </TabsContent>

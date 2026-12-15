@@ -10,6 +10,9 @@ import { JobStatusBadge } from "@/components/ui/StatusBadge";
 import { StatTile } from "@/components/ui/stat-tile";
 import { getJobApprovalSummary, listEligibleApprovers } from "@/features/jobs/approval";
 import { getDashboardJob } from "@/features/jobs/data";
+import { getCustomFieldDefinitions } from "@/features/custom-fields/data";
+import { CustomFieldValuesList } from "@/features/custom-fields/CustomFieldValuesList";
+import { hasCustomFieldValues } from "@/features/custom-fields/shared";
 import { listJobHiringTeam } from "@/features/jobs/hiring-team-data";
 import { JobActionsMenu } from "@/features/jobs/JobActionsMenu";
 import { JobApprovalPanel } from "@/features/jobs/JobApprovalPanel";
@@ -87,6 +90,7 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
     canReject,
     canApprove,
     canManageTeam,
+    customFieldDefinitions,
   ] = await Promise.all([
     getJobOverviewCounts(jobId),
     getJobStageBreakdown(jobId),
@@ -105,6 +109,7 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
     can("candidates:reject"),
     can("jobs:approve"),
     can("hiring_team:manage"),
+    getCustomFieldDefinitions(workspace.id, "job"),
   ]);
   const approvers =
     canEdit && job.status === "draft" ? await listEligibleApprovers(workspace.id, job, user.id) : [];
@@ -276,6 +281,16 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
             />
           </Card>
           <JobOverviewTeam jobId={job.id} team={hiringTeam} canManage={canEdit || canManageTeam} />
+          {hasCustomFieldValues(customFieldDefinitions, job.customFields) ? (
+            <Card className="gap-3 p-4">
+              <h2 className="text-[15px] font-semibold text-near-ink">{t("customFields")}</h2>
+              <CustomFieldValuesList
+                className="grid gap-x-3 gap-y-2"
+                definitions={customFieldDefinitions}
+                values={job.customFields}
+              />
+            </Card>
+          ) : null}
         </aside>
       </div>
     </div>

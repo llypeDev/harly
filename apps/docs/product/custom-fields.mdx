@@ -1,0 +1,100 @@
+---
+title: "Custom fields"
+description: "Add your own fields to candidates and jobs in Harly, such as notice period, visa status or cost center, and use them in forms, profiles, exports, imports, the API and MCP."
+---
+
+Custom fields record what your team tracks that Harly has no field for: a
+candidate's notice period or visa status, a job's cost center or requisition
+number. You define them once for the workspace; they then appear in the forms,
+on profiles and job overviews, in CSV exports and imports, in the REST API and
+for AI agents connected over [MCP](/developers/mcp).
+
+## Add a field
+
+Owners, admins and anyone with the `settings:edit` permission manage fields in
+**Settings → Hiring → Custom fields**. Choose **Candidates** or **Jobs**, then
+**Add field**:
+
+| Setting | What it does |
+| --- | --- |
+| **Label** | The name people see. Unique per entity. |
+| **Type** | Short text, long text, number, date, single choice, multiple choice, yes/no or link. |
+| **Key** | The identifier the API, CSV imports and integrations use, such as `notice_period`. Suggested from the label; it cannot change once the field exists. |
+| **Options** | The choices of a single- or multiple-choice field. Renaming an option keeps the values already chosen. |
+| **Help text** | A hint shown under the input. |
+| **Required** | The value must be filled in when someone saves a candidate or job in the dashboard, or writes one through the API or MCP. It never appears on the public application form, and imports do not require it. |
+| **Show on the career page** | Jobs only. See [Public job fields](#public-job-fields). |
+
+The type and the key are fixed once a field is created, because stored values
+and integrations rely on them. Reorder fields with the arrows; forms and
+profiles follow that order. A workspace can have up to 50 active fields per
+entity.
+
+**Archive** a field you no longer use. It disappears from forms, but values
+already stored stay on each record, read-only, and are still exported. You can
+restore it later. Every change to a field is written to the audit log; values
+are never copied into it.
+
+## Fill in values
+
+- **Candidates:** the **Add candidate** and **Edit candidate** panels show the
+  active fields under **Custom fields**. Values appear on the candidate profile
+  in the details panel.
+- **Jobs:** the job editor gets a **Custom fields** step when the workspace has
+  job fields. Values appear on the job overview. Duplicating a job copies its
+  values.
+
+Changing values needs the same permission as editing the record:
+`candidates:edit` for candidates and `jobs:edit` for jobs.
+
+## Public job fields
+
+Job fields are internal unless you turn on **Show on the career page**. Only
+active fields with that switch on reach:
+
+- the job page of your [career page](/product/career-page), under **Details**;
+- the [public jobs API](/developers/api-overview#public-jobs-and-applications-api)
+  and the embed widget, as `customFields` with each field's key, label and value;
+- publishable API keys, as `customFields` keyed by field key.
+
+Option values are shown by their label. Candidate fields are never public.
+
+## Imports, exports and merges
+
+- **CSV import:** the column mapping lists your candidate fields under
+  **Custom fields**; columns whose header matches a field's label or key are
+  mapped automatically. Choices can be given by label, multiple choices
+  separated by commas, yes/no fields as `yes`/`no`, `true`/`false` or `1`/`0`,
+  and dates as `YYYY-MM-DD`. A value a field cannot hold, such as an option
+  that does not exist, flags the row in the
+  [preview](/product/candidates-and-pipeline#import-candidates). When a row is
+  merged into an existing candidate, empty fields are filled, and with
+  **Update existing profiles** the imported values replace the profile's own.
+- **CSV export:** the candidate export adds one column per candidate field,
+  archived fields included.
+- **Merging duplicates:** the surviving candidate keeps its values and gains
+  the ones only the duplicate had.
+
+## Privacy
+
+Candidate custom field values are personal data. They are part of the
+candidate's [data export](/security/privacy), shown with their labels, and are
+cleared when a candidate is anonymized by data retention or erased.
+
+## API and MCP
+
+- `GET /api/v1/custom-fields` lists the definitions (candidate fields with
+  `candidates:read`, job fields with `jobs:read`).
+- Candidates and jobs return `customFields`, an object keyed by field key.
+  Create and update requests accept `customFields`; on update only the keys you
+  send change and `null` clears a value. Single- and multiple-choice values
+  accept option ids or labels.
+- MCP agents use `candidates_list_custom_fields` and `jobs_list_custom_fields`,
+  read values with `candidates_get` and `jobs_get`, and write them with the
+  create and update tools.
+
+## Next steps
+
+- [Jobs](/product/jobs)
+- [Candidates and pipeline](/product/candidates-and-pipeline)
+- [REST API overview](/developers/api-overview)

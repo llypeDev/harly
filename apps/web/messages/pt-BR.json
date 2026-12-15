@@ -1473,7 +1473,8 @@
         "compensation": "Remuneração",
         "application": "Formulário de candidatura",
         "advanced": "Avançado",
-        "review": "Equipe e publicação"
+        "review": "Equipe e publicação",
+        "customFields": "Campos personalizados"
       },
       "sectionBlurb": {
         "essentials": "Use um título de vaga comum e fácil de buscar. Crie uma vaga para cada tipo de contratação.",
@@ -1481,7 +1482,8 @@
         "compensation": "Informar uma faixa salarial costuma aumentar o número de candidaturas.",
         "application": "Pergunte apenas o que precisa para decidir. Menos campos obrigatórios facilitam o envio.",
         "advanced": "As palavras-chave ajudam o Harly a combinar e pontuar candidatos; elas não aparecem na página da vaga. Um slug personalizado mantém as URLs limpas.",
-        "review": "Defina a equipe de contratação e veja como os candidatos encontrarão o anúncio."
+        "review": "Defina a equipe de contratação e veja como os candidatos encontrarão o anúncio.",
+        "customFields": "Os campos de vaga próprios do seu workspace. Só os marcados como públicos aparecem na página da vaga."
       },
       "viewJob": "Ver vaga",
       "sectionRequirements": "Requisitos",
@@ -2177,7 +2179,8 @@
       "actions": "Ações da vaga",
       "allOffers": "Todas as propostas",
       "offersTitle": "Propostas abertas",
-      "viewPublic": "Ver página pública"
+      "viewPublic": "Ver página pública",
+      "customFields": "Campos personalizados"
     },
     "applicationsTab": {
       "groupsLabel": "Candidaturas por etapa",
@@ -2491,7 +2494,8 @@
         "email": "E-mail",
         "event": "Evento",
         "manual": "Manual"
-      }
+      },
+      "customFields": "Campos personalizados"
     },
     "actionBar": {
       "jobTitle": "Vaga: {job}",
@@ -5340,7 +5344,8 @@
           "invalidRow": "Não foi possível ler esta linha.",
           "duplicateInFile": "Mesmo e-mail de uma linha anterior.",
           "candidateInTrash": "Um candidato com este e-mail está na lixeira. Restaure-o primeiro.",
-          "existsOutsideScope": "Existe um candidato com este e-mail fora das vagas que você pode acessar."
+          "existsOutsideScope": "Existe um candidato com este e-mail fora das vagas que você pode acessar.",
+          "invalidCustomField": "Um valor de campo personalizado não cabe no campo, como uma opção que não existe."
         },
         "rowErrors": {
           "matchUnavailable": "O candidato correspondente foi excluído ou mesclado, ou você não pode mais vê-lo.",
@@ -5374,7 +5379,8 @@
           "failed": "{count, plural, one {# linha com erro} other {# linhas com erro}}",
           "kept": "Os candidatos importados antes da interrupção são mantidos.",
           "importMore": "Importar mais"
-        }
+        },
+        "mapCustomFields": "Campos personalizados"
       },
       "candidateReferrals": {
         "updateError": "Não foi possível atualizar a indicação.",
@@ -6000,7 +6006,10 @@
         "office": "Escritório",
         "officeLocation": "Local do escritório",
         "officeAlt": "Escritório",
-        "howWeHire": "Como contratamos"
+        "howWeHire": "Como contratamos",
+        "details": "Detalhes",
+        "yes": "Sim",
+        "no": "Não"
       },
       "jobShell": {
         "tabsOverview": "Visão geral",
@@ -11054,6 +11063,77 @@
         "disabled": "E-mail do resumo desativado.",
         "saveError": "Não foi possível salvar sua preferência."
       }
+    },
+    "customFields": {
+      "inputs": {
+        "title": "Campos personalizados",
+        "requiredMark": "(obrigatório)",
+        "noValue": "Sem valor"
+      },
+      "values": {
+        "yes": "Sim",
+        "no": "Não",
+        "archived": "(campo arquivado)"
+      },
+      "settings": {
+        "title": "Campos personalizados",
+        "description": "Seus próprios campos em candidatos e vagas. Eles aparecem nos formulários, nos perfis, nas exportações e na API.",
+        "addField": "Adicionar campo",
+        "entityLabel": "Campos para",
+        "candidateFields": "Candidatos",
+        "jobFields": "Vagas",
+        "emptyCandidate": "Ainda não há campos de candidatos. Adicione um para registrar o que sua equipe acompanha, como aviso prévio ou situação de visto.",
+        "emptyJob": "Ainda não há campos de vagas. Adicione um para dados como centro de custo ou número de requisição.",
+        "types": {
+          "text": "Texto curto",
+          "long_text": "Texto longo",
+          "number": "Número",
+          "date": "Data",
+          "select": "Escolha única",
+          "multi_select": "Múltipla escolha",
+          "checkbox": "Sim/não",
+          "url": "Link"
+        },
+        "required": "Obrigatório",
+        "public": "Público",
+        "archived": "Arquivado",
+        "moveUp": "Mover para cima",
+        "moveUpSr": "Mover {label} para cima",
+        "moveDown": "Mover para baixo",
+        "moveDownSr": "Mover {label} para baixo",
+        "edit": "Editar",
+        "editSr": "Editar {label}",
+        "archive": "Arquivar",
+        "archiveSr": "Arquivar {label}",
+        "restore": "Restaurar",
+        "restoreSr": "Restaurar {label}",
+        "fieldAdded": "Campo adicionado",
+        "fieldUpdated": "Campo salvo",
+        "fieldArchived": "Campo arquivado. Os valores continuam nos registros.",
+        "fieldRestored": "Campo restaurado",
+        "reordered": "Ordem salva",
+        "couldNotSave": "Não foi possível salvar. Tente novamente.",
+        "addTitle": "Adicionar um campo personalizado",
+        "editTitle": "Editar campo personalizado",
+        "addCandidateDescription": "Aparece ao adicionar ou editar um candidato e no perfil dele.",
+        "addJobDescription": "Aparece no editor de vagas e no resumo da vaga. Campos públicos também aparecem na página de carreiras.",
+        "label": "Rótulo",
+        "type": "Tipo",
+        "key": "Chave",
+        "keyHelp": "Usada pela API, pelas importações CSV e pelas integrações. Não pode ser alterada depois que o campo é criado.",
+        "options": "Opções",
+        "optionSr": "Opção {index}",
+        "removeOptionSr": "Remover a opção {index}",
+        "addOption": "Adicionar opção",
+        "optionsHelp": "Renomear uma opção mantém os valores já escolhidos. Remover uma apaga a opção dos registros na próxima vez que forem salvos.",
+        "helpText": "Texto de ajuda",
+        "requiredLabel": "Obrigatório",
+        "requiredHelp": "Sua equipe precisa preenchê-lo ao salvar. Candidatos nunca o veem no formulário de candidatura.",
+        "publicLabel": "Mostrar na página de carreiras",
+        "publicHelp": "O valor aparece na página da vaga e na API pública de vagas. Deixe desligado para dados internos.",
+        "cancel": "Cancelar",
+        "save": "Salvar"
+      }
     }
   },
   "labels": {
@@ -14770,6 +14850,31 @@
       "actions": {
         "invalidSettings": "Verifique as configurações e tente novamente.",
         "saveFailed": "Não foi possível salvar as configurações. Tente novamente."
+      }
+    },
+    "customFields": {
+      "actions": {
+        "invalidField": "Confira o campo: ele precisa de um rótulo de até 80 caracteres.",
+        "invalidKey": "Use uma chave que comece com uma letra e tenha apenas minúsculas, números e sublinhados (até 40).",
+        "duplicateOption": "Duas opções têm o mesmo rótulo.",
+        "optionsRequired": "Adicione pelo menos uma opção.",
+        "keyTaken": "Outro campo já usa esta chave.",
+        "labelTaken": "Outro campo já tem este rótulo.",
+        "tooManyFields": "Você pode ter até {max} campos ativos aqui. Arquive um antes.",
+        "unknownField": "Este campo não existe mais.",
+        "staleOrder": "Os campos mudaram nesse meio-tempo. Recarregue e tente novamente."
+      },
+      "validation": {
+        "tooLong": "{field} está longo demais.",
+        "notANumber": "{field} precisa ser um número.",
+        "invalidDate": "{field} precisa ser uma data (AAAA-MM-DD).",
+        "unknownOption": "{field} tem um valor que não está entre as opções.",
+        "notABoolean": "{field} precisa ser sim ou não.",
+        "invalidUrl": "{field} precisa ser um link que comece com http:// ou https://.",
+        "invalidValue": "{field} tem um valor que não pode ser salvo.",
+        "unknownField": "{field} não é um campo personalizado deste workspace.",
+        "archivedField": "{field} está arquivado e não pode ser alterado.",
+        "required": "{field} é obrigatório."
       }
     }
   },

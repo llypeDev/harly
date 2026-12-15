@@ -14,6 +14,7 @@ import { getWorkspaceContext } from "@/features/workspaces/context";
 import { can, requirePagePermission } from "@/features/workspaces/permissions-server";
 import { listWorkspaceMembers } from "@/features/jobs/hiring-team-data";
 import { getTranslations } from "next-intl/server";
+import { getCustomFieldDefinitions } from "@/features/custom-fields/data";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export default async function NewJobPage() {
   await requirePagePermission("jobs:create");
   const t = await getTranslations("jobs.form");
   const { organization: workspace, user } = await getWorkspaceContext();
-  const [departments, careerPageData, aiStatus, canPublish, workspaceTimeZone, canManageTeam, hiringCompliance] =
+  const [departments, careerPageData, aiStatus, canPublish, workspaceTimeZone, canManageTeam, hiringCompliance, customFieldDefinitions] =
     await Promise.all([
       listWorkspaceDepartments(),
       getCareerPageData(workspace.slug),
@@ -30,6 +31,7 @@ export default async function NewJobPage() {
       getWorkspaceTimeZoneForJobs(workspace.id),
       can("hiring_team:manage"),
       getWorkspaceHiringCompliance(workspace.id),
+      getCustomFieldDefinitions(workspace.id, "job"),
     ]);
   const members = canManageTeam ? await listWorkspaceMembers() : [];
 
@@ -47,6 +49,7 @@ export default async function NewJobPage() {
       hiringCompliance={hiringCompliance}
       previewMessages={careerPageData ? careerPreviewMessages(careerPageData.config.language) : undefined}
       newJobTeam={canManageTeam ? { members, currentUserId: user.id } : undefined}
+      customFieldDefinitions={customFieldDefinitions}
     />
   );
 }

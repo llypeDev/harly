@@ -1,5 +1,11 @@
 "use client";
 
+import type { CustomFieldValues } from "@harly/db";
+import { CustomFieldValuesList } from "@/features/custom-fields/CustomFieldValuesList";
+import {
+  hasCustomFieldValues,
+  type CustomFieldDefinitionView,
+} from "@/features/custom-fields/shared";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -273,6 +279,8 @@ export type CandidateDetailsPanelProps = {
   summary: string | null;
   educationEntries: CandidateEducationEntry[];
   experienceEntries: CandidateExperienceEntry[];
+  customFields?: CustomFieldValues;
+  customFieldDefinitions?: CustomFieldDefinitionView[];
 };
 
 export function CandidateDetailsPanel({
@@ -289,6 +297,8 @@ export function CandidateDetailsPanel({
   summary,
   educationEntries,
   experienceEntries,
+  customFields,
+  customFieldDefinitions = [],
 }: CandidateDetailsPanelProps) {
   const t = useTranslations("candidates.detailsPanel");
   const [open, setOpen] = useState(true);
@@ -377,6 +387,15 @@ export function CandidateDetailsPanel({
             <div className="mt-4">
               <EducationList education={education} fallback={educationFallback} />
             </div>
+          </Section>
+
+          <Section hidden={!hasCustomFieldValues(customFieldDefinitions, customFields)}>
+            <SectionLabel>{t("customFields")}</SectionLabel>
+            <CustomFieldValuesList
+              className="mt-4 grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,10rem)_1fr]"
+              definitions={customFieldDefinitions}
+              values={customFields}
+            />
           </Section>
 
           <Section hidden={skills.length === 0}>

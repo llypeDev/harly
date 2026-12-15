@@ -54,3 +54,28 @@ describe("validateCandidateImportMapping", () => {
     expect(validateCandidateImportMapping({ fullName: 0, email: 0 })).toBe("duplicateColumn");
   });
 });
+
+describe("custom field columns", () => {
+  it("auto-maps headers that match a field's label or key and carries the values as cf:<key>", async () => {
+    const { autoMapCustomFieldColumns, validateCandidateImportMapping } = await import("./candidate-import");
+    const headers = ["Name", "Email", "Notice period", "visa_status"];
+    const customMapping = autoMapCustomFieldColumns(
+      headers,
+      [
+        { key: "notice_period", label: "Notice period" },
+        { key: "visa_status", label: "Visa" },
+        { key: "unused", label: "Unused" },
+      ],
+      [0, 1],
+    );
+    expect(customMapping).toEqual({ notice_period: 2, visa_status: 3 });
+    const [row] = buildCandidateImportRows({
+      dataRows: [["Ada Lovelace", "ada@example.test", "30 days", ""]],
+      mapping: { fullName: 0, email: 1 },
+      customMapping,
+    });
+    expect(row?.values["cf:notice_period"]).toBe("30 days");
+    expect(row?.values).not.toHaveProperty("cf:visa_status");
+    expect(validateCandidateImportMapping({ fullName: 0, email: 1 }, { notice_period: 1 })).toBe("duplicateColumn");
+  });
+});

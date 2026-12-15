@@ -1,5 +1,10 @@
 import "server-only";
 
+import { customFieldValuesSchema } from "@harly/validators";
+import { listCustomFieldDefinitions } from "@/features/custom-fields/data";
+import { validateEntityCustomFields } from "@/features/custom-fields/server";
+import { describeCustomFields, sanitizeStoredValues } from "@/features/custom-fields/shared";
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -187,15 +192,44 @@ async function loadStages(jobId: string, includeArchived = false) {
 }
 
 /** Shared by update/application-form tools: load, merge, validate, save, revalidate. */
+/** Validates custom field values for an MCP job write, or throws invalid_input. */
+async function mcpJobCustomFields(input: {
+  workspaceId: string;
+  values: Record<string, unknown> | undefined;
+  existing?: unknown;
+  mode: "merge" | "replace";
+}) {
+  const result = await validateEntityCustomFields({
+    workspaceId: input.workspaceId,
+    entity: "job",
+    values: input.values ?? {},
+    existing: sanitizeStoredValues(input.existing),
+    mode: input.mode,
+    enforceRequired: true,
+  });
+  if (!result.ok) throw new McpToolError(result.error, "invalid_input");
+  return result.values;
+}
+
 async function saveJobEdits(
   jobId: string,
   mutate: (current: ReturnType<typeof jobToFormValues>) => ReturnType<typeof jobToFormValues>,
+  customFieldsPatch?: Record<string, unknown>,
 ) {
   await guard(() => requireJobPermission("jobs:edit", jobId));
   const existing = await loadJob(jobId);
   const next = mutate(jobToFormValues(existing.job));
   assertValidJobValues(next);
-  const saved = await guard(() => updateJob(jobId, next));
+  const customFields =
+    customFieldsPatch === undefined
+      ? undefined
+      : await mcpJobCustomFields({
+          workspaceId: existing.job.workspaceId,
+          values: customFieldsPatch,
+          existing: existing.job.customFields,
+          mode: "merge",
+        });
+  const saved = await guard(() => updateJob(jobId, next, { customFields }));
   if (!saved) throw new McpToolError("Job not found.", "not_found");
   revalidateJobSurfaces(existing.workspace.slug, saved);
   return { job: saved, workspaceSlug: existing.workspace.slug };
@@ -309,6 +343,10 @@ const jobsGet = defineMcpTool({
     const base = await publicUrlContext(ctx.appOrigin, detail.workspace.slug);
     return {
       job: serializeJobDetail(detail.job, base),
+      customFields: describeCustomFields(
+        await listCustomFieldDefinitions(ctx.workspaceId, { entity: "job" }),
+        detail.job.customFields,
+      ),
       stages: stages.map(serializeStage),
       hiringTeam,
       pendingApproval: pending
@@ -500,9 +538,16 @@ const careerPageGet = defineMcpTool({
 // Create / edit
 // ---------------------------------------------------------------------------
 
+const customFieldsInput = customFieldValuesSchema
+  .optional()
+  .describe(
+    "Job custom field values by key (see custom_fields_list): text, number, true/false, YYYY-MM-DD dates, or option labels/ids for selects. On update only the keys sent change; null clears one.",
+  );
+
 const createInput = z.object({
   title: z.string().trim().min(3).max(200).describe("Job title, at least 3 characters."),
   ...jobFieldsShape,
+  customFields: customFieldsInput,
 });
 
 const jobsCreate = defineMcpTool({
@@ -517,10 +562,16 @@ const jobsCreate = defineMcpTool({
   input: createInput,
   async run(input, ctx) {
     const context = await guard(() => requirePermission("jobs:create"));
-    const values = mergeJobValues(newJobBase(input.title.trim()), input as JobFieldsPatch);
+    const { customFields: customFieldsInputValues, ...fields } = input;
+    const values = mergeJobValues(newJobBase(input.title.trim()), fields as JobFieldsPatch);
     assertValidJobValues(values);
     await assertCanCreateInScope(values.department);
-    const job = await guard(() => createJob(values));
+    const customFields = await mcpJobCustomFields({
+      workspaceId: context.organization.id,
+      values: customFieldsInputValues,
+      mode: "replace",
+    });
+    const job = await guard(() => createJob(values, { customFields }));
     await logAuditEvent({
       workspaceId: context.organization.id,
       actorId: context.user.id,
@@ -552,13 +603,18 @@ const jobsUpdate = defineMcpTool({
     jobId: jobIdField,
     title: z.string().trim().min(3).max(200).optional().describe("New job title."),
     ...jobFieldsShape,
+    customFields: customFieldsInput,
   }),
   async run(input, ctx) {
-    const { jobId, ...patch } = input;
-    if (Object.values(patch).every((value) => value === undefined)) {
+    const { jobId, customFields, ...patch } = input;
+    if (customFields === undefined && Object.values(patch).every((value) => value === undefined)) {
       throw new McpToolError("Pass at least one field to change.", "invalid_input");
     }
-    const { job, workspaceSlug } = await saveJobEdits(jobId, (current) => mergeJobValues(current, patch as JobFieldsPatch));
+    const { job, workspaceSlug } = await saveJobEdits(
+      jobId,
+      (current) => mergeJobValues(current, patch as JobFieldsPatch),
+      customFields,
+    );
     return { job: serializeJobDetail(job, await publicUrlContext(ctx.appOrigin, workspaceSlug)) };
   },
 });
@@ -1047,7 +1103,23 @@ const jobsGenerateQuestions = defineMcpTool({
   },
 });
 
+const jobsListCustomFields = defineMcpTool({
+  name: "jobs_list_custom_fields",
+  title: "List job custom fields",
+  description:
+    "The workspace's own job fields (Settings → Hiring → Custom fields): key, label, type (text, long_text, number, date, select, multi_select, checkbox, url), options for selects, whether it is required, whether it is public (shown on the career page), help text and whether it is archived (read-only). Use the keys in jobs_create and jobs_update under customFields; jobs_get returns the values. Takes no input.",
+  group: "jobs",
+  scope: "jobs:read",
+  permission: "jobs:view",
+  annotations: READ,
+  input: z.object({}),
+  async run(_input, ctx) {
+    return { fields: await listCustomFieldDefinitions(ctx.workspaceId, { entity: "job" }) };
+  },
+});
+
 export const jobsTools: McpToolDefinition[] = [
+  jobsListCustomFields,
   jobsList,
   jobsGet,
   pipelineOverview,

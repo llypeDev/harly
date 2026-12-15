@@ -8,7 +8,17 @@ import {
 export const MAX_IMPORT_ROWS = 500;
 export const MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024;
 
-export type CandidateImportValues = Record<Exclude<ImportFieldKey, "fullName">, string>;
+/**
+ * Values of one mapped row. Candidate custom fields travel as `cf:<key>`
+ * (CUSTOM_FIELD_IMPORT_PREFIX) and are checked against the definitions when
+ * the file is staged.
+ */
+export type CandidateImportValues = Record<Exclude<ImportFieldKey, "fullName">, string> & {
+  [customField: `cf:${string}`]: string;
+};
+
+/** Column index per candidate custom field key. */
+export type CustomFieldImportMapping = Record<string, number>;
 
 export type CandidateImportRow = {
   rowNumber: number;
@@ -68,13 +78,20 @@ export function prepareCandidateImport(text: string): PreparedCandidateImport {
 export function buildCandidateImportRows({
   dataRows,
   mapping,
+  customMapping = {},
 }: {
   dataRows: string[][];
   mapping: ImportMapping;
+  customMapping?: CustomFieldImportMapping;
 }): CandidateImportRow[] {
   return dataRows.map((dataRow, index) => {
     const fullName = valueFor(dataRow, mapping.fullName);
     const [firstNameFromFullName, lastNameFromFullName] = splitFullName(fullName);
+    const customValues: Record<`cf:${string}`, string> = {};
+    for (const [key, column] of Object.entries(customMapping)) {
+      const value = valueFor(dataRow, column);
+      if (value) customValues[`cf:${key}`] = value;
+    }
 
     return {
       // Header is row 1, so the first candidate is row 2 in the source file.
@@ -89,13 +106,44 @@ export function buildCandidateImportRows({
         githubUrl: valueFor(dataRow, mapping.githubUrl),
         websiteUrl: valueFor(dataRow, mapping.websiteUrl),
         headline: valueFor(dataRow, mapping.headline),
+        ...customValues,
       },
     };
   });
 }
 
-export function validateCandidateImportMapping(mapping: ImportMapping): CandidateImportMappingError | null {
-  const indexes = Object.values(mapping).filter((index): index is number => index !== undefined);
+/** Maps columns whose header is a custom field's label or key, unless already used. */
+export function autoMapCustomFieldColumns(
+  headers: string[],
+  definitions: readonly { key: string; label: string }[],
+  usedColumns: readonly number[] = [],
+): CustomFieldImportMapping {
+  const normalize = (value: string) =>
+    value.trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  const normalized = headers.map(normalize);
+  const used = new Set(usedColumns);
+  const mapping: CustomFieldImportMapping = {};
+  for (const definition of definitions) {
+    const index = normalized.findIndex(
+      (header, column) =>
+        !used.has(column) &&
+        (header === normalize(definition.label) || header === normalize(definition.key)),
+    );
+    if (index !== -1) {
+      mapping[definition.key] = index;
+      used.add(index);
+    }
+  }
+  return mapping;
+}
+
+export function validateCandidateImportMapping(
+  mapping: ImportMapping,
+  customMapping: CustomFieldImportMapping = {},
+): CandidateImportMappingError | null {
+  const indexes = [...Object.values(mapping), ...Object.values(customMapping)].filter(
+    (index): index is number => index !== undefined,
+  );
   if (new Set(indexes).size !== indexes.length) {
     return "duplicateColumn";
   }

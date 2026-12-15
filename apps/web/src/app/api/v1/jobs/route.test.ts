@@ -17,8 +17,8 @@ vi.mock("@/features/jobs/service", () => ({
     job: Record<string, unknown>,
     keyType: "publishable" | "secret",
   ) => {
-    if (keyType === "secret") return job;
-    const rest = { ...job };
+    if (keyType === "secret") return { customFields: {}, ...job };
+    const rest: Record<string, unknown> = { ...job, customFields: {} };
     delete rest.keywords;
     delete rest.createdAt;
     delete rest.updatedAt;
@@ -69,7 +69,12 @@ vi.mock("@/features/jobs/service", () => ({
     publishedAt: job.publishedAt ?? null,
     createdAt: job.createdAt ?? "2026-01-10T14:00:00.000Z",
     updatedAt: job.updatedAt ?? "2026-01-10T14:00:00.000Z",
+    customFields: {},
   }),
+}));
+
+vi.mock("@/features/custom-fields/data", () => ({
+  listCustomFieldDefinitions: vi.fn(async () => []),
 }));
 
 vi.mock("@/server/api/auth", () => ({

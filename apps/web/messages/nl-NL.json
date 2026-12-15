@@ -1473,7 +1473,8 @@
         "compensation": "Salaris",
         "application": "Sollicitatieformulier",
         "advanced": "Geavanceerd",
-        "review": "Team en publicatie"
+        "review": "Team en publicatie",
+        "customFields": "Aangepaste velden"
       },
       "sectionBlurb": {
         "essentials": "Gebruik een gangbare, goed vindbare functietitel. Maak voor elk soort aanname één vacature aan.",
@@ -1481,7 +1482,8 @@
         "compensation": "Een salarisindicatie levert vaak meer sollicitaties op.",
         "application": "Vraag alleen wat je nodig hebt om te beslissen. Minder verplichte velden maken invullen makkelijker.",
         "advanced": "Trefwoorden helpen Harly om sollicitanten te matchen en te beoordelen; ze worden niet getoond op de vacaturepagina. Een eigen slug houdt URL's overzichtelijk.",
-        "review": "Wijs een wervingsteam toe en bekijk de vacature zoals kandidaten die zien."
+        "review": "Wijs een wervingsteam toe en bekijk de vacature zoals kandidaten die zien.",
+        "customFields": "De eigen vacaturevelden van je werkruimte. Alleen openbare velden verschijnen op de vacaturepagina."
       },
       "viewJob": "Vacature bekijken",
       "sectionRequirements": "Vereisten",
@@ -2177,7 +2179,8 @@
       "actions": "Vacatureacties",
       "allOffers": "Alle aanbiedingen",
       "offersTitle": "Openstaande aanbiedingen",
-      "viewPublic": "Openbare pagina bekijken"
+      "viewPublic": "Openbare pagina bekijken",
+      "customFields": "Aangepaste velden"
     },
     "applicationsTab": {
       "groupsLabel": "Sollicitaties per fase",
@@ -2491,7 +2494,8 @@
         "email": "E-mail",
         "event": "Evenement",
         "manual": "Handmatig"
-      }
+      },
+      "customFields": "Aangepaste velden"
     },
     "actionBar": {
       "jobTitle": "Vacature: {job}",
@@ -5340,7 +5344,8 @@
           "invalidRow": "Deze rij kon niet worden gelezen.",
           "duplicateInFile": "Zelfde e-mailadres als een eerdere rij.",
           "candidateInTrash": "Een kandidaat met dit e-mailadres staat in de prullenbak. Zet die eerst terug.",
-          "existsOutsideScope": "Er bestaat een kandidaat met dit e-mailadres buiten de vacatures waartoe je toegang hebt."
+          "existsOutsideScope": "Er bestaat een kandidaat met dit e-mailadres buiten de vacatures waartoe je toegang hebt.",
+          "invalidCustomField": "Een waarde past niet bij het aangepaste veld, bijvoorbeeld een optie die niet bestaat."
         },
         "rowErrors": {
           "matchUnavailable": "De overeenkomende kandidaat is verwijderd of samengevoegd, of je kunt die niet meer zien.",
@@ -5374,7 +5379,8 @@
           "failed": "{count, plural, one {# rij mislukt} other {# rijen mislukt}}",
           "kept": "Kandidaten die vóór het stoppen zijn geïmporteerd, blijven bewaard.",
           "importMore": "Meer importeren"
-        }
+        },
+        "mapCustomFields": "Aangepaste velden"
       },
       "candidateReferrals": {
         "updateError": "Verwijzing kon niet worden bijgewerkt.",
@@ -6000,7 +6006,10 @@
         "office": "Kantoor",
         "officeLocation": "Kantoorlocatie",
         "officeAlt": "Kantoor",
-        "howWeHire": "Zo werven we"
+        "howWeHire": "Zo werven we",
+        "details": "Details",
+        "yes": "Ja",
+        "no": "Nee"
       },
       "jobShell": {
         "tabsOverview": "Overzicht",
@@ -11054,6 +11063,77 @@
         "disabled": "Overzicht per e-mail uitgezet.",
         "saveError": "Je voorkeur kon niet worden opgeslagen."
       }
+    },
+    "customFields": {
+      "inputs": {
+        "title": "Aangepaste velden",
+        "requiredMark": "(verplicht)",
+        "noValue": "Geen waarde"
+      },
+      "values": {
+        "yes": "Ja",
+        "no": "Nee",
+        "archived": "(gearchiveerd veld)"
+      },
+      "settings": {
+        "title": "Aangepaste velden",
+        "description": "Je eigen velden voor kandidaten en vacatures. Ze verschijnen in formulieren, profielen, exports en de API.",
+        "addField": "Veld toevoegen",
+        "entityLabel": "Velden voor",
+        "candidateFields": "Kandidaten",
+        "jobFields": "Vacatures",
+        "emptyCandidate": "Nog geen kandidaatvelden. Voeg er een toe om vast te leggen wat je team bijhoudt, zoals opzegtermijn of visumstatus.",
+        "emptyJob": "Nog geen vacaturevelden. Voeg er een toe voor zaken als kostenplaats of aanvraagnummer.",
+        "types": {
+          "text": "Korte tekst",
+          "long_text": "Lange tekst",
+          "number": "Getal",
+          "date": "Datum",
+          "select": "Enkele keuze",
+          "multi_select": "Meerkeuze",
+          "checkbox": "Ja/nee",
+          "url": "Link"
+        },
+        "required": "Verplicht",
+        "public": "Openbaar",
+        "archived": "Gearchiveerd",
+        "moveUp": "Omhoog",
+        "moveUpSr": "{label} omhoog verplaatsen",
+        "moveDown": "Omlaag",
+        "moveDownSr": "{label} omlaag verplaatsen",
+        "edit": "Bewerken",
+        "editSr": "{label} bewerken",
+        "archive": "Archiveren",
+        "archiveSr": "{label} archiveren",
+        "restore": "Herstellen",
+        "restoreSr": "{label} herstellen",
+        "fieldAdded": "Veld toegevoegd",
+        "fieldUpdated": "Veld opgeslagen",
+        "fieldArchived": "Veld gearchiveerd. De waarden blijven bewaard.",
+        "fieldRestored": "Veld hersteld",
+        "reordered": "Volgorde opgeslagen",
+        "couldNotSave": "Opslaan mislukt. Probeer het opnieuw.",
+        "addTitle": "Aangepast veld toevoegen",
+        "editTitle": "Aangepast veld bewerken",
+        "addCandidateDescription": "Zichtbaar bij het toevoegen of bewerken van een kandidaat en op het profiel.",
+        "addJobDescription": "Zichtbaar in de vacature-editor en het vacatureoverzicht. Openbare velden verschijnen ook op de vacaturesite.",
+        "label": "Label",
+        "type": "Type",
+        "key": "Sleutel",
+        "keyHelp": "Gebruikt door de API, CSV-imports en integraties. Kan niet meer wijzigen nadat het veld is gemaakt.",
+        "options": "Opties",
+        "optionSr": "Optie {index}",
+        "removeOptionSr": "Optie {index} verwijderen",
+        "addOption": "Optie toevoegen",
+        "optionsHelp": "Een optie hernoemen behoudt gekozen waarden. Een verwijderde optie verdwijnt bij de volgende keer opslaan uit de records.",
+        "helpText": "Hulptekst",
+        "requiredLabel": "Verplicht",
+        "requiredHelp": "Je team moet het invullen bij het opslaan. Kandidaten zien het nooit op het sollicitatieformulier.",
+        "publicLabel": "Tonen op de vacaturesite",
+        "publicHelp": "De waarde verschijnt op de vacaturepagina en in de openbare vacature-API. Laat uit voor interne gegevens.",
+        "cancel": "Annuleren",
+        "save": "Opslaan"
+      }
     }
   },
   "labels": {
@@ -14770,6 +14850,31 @@
       "actions": {
         "invalidSettings": "Controleer de instellingen en probeer het opnieuw.",
         "saveFailed": "De instellingen konden niet worden opgeslagen. Probeer het opnieuw."
+      }
+    },
+    "customFields": {
+      "actions": {
+        "invalidField": "Controleer het veld: het heeft een label van maximaal 80 tekens nodig.",
+        "invalidKey": "Gebruik een sleutel die met een letter begint en alleen kleine letters, cijfers en underscores bevat (maximaal 40).",
+        "duplicateOption": "Twee opties hebben hetzelfde label.",
+        "optionsRequired": "Voeg minstens één optie toe.",
+        "keyTaken": "Een ander veld gebruikt deze sleutel al.",
+        "labelTaken": "Een ander veld heeft dit label al.",
+        "tooManyFields": "Je kunt hier maximaal {max} actieve velden hebben. Archiveer er eerst een.",
+        "unknownField": "Dit veld bestaat niet meer.",
+        "staleOrder": "De velden zijn intussen gewijzigd. Herlaad en probeer het opnieuw."
+      },
+      "validation": {
+        "tooLong": "{field} is te lang.",
+        "notANumber": "{field} moet een getal zijn.",
+        "invalidDate": "{field} moet een datum zijn (JJJJ-MM-DD).",
+        "unknownOption": "{field} heeft een waarde die geen van de opties is.",
+        "notABoolean": "{field} moet ja of nee zijn.",
+        "invalidUrl": "{field} moet een link zijn die begint met http:// of https://.",
+        "invalidValue": "{field} heeft een waarde die niet kan worden opgeslagen.",
+        "unknownField": "{field} is geen aangepast veld van deze werkruimte.",
+        "archivedField": "{field} is gearchiveerd en kan niet worden gewijzigd.",
+        "required": "{field} is verplicht."
       }
     }
   },
