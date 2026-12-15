@@ -3,7 +3,13 @@ import "server-only";
 import { z } from "zod";
 
 const entitySchema = z.record(z.string(), z.unknown());
+const requisitionPayload = z.object({ requisition: entitySchema }).passthrough();
 const payloadSchemas = {
+  "requisition.created": requisitionPayload,
+  "requisition.submitted": requisitionPayload,
+  "requisition.approved": requisitionPayload,
+  "requisition.rejected": requisitionPayload,
+  "requisition.cancelled": requisitionPayload,
   "application.created": z.object({ application: entitySchema }).passthrough(),
   "application.stage_changed": z
     .object({
@@ -121,6 +127,11 @@ export const DOMAIN_EVENTS = {
   JOB_PUBLISHED: "job.published",
   JOB_UPDATED: "job.updated",
   JOB_CLOSED: "job.closed",
+  REQUISITION_CREATED: "requisition.created",
+  REQUISITION_SUBMITTED: "requisition.submitted",
+  REQUISITION_APPROVED: "requisition.approved",
+  REQUISITION_REJECTED: "requisition.rejected",
+  REQUISITION_CANCELLED: "requisition.cancelled",
   OFFER_CREATED: "offer.created",
   OFFER_SENT: "offer.sent",
   OFFER_ACCEPTED: "offer.accepted",

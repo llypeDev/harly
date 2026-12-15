@@ -5,6 +5,7 @@ import {
   boolean,
   bigint,
   check,
+  date,
   doublePrecision,
   foreignKey,
   index,
@@ -51,6 +52,23 @@ export const jobApprovalStatusEnum = pgEnum("job_approval_status", [
   "approved",
   "rejected",
   "cancelled",
+]);
+
+/** Lifecycle of a job requisition (a headcount request approved before a job exists). */
+export const jobRequisitionStatusEnum = pgEnum("job_requisition_status", [
+  "draft",
+  "pending_approval",
+  "approved",
+  "rejected",
+  "cancelled",
+  "filled",
+]);
+
+export const jobRequisitionReasonEnum = pgEnum("job_requisition_reason", [
+  "new_role",
+  "replacement",
+  "growth",
+  "other",
 ]);
 
 export const boardStyleEnum = pgEnum("board_style", ["hero", "minimal"]);
@@ -1060,6 +1078,11 @@ export const workspaceSettings = pgTable("workspace_settings", {
   offersRequireApproval: boolean("offers_require_approval")
     .default(false)
     .notNull(),
+  // When true a job can only be published for the first time if it was
+  // created from an approved requisition.
+  requireRequisitionToPublish: boolean("require_requisition_to_publish")
+    .default(false)
+    .notNull(),
   ...timestamps(),
 });
 
@@ -1403,6 +1426,109 @@ export type CustomRole = typeof customRoles.$inferSelect;
 export type NewCustomRole = typeof customRoles.$inferInsert;
 
 // Jobs and hiring pipeline
+/**
+ * A job requisition: a request to open headcount, approved by a named person
+ * before a job is created from it. The approval history lives in
+ * jobRequisitionApprovals (one row per approval round), so who approved what
+ * and when stays on record. A job created from it points back through
+ * jobs.requisitionId.
+ */
+export const jobRequisitions = pgTable(
+  "job_requisitions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    // Per-workspace sequence, shown as REQ-0001.
+    number: integer("number").notNull(),
+    title: text("title").notNull(),
+    department: text("department"),
+    location: text("location"),
+    // Region used for role scope, like jobs.jobLocationRegion.
+    region: text("region"),
+    employmentType: employmentTypeEnum("employment_type")
+      .default("full_time")
+      .notNull(),
+    workplaceType: workplaceTypeEnum("workplace_type").default("onsite").notNull(),
+    openings: integer("openings").default(1).notNull(),
+    salaryMin: integer("salary_min"),
+    salaryMax: integer("salary_max"),
+    currency: text("currency"),
+    // 'annual' | 'monthly' | 'hourly', like jobs.salaryPeriod.
+    salaryPeriod: text("salary_period"),
+    targetStartDate: date("target_start_date", { mode: "string" }),
+    reason: jobRequisitionReasonEnum("reason").default("new_role").notNull(),
+    justification: text("justification"),
+    hiringManagerId: text("hiring_manager_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    requestedById: text("requested_by_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    status: jobRequisitionStatusEnum("status").default("draft").notNull(),
+    // When the last approval round ended (approved or rejected).
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("job_requisitions_workspace_number_idx").on(
+      table.workspaceId,
+      table.number,
+    ),
+    index("job_requisitions_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+    ),
+    index("job_requisitions_requested_by_idx").on(table.requestedById),
+  ],
+);
+
+export type JobRequisition = typeof jobRequisitions.$inferSelect;
+export type NewJobRequisition = typeof jobRequisitions.$inferInsert;
+
+/** One approval round of a requisition: who asked, who decided, what and when. */
+export const jobRequisitionApprovals = pgTable(
+  "job_requisition_approvals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    requisitionId: uuid("requisition_id")
+      .notNull()
+      .references(() => jobRequisitions.id, { onDelete: "cascade" }),
+    requesterId: text("requester_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    approverId: text("approver_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    status: jobApprovalStatusEnum("status").default("pending").notNull(),
+    comment: text("comment"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    // Who ended the round: the approver, or the requester/admin who withdrew it.
+    decidedById: text("decided_by_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    ...timestamps(),
+  },
+  (table) => [
+    index("job_requisition_approvals_workspace_idx").on(table.workspaceId),
+    index("job_requisition_approvals_requisition_idx").on(table.requisitionId),
+    index("job_requisition_approvals_approver_status_idx").on(
+      table.approverId,
+      table.status,
+    ),
+    // One open round per requisition.
+    uniqueIndex("job_requisition_approvals_pending_idx")
+      .on(table.requisitionId)
+      .where(sql`${table.status} = 'pending'`),
+  ],
+);
+
+export type JobRequisitionApproval = typeof jobRequisitionApprovals.$inferSelect;
+
 export const jobs = pgTable(
   "jobs",
   {
@@ -1474,12 +1600,21 @@ export const jobs = pgTable(
       .$type<CustomFieldValues>()
       .default(sql`'{}'::jsonb`)
       .notNull(),
+    // The approved requisition this job was created from, if any.
+    requisitionId: uuid("requisition_id").references(
+      (): AnyPgColumn => jobRequisitions.id,
+      { onDelete: "set null" },
+    ),
     createdById: text("created_by_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
     ...timestamps(),
   },
   (table) => [
+    // One live job per requisition.
+    uniqueIndex("jobs_requisition_idx")
+      .on(table.requisitionId)
+      .where(sql`${table.requisitionId} is not null and ${table.deletedAt} is null`),
     // Trashed jobs do not hold their slug: a new job may reuse it, and a
     // restore that would collide is given a fresh slug (see restoreJob).
     uniqueIndex("jobs_workspace_slug_idx")

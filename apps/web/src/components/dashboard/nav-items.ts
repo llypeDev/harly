@@ -5,6 +5,7 @@ import {
   Briefcase,
   CalendarDays,
   ClipboardCheck,
+  ClipboardList,
   FileSignature,
   Globe,
   Home,
@@ -77,6 +78,12 @@ export const primaryNav: NavItem[] = [
         href: "/dashboard/jobs",
         icon: Briefcase,
         requiredPermission: "jobs:view",
+      },
+      {
+        messageKey: "requisitions",
+        href: "/dashboard/requisitions" as Route,
+        icon: ClipboardList,
+        requiredPermission: "requisitions:view",
       },
       {
         messageKey: "pipeline",

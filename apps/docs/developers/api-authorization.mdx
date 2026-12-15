@@ -80,6 +80,9 @@ always limited by the creator's role scope as described above.
 | `jobs:write` | `POST /jobs`, `PATCH /jobs/{id}`; also covers `jobs:publish` and `jobs:delete` for keys created before they existed |
 | `jobs:publish` | `POST /jobs/{id}/publish`, and setting a job `open` on create or update. Closing a job (`POST /jobs/{id}/close`) needs `jobs:write`, like the dashboard. |
 | `jobs:delete` | `DELETE /jobs/{id}` |
+| `requisitions:read` | `GET /requisitions`, `GET /requisitions/{id}` |
+| `requisitions:write` | `POST /requisitions`, `PATCH /requisitions/{id}`, `POST` and `DELETE /requisitions/{id}/approval`, `POST /requisitions/{id}/cancel` |
+| `requisitions:approve` | `POST /requisitions/{id}/approval/decision`. The key's creator must be the assigned approver. |
 | `stages:read` | `GET /jobs/{id}/stages` |
 | `stages:write` | Create, update, reorder, archive, and delete job stages |
 | `candidates:read` | `GET /candidates`, `GET /candidates/{id}` |

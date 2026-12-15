@@ -20,6 +20,10 @@ import {
   type PersistedDomainEvent,
 } from "@/server/events/emit";
 import { emitWebhookEvent } from "@/server/webhooks/emit";
+import {
+  markRequisitionFilled,
+  requisitionBlocksPublish,
+} from "@/features/requisitions/lifecycle";
 
 import { generateUniqueJobSlug } from "./slug";
 import {
@@ -66,7 +70,8 @@ export type JobStatusFailureCode =
   | "jobNotFound"
   | "descriptionRequired"
   | "validThroughPast"
-  | "pendingApproval";
+  | "pendingApproval"
+  | "requisitionRequired";
 
 /** Everything that must happen after the transaction that changed a job commits. */
 export type JobLifecycleEffects = {
@@ -273,6 +278,9 @@ export async function applyJobStatusChange(
       now,
     );
     if (blocker) return { ok: false, code: blocker };
+    if (await requisitionBlocksPublish(tx, job)) {
+      return { ok: false, code: "requisitionRequired" };
+    }
   }
 
   const reason: JobClosedReason | null =
@@ -289,6 +297,9 @@ export async function applyJobStatusChange(
     .where(eq(jobs.id, job.id))
     .returning();
   if (!next) return { ok: false, code: "jobNotFound" };
+  if (reason === "filled" && next.requisitionId) {
+    await markRequisitionFilled(tx, next.workspaceId, next.requisitionId, now);
+  }
 
   const event = await persistJobEvent(tx, {
     name: eventNameFor(input.status),

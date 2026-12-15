@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { Route } from "next";
-import { FileCheck, FileSignature } from "lucide-react";
+import { ClipboardList, FileCheck, FileSignature } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import type { InboxItem } from "@/features/dashboard/widgets";
@@ -21,14 +21,24 @@ export function InboxCard({
 }) {
   const t = useTranslations("shell.inboxCard");
   const offersOnly = inbox.items.length > 0 && inbox.items.every((item) => item.kind === "offer");
-  const viewAllHref = offersOnly ? "/dashboard/offers?status=awaiting_approval" : "/dashboard/jobs";
+  const requisitionsOnly =
+    inbox.items.length > 0 && inbox.items.every((item) => item.kind === "requisition");
+  const viewAllHref = offersOnly
+    ? "/dashboard/offers?status=awaiting_approval"
+    : requisitionsOnly
+      ? "/dashboard/requisitions?view=awaiting"
+      : "/dashboard/jobs";
   return (
     <Tile className={className}>
       <TileHeader
         icon={FileCheck}
         title={t("title")}
         count={inbox.total}
-        action={<TileLink href={viewAllHref}>{offersOnly ? t("offers") : t("jobs")}</TileLink>}
+        action={
+          <TileLink href={viewAllHref}>
+            {offersOnly ? t("offers") : requisitionsOnly ? t("requisitions") : t("jobs")}
+          </TileLink>
+        }
       />
       <div className="flex flex-1 flex-col px-2 pb-3 pt-3">
         <ul className="flex flex-col gap-0.5">
@@ -41,6 +51,8 @@ export function InboxCard({
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card-inset text-near-ink">
                   {item.kind === "offer" ? (
                     <FileSignature className="size-4" />
+                  ) : item.kind === "requisition" ? (
+                    <ClipboardList className="size-4" />
                   ) : (
                     <FileCheck className="size-4" />
                   )}
@@ -50,7 +62,9 @@ export function InboxCard({
                   <p className="truncate text-xs text-soft-ink">
                     {item.kind === "offer"
                       ? t("offerAwaitingApproval", { title: item.subtitle ?? "" })
-                      : t("jobAwaitingApproval")}
+                      : item.kind === "requisition"
+                        ? t("requisitionAwaitingApproval")
+                        : t("jobAwaitingApproval")}
                   </p>
                 </div>
                 <Badge variant={item.ageDays > 3 ? "warning" : "neutral"} className="shrink-0">

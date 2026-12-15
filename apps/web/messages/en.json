@@ -173,7 +173,8 @@
       "search": "Search",
       "sections": "{label} sections",
       "offers": "Offers",
-      "reviewQueue": "Review queue"
+      "reviewQueue": "Review queue",
+      "requisitions": "Requisitions"
     },
     "commandMenu": {
       "jobs": "Jobs",
@@ -291,7 +292,9 @@
       "jobApprovalLine": "Job approval",
       "offerApprovalLine": "Offer approval · {title}",
       "jobAwaitingApproval": "Job awaiting your approval",
-      "offerAwaitingApproval": "Offer awaiting your approval: {title}"
+      "offerAwaitingApproval": "Offer awaiting your approval: {title}",
+      "requisitions": "Requisitions",
+      "requisitionAwaitingApproval": "Requisition awaiting your approval"
     },
     "myTasks": {
       "completeError": "Couldn't complete task.",
@@ -2031,7 +2034,8 @@
       "commentRequired": "Say what needs to change when you reject a job.",
       "invalidInput": "That request was not valid. Refresh the page and try again.",
       "notPermitted": "You do not have permission to do that.",
-      "lastRecruiter": "A job needs at least one recruiter. Add another recruiter before removing or changing this one."
+      "lastRecruiter": "A job needs at least one recruiter. Add another recruiter before removing or changing this one.",
+      "requisitionRequired": "This workspace requires an approved requisition before a job is first published. Create the job from an approved requisition."
     },
     "lifecycle": {
       "reasons": {
@@ -2180,7 +2184,8 @@
       "allOffers": "All offers",
       "offersTitle": "Open offers",
       "viewPublic": "View public page",
-      "customFields": "Custom fields"
+      "customFields": "Custom fields",
+      "fromRequisition": "Created from requisition"
     },
     "applicationsTab": {
       "groupsLabel": "Applications by stage",
@@ -11134,6 +11139,179 @@
         "cancel": "Cancel",
         "save": "Save"
       }
+    },
+    "requisitions": {
+      "status": {
+        "all": "All",
+        "draft": "Draft",
+        "pending_approval": "Awaiting approval",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "filled": "Filled"
+      },
+      "reasons": {
+        "new_role": "New role",
+        "replacement": "Replacement",
+        "growth": "Team growth",
+        "other": "Other"
+      },
+      "employmentTypes": {
+        "full_time": "Full-time",
+        "part_time": "Part-time",
+        "contract": "Contract",
+        "internship": "Internship"
+      },
+      "workplaceTypes": {
+        "remote": "Remote",
+        "hybrid": "Hybrid",
+        "onsite": "On-site"
+      },
+      "salaryPeriods": {
+        "annual": "per year",
+        "monthly": "per month",
+        "hourly": "per hour"
+      },
+      "list": {
+        "title": "Requisitions",
+        "subtitle": "Ask for headcount, get it approved, then open the job.",
+        "new": "New requisition",
+        "views": "Requisition views",
+        "awaitingMe": "Awaiting me",
+        "columns": {
+          "requisition": "Requisition",
+          "department": "Department",
+          "openings": "Openings",
+          "status": "Status",
+          "requestedBy": "Requested by",
+          "approver": "Approver",
+          "updated": "Updated"
+        },
+        "emptyTitle": "No requisitions yet",
+        "emptyDescription": "Create a requisition to ask for headcount before a job is opened.",
+        "emptyFilteredTitle": "Nothing here",
+        "emptyFilteredDescription": "No requisitions match this view."
+      },
+      "form": {
+        "createTitle": "New requisition",
+        "editTitle": "Edit requisition",
+        "description": "Describe the headcount you need. You can send it for approval once it is saved.",
+        "title": "Role title",
+        "titlePlaceholder": "For example: Senior backend engineer",
+        "department": "Department",
+        "location": "Location",
+        "region": "Region",
+        "openings": "Openings",
+        "employmentType": "Employment type",
+        "workplaceType": "Workplace",
+        "salaryMin": "Minimum salary",
+        "salaryMax": "Maximum salary",
+        "currency": "Currency",
+        "salaryPeriod": "Pay period",
+        "targetStartDate": "Target start date",
+        "hiringManager": "Hiring manager",
+        "reason": "Reason",
+        "justification": "Justification",
+        "justificationPlaceholder": "Why is this role needed now?",
+        "notSet": "Not set",
+        "cancel": "Cancel",
+        "create": "Create requisition",
+        "save": "Save changes",
+        "created": "Requisition created",
+        "updated": "Requisition updated",
+        "saveFailed": "Couldn't save the requisition."
+      },
+      "actions": {
+        "createJob": "Create job",
+        "jobCreated": "Draft job created from the requisition",
+        "approve": "Approve",
+        "reject": "Reject",
+        "submit": "Send for approval",
+        "edit": "Edit",
+        "reassign": "Change approver",
+        "withdraw": "Withdraw request",
+        "cancelRequisition": "Cancel requisition",
+        "back": "Back",
+        "approver": "Approver",
+        "chooseApprover": "Choose an approver",
+        "noApprovers": "Nobody else can approve this requisition yet. An admin can grant “Approve requisitions”.",
+        "submitTitle": "Send for approval",
+        "submitDescription": "The approver is notified and decides whether the job can be opened.",
+        "reassignTitle": "Change approver",
+        "reassignDescription": "The request moves to the person you choose, who is notified.",
+        "approveTitle": "Approve requisition",
+        "approveDescription": "Once approved, a job can be created from this requisition.",
+        "rejectTitle": "Reject requisition",
+        "rejectDescription": "Explain why, so the requester can change it and send it again.",
+        "commentRequired": "Reason (required)",
+        "commentOptional": "Comment (optional)",
+        "withdrawTitle": "Withdraw the approval request?",
+        "withdrawDescription": "The requisition goes back to draft and the approver no longer sees it.",
+        "cancelTitle": "Cancel this requisition?",
+        "cancelDescription": "A cancelled requisition can't be sent again or turned into a job.",
+        "submitted": "Sent for approval",
+        "reassigned": "Approver changed",
+        "approved": "Requisition approved",
+        "rejected": "Requisition rejected",
+        "withdrawn": "Approval request withdrawn",
+        "cancelled": "Requisition cancelled",
+        "failed": "Something went wrong. Try again."
+      },
+      "detail": {
+        "back": "All requisitions",
+        "details": "Details",
+        "department": "Department",
+        "location": "Location",
+        "region": "Region",
+        "employmentType": "Employment type",
+        "workplaceType": "Workplace",
+        "openings": "Openings",
+        "salary": "Salary",
+        "targetStartDate": "Target start date",
+        "reason": "Reason",
+        "hiringManager": "Hiring manager",
+        "requestedBy": "Requested by",
+        "created": "Created",
+        "justification": "Justification",
+        "approvalHistory": "Approval history",
+        "noApprovals": "Not sent for approval yet.",
+        "jobCreated": "Job created from this requisition"
+      },
+      "rounds": {
+        "pending": "Waiting for {approver}",
+        "approved": "Approved by {decidedBy}",
+        "rejected": "Rejected by {decidedBy}",
+        "cancelled": "Withdrawn by {decidedBy}",
+        "requested": "Requested by {requester} on {date}",
+        "decided": "Decided on {date}"
+      },
+      "settings": {
+        "title": "Require an approved requisition to publish a job",
+        "description": "A new job can only go live if it was created from an approved requisition. Jobs that were published before keep working.",
+        "enabled": "Jobs now need an approved requisition",
+        "disabled": "Jobs no longer need a requisition",
+        "updateFailed": "Couldn't update the setting."
+      },
+      "errors": {
+        "requisitionNotFound": "This requisition doesn't exist or you can't see it.",
+        "notPermitted": "You don't have permission to do this.",
+        "invalidInput": "Check the highlighted fields and try again.",
+        "requisitionNotEditable": "Only a draft or rejected requisition can be changed.",
+        "requisitionNotSubmittable": "Only a draft or rejected requisition can be sent for approval.",
+        "requisitionNotCancellable": "This requisition is already closed.",
+        "requisitionNotApproved": "Only an approved requisition can become a job.",
+        "requisitionHasJob": "A job already exists for this requisition.",
+        "approverIsRequester": "Choose someone other than the person who asked.",
+        "approverNotEligible": "This person can't approve this requisition.",
+        "hiringManagerNotEligible": "The hiring manager must be an active member of the workspace.",
+        "approvalNotFound": "There's no pending approval request.",
+        "approvalAlreadyDecided": "This request was already decided.",
+        "notAssignedApprover": "Only the assigned approver can decide this request.",
+        "approvalNotAllowed": "Only the person who asked, or an admin, can do this.",
+        "commentRequired": "Add a reason when you reject.",
+        "createScopeRegions": "Your role is limited to some regions. Set one of them on the requisition.",
+        "createScopeDepartment": "Your role is limited to some departments. Set one of them on the requisition."
+      }
     }
   },
   "labels": {
@@ -12024,7 +12202,12 @@
         "offerWithdrawn": "Offer withdrawn",
         "offerExpired": "Offer expired",
         "scorecardSubmitted": "Scorecard submitted",
-        "interviewNoShow": "Candidate did not show up"
+        "interviewNoShow": "Candidate did not show up",
+        "requisitionCreated": "Requisition created",
+        "requisitionSubmitted": "Requisition submitted for approval",
+        "requisitionApproved": "Requisition approved",
+        "requisitionRejected": "Requisition rejected",
+        "requisitionCancelled": "Requisition cancelled"
       }
     },
     "esign": {
@@ -12707,6 +12890,10 @@
           "scorecard": {
             "label": "Feedback",
             "description": "Interview scorecards."
+          },
+          "requisition": {
+            "label": "Requisitions",
+            "description": "Headcount requests and their approval."
           }
         },
         "eventDescriptions": {
@@ -12744,7 +12931,12 @@
           "offerDeclined": "A candidate declines an offer.",
           "offerWithdrawn": "An offer is withdrawn.",
           "offerExpired": "An offer passes its respond-by date unanswered.",
-          "scorecardSubmitted": "Someone submits or updates interview feedback."
+          "scorecardSubmitted": "Someone submits or updates interview feedback.",
+          "requisitionCreated": "Someone requests new headcount.",
+          "requisitionSubmitted": "A requisition is sent to an approver.",
+          "requisitionApproved": "An approver approves a requisition.",
+          "requisitionRejected": "An approver rejects a requisition, with a comment.",
+          "requisitionCancelled": "A requisition is called off."
         }
       }
     },
@@ -13045,6 +13237,22 @@
       "candidateImportFailed": {
         "title": "Import stopped: {job}",
         "body": "{created} added, {merged} merged, {failed} failed before it stopped."
+      },
+      "requisitionApprovalRequested": {
+        "title": "Approval requested: {title}",
+        "body": "{reference} needs your decision before a job is opened."
+      },
+      "requisitionApproved": {
+        "title": "Requisition approved: {title}"
+      },
+      "requisitionRejected": {
+        "title": "Requisition rejected: {title}"
+      },
+      "requisitionCancelled": {
+        "title": "Requisition cancelled: {title}"
+      },
+      "requisitionWithdrawn": {
+        "title": "Approval request withdrawn: {title}"
       }
     },
     "onboarding": {

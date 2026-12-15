@@ -3,6 +3,7 @@ import "server-only";
 import type { McpToolDefinition } from "../types";
 import { candidatesTools } from "./candidates";
 import { jobsTools } from "./jobs";
+import { requisitionsTools } from "./requisitions";
 import { messagesTools } from "./messages";
 import { interviewsOffersDocumentsTools } from "./interviews-offers-documents";
 import { tasksReportsAutomationsSettingsTools } from "./tasks-reports-automations-settings";
@@ -16,6 +17,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   ...workspaceTools,
   ...candidatesTools,
   ...jobsTools,
+  ...requisitionsTools,
   ...messagesTools,
   ...interviewsOffersDocumentsTools,
   ...tasksReportsAutomationsSettingsTools,

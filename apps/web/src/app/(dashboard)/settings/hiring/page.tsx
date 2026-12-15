@@ -10,21 +10,24 @@ import { HiringNoticesSettingsCard } from "@/features/compliance/HiringNoticesSe
 import { SelfIdentificationSettingsCard } from "@/features/compliance/SelfIdentificationSettingsCard";
 import { getWorkspaceSettingsData } from "@/features/workspaces/data";
 import { requirePagePermission } from "@/features/workspaces/permissions-server";
+import { RequireRequisitionSettingsCard } from "@/features/requisitions/RequireRequisitionSettingsCard";
+import { getRequireRequisitionSetting } from "@/features/requisitions/service";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Hiring policies: how feedback is shared, why candidates are rejected,
- * custom fields on candidates and jobs, candidate photos, voluntary
+ * custom fields on candidates and jobs, whether jobs need a requisition, candidate photos, voluntary
  * self-identification and hiring notices.
  */
 export default async function HiringSettingsPage() {
   await requirePagePermission("settings:edit");
   const { context, branding } = await getWorkspaceSettingsData();
-  const [rejectionReasons, compliance, customFields] = await Promise.all([
+  const [rejectionReasons, compliance, customFields, requireRequisition] = await Promise.all([
     listRejectionReasons(context.organization.id, { includeArchived: true }),
     getWorkspaceHiringCompliance(context.organization.id),
     listCustomFieldDefinitions(context.organization.id),
+    getRequireRequisitionSetting(context.organization.id),
   ]);
 
   return (
@@ -32,6 +35,7 @@ export default async function HiringSettingsPage() {
       <BlindFeedbackSettingsCard enabled={branding.blindFeedbackEnabled} />
       <RejectionReasonsCard reasons={rejectionReasons} />
       <CustomFieldsCard definitions={customFields} />
+      <RequireRequisitionSettingsCard enabled={requireRequisition} />
       <GravatarSettingsCard enabled={branding.gravatarEnabled} />
       <ResumePhotoSettingsCard enabled={branding.useResumePhoto} />
       <SelfIdentificationSettingsCard settings={compliance.selfIdentification} />

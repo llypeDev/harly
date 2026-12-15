@@ -93,37 +93,66 @@ describe("workspace permissions", () => {
 });
 
 describe("withLegacyRoleDefaults", () => {
+  // These cases predate requisitions; requisition defaults are covered below.
+  const legacy = (...args: Parameters<typeof withLegacyRoleDefaults>) =>
+    withLegacyRoleDefaults(...args).filter((permission) => !permission.startsWith("requisitions:"));
   const before = "2026-09-01T00:00:00Z";
   const after = "2026-12-01T00:00:00Z";
 
   it("adds mcp:use to a recruiter or hiring manager override saved before MCP existed", () => {
-    expect(withLegacyRoleDefaults("recruiter", ["jobs:view"], before)).toEqual(["jobs:view", "mcp:use"]);
-    expect(withLegacyRoleDefaults("hiring_manager", [], new Date(before))).toEqual(["mcp:use"]);
+    expect(legacy("recruiter", ["jobs:view"], before)).toEqual(["jobs:view", "mcp:use"]);
+    expect(legacy("hiring_manager", [], new Date(before))).toEqual(["mcp:use"]);
   });
 
   it("keeps an override saved after MCP existed exactly as the admin chose", () => {
-    expect(withLegacyRoleDefaults("recruiter", ["jobs:view"], after)).toEqual(["jobs:view"]);
+    expect(legacy("recruiter", ["jobs:view"], after)).toEqual(["jobs:view"]);
   });
 
   it("keeps feedback for any override that let people write feedback before it was enforced", () => {
-    expect(withLegacyRoleDefaults("qa_lead", ["collab:write"], before)).toEqual([
+    expect(legacy("qa_lead", ["collab:write"], before)).toEqual([
       "collab:write",
       "interviews:feedback",
     ]);
-    expect(withLegacyRoleDefaults("qa_lead", ["jobs:view"], before)).toEqual(["jobs:view"]);
+    expect(legacy("qa_lead", ["jobs:view"], before)).toEqual(["jobs:view"]);
     expect(
-      withLegacyRoleDefaults("qa_lead", ["collab:write"], "2026-12-02T00:00:00Z"),
+      legacy("qa_lead", ["collab:write"], "2026-12-02T00:00:00Z"),
     ).toEqual(["collab:write"]);
   });
 
   it("never grants anything to custom or admin rows", () => {
-    expect(withLegacyRoleDefaults("sourcer", ["jobs:view"], before)).toEqual(["jobs:view"]);
-    expect(withLegacyRoleDefaults("admin", ["jobs:view"], before)).toEqual(["jobs:view"]);
+    expect(legacy("sourcer", ["jobs:view"], before)).toEqual(["jobs:view"]);
+    expect(legacy("admin", ["jobs:view"], before)).toEqual(["jobs:view"]);
   });
 
   it("does not duplicate or guess when the timestamp is unknown", () => {
-    expect(withLegacyRoleDefaults("recruiter", ["mcp:use"], before)).toEqual(["mcp:use"]);
-    expect(withLegacyRoleDefaults("recruiter", [], null)).toEqual([]);
+    expect(legacy("recruiter", ["mcp:use"], before)).toEqual(["mcp:use"]);
+    expect(legacy("recruiter", [], null)).toEqual([]);
+  });
+
+  it("gives a built-in override saved before requisitions existed that role's requisition defaults", () => {
+    const old = "2026-12-01T00:00:00Z";
+    expect(withLegacyRoleDefaults("recruiter", ["jobs:view", "mcp:use"], old)).toEqual([
+      "jobs:view",
+      "mcp:use",
+      "requisitions:view",
+      "requisitions:request",
+    ]);
+    expect(withLegacyRoleDefaults("sourcer", ["jobs:view"], old)).toEqual(["jobs:view", "requisitions:view"]);
+    expect(withLegacyRoleDefaults("admin", ["jobs:view"], old)).toEqual([
+      "jobs:view",
+      "requisitions:view",
+      "requisitions:request",
+      "requisitions:approve",
+    ]);
+    expect(withLegacyRoleDefaults("interviewer", ["jobs:view"], old)).toEqual(["jobs:view"]);
+  });
+
+  it("never grants requisition permissions to custom roles or to overrides saved after they existed", () => {
+    expect(withLegacyRoleDefaults("qa_lead", ["jobs:view"], "2026-12-01T00:00:00Z")).toEqual(["jobs:view"]);
+    expect(withLegacyRoleDefaults("recruiter", ["jobs:view", "mcp:use"], "2026-12-16T00:00:00Z")).toEqual([
+      "jobs:view",
+      "mcp:use",
+    ]);
   });
 });
 

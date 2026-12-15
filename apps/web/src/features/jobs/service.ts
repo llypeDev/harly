@@ -147,6 +147,11 @@ function statusFailureToApiError(code: JobStatusFailureCode): ApiError {
   if (code === "pendingApproval") {
     return ApiError.conflict("Job has a pending approval request.");
   }
+  if (code === "requisitionRequired") {
+    return ApiError.conflict(
+      "This workspace requires an approved requisition before a job is first published. Create the job from an approved requisition.",
+    );
+  }
   return ApiError.unprocessable(publishBlockerMessage(code));
 }
 

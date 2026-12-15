@@ -12,6 +12,7 @@ const PAYLOAD_AGGREGATES = [
   "task",
   "job",
   "document",
+  "requisition",
 ] as const;
 
 function entityId(value: unknown): string | undefined {

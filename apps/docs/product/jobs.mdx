@@ -237,6 +237,17 @@ who can approve jobs and can see this job.
   the approver**.
 - Requesting needs permission to edit the job; deciding needs `jobs:approve`.
 
+### Jobs from requisitions
+
+A job can start as an approved [requisition](/product/requisitions): **Create
+job** on the requisition opens a draft with the title, department, location,
+openings and pay filled in, and the job overview links back to it. When the
+workspace turns on **Require an approved requisition to publish a job**
+(Settings → Hiring), a job is only published for the first time if it was
+created from an approved requisition; publishing otherwise fails with a message
+that says so. Jobs that were already published can still be reopened. When the
+job closes as filled, its requisition becomes **Filled**.
+
 ### Move a job to the trash
 
 A job that still has active applications, scheduled interviews, or open offers

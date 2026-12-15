@@ -32,6 +32,8 @@ const EXPECTED: Record<Exclude<BuiltinRole, "owner" | "admin">, Permission[]> = 
     "jobs:edit",
     "jobs:publish",
     "hiring_team:manage",
+    "requisitions:view",
+    "requisitions:request",
     "candidates:view",
     "candidates:edit",
     "candidates:reject",
@@ -58,6 +60,8 @@ const EXPECTED: Record<Exclude<BuiltinRole, "owner" | "admin">, Permission[]> = 
     "jobs:view",
     "jobs:edit",
     "jobs:approve",
+    "requisitions:view",
+    "requisitions:request",
     "candidates:view",
     "candidates:move",
     "collab:write",
@@ -71,6 +75,7 @@ const EXPECTED: Record<Exclude<BuiltinRole, "owner" | "admin">, Permission[]> = 
   ],
   coordinator: [
     "jobs:view",
+    "requisitions:view",
     "candidates:view",
     "candidates:move",
     "collab:write",
@@ -83,6 +88,7 @@ const EXPECTED: Record<Exclude<BuiltinRole, "owner" | "admin">, Permission[]> = 
   ],
   sourcer: [
     "jobs:view",
+    "requisitions:view",
     "candidates:view",
     "candidates:edit",
     "collab:write",
@@ -99,7 +105,7 @@ const EXPECTED: Record<Exclude<BuiltinRole, "owner" | "admin">, Permission[]> = 
     "tasks:read",
     "documents:read",
   ],
-  viewer: ["jobs:view", "candidates:view", "tasks:read", "documents:read", "reports:read"],
+  viewer: ["jobs:view", "requisitions:view", "candidates:view", "tasks:read", "documents:read", "reports:read"],
 };
 
 /** Permissions only owner/admin hold by default: nobody below gets them silently. */
@@ -107,6 +113,7 @@ const ADMIN_ONLY: Permission[] = [
   "jobs:delete",
   "candidates:delete",
   "offers:approve",
+  "requisitions:approve",
   "members:invite",
   "members:edit",
   "members:remove",
@@ -134,6 +141,8 @@ const REQUIRES: Partial<Record<Permission, Permission[]>> = {
   "jobs:publish": ["jobs:view", "jobs:edit"],
   "jobs:approve": ["jobs:view"],
   "hiring_team:manage": ["jobs:view"],
+  "requisitions:request": ["requisitions:view"],
+  "requisitions:approve": ["requisitions:view"],
   "candidates:edit": ["candidates:view"],
   "candidates:reject": ["candidates:view"],
   "candidates:delete": ["candidates:view"],

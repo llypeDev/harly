@@ -173,7 +173,8 @@
       "search": "Zoeken",
       "sections": "Onderdelen van {label}",
       "offers": "Aanbiedingen",
-      "reviewQueue": "Beoordelingswachtrij"
+      "reviewQueue": "Beoordelingswachtrij",
+      "requisitions": "Vacatureaanvragen"
     },
     "commandMenu": {
       "jobs": "Vacatures",
@@ -291,7 +292,9 @@
       "jobApprovalLine": "Goedkeuring vacature",
       "offerApprovalLine": "Goedkeuring aanbieding · {title}",
       "jobAwaitingApproval": "Vacature wacht op je goedkeuring",
-      "offerAwaitingApproval": "Aanbod wacht op je goedkeuring: {title}"
+      "offerAwaitingApproval": "Aanbod wacht op je goedkeuring: {title}",
+      "requisitions": "Vacatureaanvragen",
+      "requisitionAwaitingApproval": "Vacatureaanvraag wacht op je goedkeuring"
     },
     "myTasks": {
       "completeError": "De taak kon niet worden voltooid.",
@@ -2031,7 +2034,8 @@
       "commentRequired": "Geef aan wat er moet veranderen wanneer je een vacature afwijst.",
       "invalidInput": "Dat verzoek was ongeldig. Vernieuw de pagina en probeer het opnieuw.",
       "notPermitted": "Je hebt hiervoor geen toestemming.",
-      "lastRecruiter": "Een vacature heeft minstens één recruiter nodig. Voeg een andere recruiter toe voordat je deze verwijdert of wijzigt."
+      "lastRecruiter": "Een vacature heeft minstens één recruiter nodig. Voeg een andere recruiter toe voordat je deze verwijdert of wijzigt.",
+      "requisitionRequired": "Deze workspace vereist een goedgekeurde vacatureaanvraag voordat een vacature voor het eerst wordt gepubliceerd. Maak de vacature vanuit een goedgekeurde aanvraag."
     },
     "lifecycle": {
       "reasons": {
@@ -2180,7 +2184,8 @@
       "allOffers": "Alle aanbiedingen",
       "offersTitle": "Openstaande aanbiedingen",
       "viewPublic": "Openbare pagina bekijken",
-      "customFields": "Aangepaste velden"
+      "customFields": "Aangepaste velden",
+      "fromRequisition": "Gemaakt vanuit vacatureaanvraag"
     },
     "applicationsTab": {
       "groupsLabel": "Sollicitaties per fase",
@@ -11134,6 +11139,179 @@
         "cancel": "Annuleren",
         "save": "Opslaan"
       }
+    },
+    "requisitions": {
+      "status": {
+        "all": "Alle",
+        "draft": "Concept",
+        "pending_approval": "Wacht op goedkeuring",
+        "approved": "Goedgekeurd",
+        "rejected": "Afgewezen",
+        "cancelled": "Geannuleerd",
+        "filled": "Ingevuld"
+      },
+      "reasons": {
+        "new_role": "Nieuwe functie",
+        "replacement": "Vervanging",
+        "growth": "Teamgroei",
+        "other": "Overig"
+      },
+      "employmentTypes": {
+        "full_time": "Voltijd",
+        "part_time": "Deeltijd",
+        "contract": "Contract",
+        "internship": "Stage"
+      },
+      "workplaceTypes": {
+        "remote": "Op afstand",
+        "hybrid": "Hybride",
+        "onsite": "Op locatie"
+      },
+      "salaryPeriods": {
+        "annual": "per jaar",
+        "monthly": "per maand",
+        "hourly": "per uur"
+      },
+      "list": {
+        "title": "Vacatureaanvragen",
+        "subtitle": "Vraag formatie aan, laat het goedkeuren en open daarna de vacature.",
+        "new": "Nieuwe aanvraag",
+        "views": "Weergaven van vacatureaanvragen",
+        "awaitingMe": "Wacht op mij",
+        "columns": {
+          "requisition": "Aanvraag",
+          "department": "Afdeling",
+          "openings": "Plekken",
+          "status": "Status",
+          "requestedBy": "Aangevraagd door",
+          "approver": "Goedkeurder",
+          "updated": "Bijgewerkt"
+        },
+        "emptyTitle": "Nog geen vacatureaanvragen",
+        "emptyDescription": "Maak een aanvraag om formatie te vragen voordat een vacature wordt geopend.",
+        "emptyFilteredTitle": "Niets te zien",
+        "emptyFilteredDescription": "Geen aanvragen in deze weergave."
+      },
+      "form": {
+        "createTitle": "Nieuwe vacatureaanvraag",
+        "editTitle": "Aanvraag bewerken",
+        "description": "Beschrijf welke formatie je nodig hebt. Na het opslaan kun je de aanvraag ter goedkeuring indienen.",
+        "title": "Functietitel",
+        "titlePlaceholder": "Bijvoorbeeld: Senior backend engineer",
+        "department": "Afdeling",
+        "location": "Locatie",
+        "region": "Regio",
+        "openings": "Plekken",
+        "employmentType": "Dienstverband",
+        "workplaceType": "Werkplek",
+        "salaryMin": "Minimumsalaris",
+        "salaryMax": "Maximumsalaris",
+        "currency": "Valuta",
+        "salaryPeriod": "Betaalperiode",
+        "targetStartDate": "Gewenste startdatum",
+        "hiringManager": "Hiring manager",
+        "reason": "Reden",
+        "justification": "Onderbouwing",
+        "justificationPlaceholder": "Waarom is deze functie nu nodig?",
+        "notSet": "Niet ingesteld",
+        "cancel": "Annuleren",
+        "create": "Aanvraag maken",
+        "save": "Wijzigingen opslaan",
+        "created": "Vacatureaanvraag aangemaakt",
+        "updated": "Vacatureaanvraag bijgewerkt",
+        "saveFailed": "De aanvraag kon niet worden opgeslagen."
+      },
+      "actions": {
+        "createJob": "Vacature maken",
+        "jobCreated": "Conceptvacature gemaakt vanuit de aanvraag",
+        "approve": "Goedkeuren",
+        "reject": "Afwijzen",
+        "submit": "Ter goedkeuring indienen",
+        "edit": "Bewerken",
+        "reassign": "Goedkeurder wijzigen",
+        "withdraw": "Verzoek intrekken",
+        "cancelRequisition": "Aanvraag annuleren",
+        "back": "Terug",
+        "approver": "Goedkeurder",
+        "chooseApprover": "Kies een goedkeurder",
+        "noApprovers": "Nog niemand anders kan deze aanvraag goedkeuren. Een admin kan „Vacatureaanvragen goedkeuren” toekennen.",
+        "submitTitle": "Ter goedkeuring indienen",
+        "submitDescription": "De goedkeurder krijgt een melding en beslist of de vacature geopend mag worden.",
+        "reassignTitle": "Goedkeurder wijzigen",
+        "reassignDescription": "Het verzoek gaat naar de persoon die je kiest, die een melding krijgt.",
+        "approveTitle": "Aanvraag goedkeuren",
+        "approveDescription": "Na goedkeuring kan vanuit deze aanvraag een vacature worden gemaakt.",
+        "rejectTitle": "Aanvraag afwijzen",
+        "rejectDescription": "Leg uit waarom, zodat de aanvrager de aanvraag kan aanpassen en opnieuw indienen.",
+        "commentRequired": "Reden (verplicht)",
+        "commentOptional": "Opmerking (optioneel)",
+        "withdrawTitle": "Goedkeuringsverzoek intrekken?",
+        "withdrawDescription": "De aanvraag wordt weer een concept en de goedkeurder ziet hem niet meer.",
+        "cancelTitle": "Deze aanvraag annuleren?",
+        "cancelDescription": "Een geannuleerde aanvraag kan niet opnieuw worden ingediend of een vacature worden.",
+        "submitted": "Ter goedkeuring ingediend",
+        "reassigned": "Goedkeurder gewijzigd",
+        "approved": "Aanvraag goedgekeurd",
+        "rejected": "Aanvraag afgewezen",
+        "withdrawn": "Goedkeuringsverzoek ingetrokken",
+        "cancelled": "Aanvraag geannuleerd",
+        "failed": "Er ging iets mis. Probeer het opnieuw."
+      },
+      "detail": {
+        "back": "Alle aanvragen",
+        "details": "Details",
+        "department": "Afdeling",
+        "location": "Locatie",
+        "region": "Regio",
+        "employmentType": "Dienstverband",
+        "workplaceType": "Werkplek",
+        "openings": "Plekken",
+        "salary": "Salaris",
+        "targetStartDate": "Gewenste startdatum",
+        "reason": "Reden",
+        "hiringManager": "Hiring manager",
+        "requestedBy": "Aangevraagd door",
+        "created": "Aangemaakt",
+        "justification": "Onderbouwing",
+        "approvalHistory": "Goedkeuringsgeschiedenis",
+        "noApprovals": "Nog niet ter goedkeuring ingediend.",
+        "jobCreated": "Vacature gemaakt vanuit deze aanvraag"
+      },
+      "rounds": {
+        "pending": "Wacht op {approver}",
+        "approved": "Goedgekeurd door {decidedBy}",
+        "rejected": "Afgewezen door {decidedBy}",
+        "cancelled": "Ingetrokken door {decidedBy}",
+        "requested": "Aangevraagd door {requester} op {date}",
+        "decided": "Besloten op {date}"
+      },
+      "settings": {
+        "title": "Goedgekeurde vacatureaanvraag vereisen om een vacature te publiceren",
+        "description": "Een nieuwe vacature kan alleen live gaan als ze vanuit een goedgekeurde aanvraag is gemaakt. Vacatures die al gepubliceerd waren, blijven werken.",
+        "enabled": "Vacatures hebben nu een goedgekeurde aanvraag nodig",
+        "disabled": "Vacatures hebben geen aanvraag meer nodig",
+        "updateFailed": "De instelling kon niet worden bijgewerkt."
+      },
+      "errors": {
+        "requisitionNotFound": "Deze aanvraag bestaat niet of je kunt hem niet zien.",
+        "notPermitted": "Je hebt geen toestemming om dit te doen.",
+        "invalidInput": "Controleer de gemarkeerde velden en probeer het opnieuw.",
+        "requisitionNotEditable": "Alleen een concept of afgewezen aanvraag kan worden gewijzigd.",
+        "requisitionNotSubmittable": "Alleen een concept of afgewezen aanvraag kan ter goedkeuring worden ingediend.",
+        "requisitionNotCancellable": "Deze aanvraag is al afgesloten.",
+        "requisitionNotApproved": "Alleen een goedgekeurde aanvraag kan een vacature worden.",
+        "requisitionHasJob": "Er bestaat al een vacature voor deze aanvraag.",
+        "approverIsRequester": "Kies iemand anders dan de aanvrager.",
+        "approverNotEligible": "Deze persoon kan deze aanvraag niet goedkeuren.",
+        "hiringManagerNotEligible": "De hiring manager moet een actief lid van de workspace zijn.",
+        "approvalNotFound": "Er is geen openstaand goedkeuringsverzoek.",
+        "approvalAlreadyDecided": "Over dit verzoek is al beslist.",
+        "notAssignedApprover": "Alleen de toegewezen goedkeurder kan hierover beslissen.",
+        "approvalNotAllowed": "Alleen de aanvrager of een admin kan dit doen.",
+        "commentRequired": "Geef een reden op bij afwijzen.",
+        "createScopeRegions": "Je rol is beperkt tot bepaalde regio's. Vul een daarvan in op de aanvraag.",
+        "createScopeDepartment": "Je rol is beperkt tot bepaalde afdelingen. Vul een daarvan in op de aanvraag."
+      }
     }
   },
   "labels": {
@@ -12024,7 +12202,12 @@
         "offerWithdrawn": "Aanbod ingetrokken",
         "offerExpired": "Aanbod verlopen",
         "scorecardSubmitted": "Beoordelingsformulier ingediend",
-        "interviewNoShow": "Kandidaat is niet verschenen"
+        "interviewNoShow": "Kandidaat is niet verschenen",
+        "requisitionCreated": "Vacatureaanvraag aangemaakt",
+        "requisitionSubmitted": "Vacatureaanvraag ter goedkeuring ingediend",
+        "requisitionApproved": "Vacatureaanvraag goedgekeurd",
+        "requisitionRejected": "Vacatureaanvraag afgewezen",
+        "requisitionCancelled": "Vacatureaanvraag geannuleerd"
       }
     },
     "esign": {
@@ -12707,6 +12890,10 @@
           "scorecard": {
             "label": "Feedback",
             "description": "Beoordelingsformulieren voor gesprekken."
+          },
+          "requisition": {
+            "label": "Vacatureaanvragen",
+            "description": "Formatieaanvragen en hun goedkeuring."
           }
         },
         "eventDescriptions": {
@@ -12744,7 +12931,12 @@
           "offerDeclined": "Een kandidaat wijst een aanbod af.",
           "offerWithdrawn": "Een aanbod wordt ingetrokken.",
           "offerExpired": "Een aanbod verloopt zonder antwoord voorbij de uiterste reactiedatum.",
-          "scorecardSubmitted": "Iemand dient gespreksfeedback in of werkt die bij."
+          "scorecardSubmitted": "Iemand dient gespreksfeedback in of werkt die bij.",
+          "requisitionCreated": "Iemand vraagt nieuwe formatie aan.",
+          "requisitionSubmitted": "Een vacatureaanvraag wordt naar een goedkeurder gestuurd.",
+          "requisitionApproved": "Een goedkeurder keurt een vacatureaanvraag goed.",
+          "requisitionRejected": "Een goedkeurder wijst een vacatureaanvraag af, met een opmerking.",
+          "requisitionCancelled": "Een vacatureaanvraag wordt geannuleerd."
         }
       }
     },
@@ -13045,6 +13237,22 @@
       "candidateImportFailed": {
         "title": "Import gestopt: {job}",
         "body": "{created} toegevoegd, {merged} samengevoegd, {failed} mislukt voordat hij stopte."
+      },
+      "requisitionApprovalRequested": {
+        "title": "Goedkeuring gevraagd: {title}",
+        "body": "{reference} heeft je beslissing nodig voordat een vacature wordt geopend."
+      },
+      "requisitionApproved": {
+        "title": "Vacatureaanvraag goedgekeurd: {title}"
+      },
+      "requisitionRejected": {
+        "title": "Vacatureaanvraag afgewezen: {title}"
+      },
+      "requisitionCancelled": {
+        "title": "Vacatureaanvraag geannuleerd: {title}"
+      },
+      "requisitionWithdrawn": {
+        "title": "Goedkeuringsverzoek ingetrokken: {title}"
       }
     },
     "onboarding": {

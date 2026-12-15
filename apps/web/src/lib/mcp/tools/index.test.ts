@@ -40,7 +40,7 @@ describe("MCP tool registry", () => {
       // Pipeline, reports and the like may share a prefix with another group;
       // the first word must still be a known area name or group.
       const area = tool.name.split("_")[0];
-      const areas = new Set<string>([...MCP_TOOL_GROUPS, "application", "applications", "candidate", "scorecards", "email", "emails", "inbox", "mailbox", "offer", "interview", "document", "task", "report", "automation", "setting", "job", "message", "pipeline", "stages", "templates", "talent", "members", "workspace"]);
+      const areas = new Set<string>([...MCP_TOOL_GROUPS, "application", "applications", "candidate", "scorecards", "email", "emails", "inbox", "mailbox", "offer", "interview", "document", "task", "report", "automation", "setting", "job", "message", "pipeline", "stages", "templates", "talent", "members", "workspace", "requisitions"]);
       expect(areas.has(area), `${tool.name} starts with unknown area "${area}"`).toBe(true);
     }
   });

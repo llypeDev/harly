@@ -64,6 +64,12 @@ export const NOTIFICATION_TYPE_CONFIG: Record<
   "offer.approval_requested": { icon: "solar:document-send-bold", ...TONE_CLASSES.info },
   "offer.approval_approved": { icon: "solar:document-check-bold", ...TONE_CLASSES.success },
   "offer.approval_rejected": { icon: "solar:document-close-bold", ...TONE_CLASSES.danger },
+
+  // Requisitions
+  "requisition.approval_requested": { icon: "solar:clipboard-check-bold", ...TONE_CLASSES.info },
+  "requisition.approved": { icon: "solar:clipboard-check-bold", ...TONE_CLASSES.success },
+  "requisition.rejected": { icon: "solar:document-close-bold", ...TONE_CLASSES.danger },
+  "requisition.cancelled": { icon: "solar:document-delete-bold", ...TONE_CLASSES.warning },
 };
 
 const DEFAULT_CONFIG = {

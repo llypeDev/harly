@@ -16,6 +16,9 @@ export const PERMISSIONS = [
   "jobs:publish",
   "jobs:approve",
   "hiring_team:manage",
+  "requisitions:view", // see job requisitions and their approval history
+  "requisitions:request", // create, edit and submit requisitions for approval
+  "requisitions:approve", // approve or reject a requisition assigned to you
   "candidates:view",
   "candidates:edit",
   "candidates:reject", // reject / discard a candidate in the pipeline
@@ -189,6 +192,22 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    label: "Requisitions",
+    permissions: [
+      { key: "requisitions:view", label: "View requisitions" },
+      {
+        key: "requisitions:request",
+        label: "Request headcount",
+        hint: "Create requisitions and submit them for approval",
+      },
+      {
+        key: "requisitions:approve",
+        label: "Approve requisitions",
+        hint: "Approve or reject requisitions assigned to you",
+      },
+    ],
+  },
+  {
     label: "Candidates",
     permissions: [
       { key: "candidates:edit", label: "Edit candidates" },
@@ -359,6 +378,8 @@ export const BUILTIN_ROLE_PERMISSIONS: Record<BuiltinRole, Permission[]> = {
     "jobs:edit",
     "jobs:publish",
     "hiring_team:manage",
+    "requisitions:view",
+    "requisitions:request",
     "candidates:view",
     "candidates:edit",
     "candidates:reject",
@@ -385,6 +406,8 @@ export const BUILTIN_ROLE_PERMISSIONS: Record<BuiltinRole, Permission[]> = {
     "jobs:view",
     "jobs:edit",
     "jobs:approve",
+    "requisitions:view",
+    "requisitions:request",
     "candidates:view",
     "candidates:move",
     "collab:write",
@@ -400,6 +423,7 @@ export const BUILTIN_ROLE_PERMISSIONS: Record<BuiltinRole, Permission[]> = {
   // No offers, no rejecting, no deleting, no exports.
   coordinator: [
     "jobs:view",
+    "requisitions:view",
     "candidates:view",
     "candidates:move",
     "collab:write",
@@ -414,6 +438,7 @@ export const BUILTIN_ROLE_PERMISSIONS: Record<BuiltinRole, Permission[]> = {
   // reject, make offers or export.
   sourcer: [
     "jobs:view",
+    "requisitions:view",
     "candidates:view",
     "candidates:edit",
     "collab:write",
@@ -435,6 +460,7 @@ export const BUILTIN_ROLE_PERMISSIONS: Record<BuiltinRole, Permission[]> = {
   // Read-only: jobs, candidates, tasks, documents and reports. No writes.
   viewer: [
     "jobs:view",
+    "requisitions:view",
     "candidates:view",
     "tasks:read",
     "documents:read",
@@ -508,6 +534,21 @@ const LEGACY_MCP_DEFAULT_ROLES: ReadonlySet<string> = new Set([
  */
 export const FEEDBACK_PERMISSION_ENFORCED_AT = new Date("2026-12-01T00:00:00Z");
 
+/**
+ * Requisition permissions arrived after built-in roles could be tuned. A tuned
+ * built-in role (a custom_roles row keyed by the built-in) last written before
+ * this instant could not have chosen to withhold them, so it inherits the
+ * built-in's requisition defaults. Custom roles of their own get nothing until
+ * an admin grants it.
+ */
+export const REQUISITION_PERMISSIONS_INTRODUCED_AT = new Date("2026-12-15T00:00:00Z");
+
+const REQUISITION_PERMISSIONS: readonly Permission[] = [
+  "requisitions:view",
+  "requisitions:request",
+  "requisitions:approve",
+];
+
 /** Apply new built-in defaults to a stored override that predates them. */
 export function withLegacyRoleDefaults(
   roleKey: string,
@@ -533,6 +574,17 @@ export function withLegacyRoleDefaults(
     !next.includes("interviews:feedback")
   ) {
     next = [...next, "interviews:feedback"];
+  }
+  if (
+    Number.isFinite(writtenAt) &&
+    writtenAt < REQUISITION_PERMISSIONS_INTRODUCED_AT.getTime() &&
+    isBuiltinRole(roleKey)
+  ) {
+    const defaults = BUILTIN_ROLE_PERMISSIONS[roleKey].filter(
+      (permission) =>
+        REQUISITION_PERMISSIONS.includes(permission) && !next.includes(permission),
+    );
+    if (defaults.length > 0) next = [...next, ...defaults];
   }
   return next;
 }

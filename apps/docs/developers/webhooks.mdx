@@ -136,6 +136,11 @@ app.post(
 | `job.published` | Job published or reopened. The payload carries the `job` and `previousStatus`. |
 | `job.updated` | Job content edited, unpublished back to draft (`change: "unpublished"`), or restored from the trash (`change: "restored"`) |
 | `job.closed` | Job closed, with a `reason`: `filled`, `cancelled`, `on_hold`, `expired` or `other` (a trashed job closes as `cancelled`) |
+| `requisition.created` | A [requisition](/product/requisitions) was created (as a draft) |
+| `requisition.submitted` | A requisition was sent for approval; the payload names the `approverId` |
+| `requisition.approved` | The approver approved the requisition |
+| `requisition.rejected` | The approver rejected it; the payload carries the `comment` |
+| `requisition.cancelled` | The requisition was cancelled |
 | `evaluation.completed` | An AI evaluation finished |
 | `webhook.received` | Harly received a payload on an inbound webhook |
 

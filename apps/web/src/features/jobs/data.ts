@@ -450,7 +450,7 @@ async function listLiveDepartments(workspaceId: string): Promise<string[]> {
 
 /** Thrown inside a transaction so a refused publish rolls the whole create back. */
 export class JobCreatePublishError extends Error {
-  constructor(readonly code: "descriptionRequired" | "validThroughPast" | "pendingApproval" | "jobNotFound") {
+  constructor(readonly code: "descriptionRequired" | "validThroughPast" | "pendingApproval" | "requisitionRequired" | "jobNotFound") {
     super(code);
     this.name = "JobCreatePublishError";
   }
@@ -467,6 +467,8 @@ export type CreateJobOptions = {
   team?: ReadonlyArray<{ userId: string; role: "recruiter" | "hiring_manager" | "interviewer" }>;
   /** Validated job custom field values (see validateEntityCustomFields). */
   customFields?: CustomFieldValues;
+  /** The approved requisition this job is created from (checked by the caller). */
+  requisitionId?: string;
 };
 
 export async function createJob(
@@ -514,6 +516,7 @@ export async function createJob(
         validThrough: normalizeValidThrough(values.validThrough, timeZone),
         officePhotos: values.officePhotos,
         customFields: options.customFields ?? {},
+        requisitionId: options.requisitionId ?? null,
         applicationConfig: values.applicationConfig,
         boardConfig: values.boardConfig,
         createdById: user.id,

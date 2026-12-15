@@ -37,6 +37,11 @@ export const WEBHOOK_EVENTS = [
   "job.published",
   "job.updated",
   "job.closed",
+  "requisition.created",
+  "requisition.submitted",
+  "requisition.approved",
+  "requisition.rejected",
+  "requisition.cancelled",
   "evaluation.completed",
   "webhook.received",
 ] as const;
@@ -76,6 +81,11 @@ export const WEBHOOK_EVENT_LABELS: Record<WebhookEvent, string> = {
   "job.published": "Job published",
   "job.updated": "Job updated",
   "job.closed": "Job closed",
+  "requisition.created": "Requisition created",
+  "requisition.submitted": "Requisition submitted for approval",
+  "requisition.approved": "Requisition approved",
+  "requisition.rejected": "Requisition rejected",
+  "requisition.cancelled": "Requisition cancelled",
   "evaluation.completed": "AI evaluation completed",
   "webhook.received": "Inbound webhook received",
 };

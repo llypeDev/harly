@@ -27,6 +27,7 @@ const GROUP_KEYS = [
   "task",
   "document",
   "job",
+  "requisition",
   "evaluation",
   "webhook",
 ] as const;
@@ -65,6 +66,11 @@ const EVENT_DESCRIPTION_KEYS: Record<string, string> = {
   "job.published": "jobPublished",
   "job.updated": "jobUpdated",
   "job.closed": "jobClosed",
+  "requisition.created": "requisitionCreated",
+  "requisition.submitted": "requisitionSubmitted",
+  "requisition.approved": "requisitionApproved",
+  "requisition.rejected": "requisitionRejected",
+  "requisition.cancelled": "requisitionCancelled",
   "evaluation.completed": "evaluationCompleted",
   "webhook.received": "webhookReceived",
 };

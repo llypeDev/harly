@@ -595,6 +595,7 @@ export function classifyFailureCode(code: string): McpToolError["code"] {
     case "notPermitted":
       return "forbidden";
     case "pendingApproval":
+    case "requisitionRequired":
     case "approvalAlreadyDecided":
     case "jobNotDraft":
     case "jobHasActiveWork":

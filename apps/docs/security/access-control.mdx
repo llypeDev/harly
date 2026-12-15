@@ -96,6 +96,8 @@ Permissions follow the pattern `resource:action`. The available permissions are:
 | Permission | What it controls |
 | --- | --- |
 | `jobs:create` `jobs:view` `jobs:edit` `jobs:delete` `jobs:publish` `jobs:approve` | Job lifecycle |
+| `requisitions:view` `requisitions:request` | See [requisitions](/product/requisitions); create them and send them for approval |
+| `requisitions:approve` | Approve or reject a requisition assigned to you (owners and admins hold it by default) |
 | `candidates:view` `candidates:edit` `candidates:move` | View, edit and advance candidates |
 | `candidates:reject` | Reject or discard a candidate, one or in bulk, including moving them to a rejection stage |
 | `candidates:delete` | Move candidates to the trash, restore them and purge their data |
@@ -129,6 +131,15 @@ they came from: `candidates:reject` to roles with `candidates:edit`,
 role lost a capability. The last one keeps today's behaviour, where anyone who
 could view candidates could export them; remove **Export candidate data** from
 roles that should not. The built-in Hiring manager no longer exports by default.
+
+### Requisition permissions
+
+The requisition permissions are new. Built-in roles get their defaults:
+Recruiter and Hiring manager can view and request, Coordinator, Sourcer and
+Viewer can view, Interviewer gets none, and only Owner and Admin approve. A
+built-in role you tuned before requisitions existed receives the same defaults.
+Custom roles of your own get none of them: grant them in **Settings → Members &
+roles** to the roles that should use requisitions.
 
 ### Who can export sensitive records
 

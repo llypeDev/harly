@@ -41,6 +41,7 @@ import { roleIsAllPowerful } from "@/features/workspaces/permissions";
 import { can, requirePagePermission } from "@/features/workspaces/permissions-server";
 import { enumLabels } from "@/lib/enum-labels";
 import { getPublicBoardLinks } from "@/lib/public-urls";
+import { getJobRequisitionSummary, sessionRequisitionActor } from "@/features/requisitions/service";
 
 export const dynamic = "force-dynamic";
 
@@ -113,6 +114,9 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
   ]);
   const approvers =
     canEdit && job.status === "draft" ? await listEligibleApprovers(workspace.id, job, user.id) : [];
+  const requisition = job.requisitionId
+    ? await getJobRequisitionSummary(await sessionRequisitionActor(), job.requisitionId)
+    : null;
 
   const hired = counts?.hired ?? 0;
   const active = counts?.active ?? 0;
@@ -141,6 +145,17 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
               <JobStatusBadge status={job.status} />
             </div>
             <p className="text-[13.5px] text-soft-ink">{subtitle}</p>
+            {requisition ? (
+              <p className="text-[13px] text-soft-ink">
+                {t("fromRequisition")}{" "}
+                <Link
+                  href={`/dashboard/requisitions/${requisition.id}` as Route}
+                  className="font-medium text-near-ink hover:underline"
+                >
+                  {requisition.reference}
+                </Link>
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {canSeeCandidates ? (

@@ -11,6 +11,9 @@ export const API_SCOPES = [
   // umbrella scope keeps working (see LEGACY_SCOPE_ALIASES).
   "jobs:publish",
   "jobs:delete",
+  "requisitions:read",
+  "requisitions:write",
+  "requisitions:approve",
   "candidates:read",
   "candidates:write",
   // Deleting a candidate removes personal data, so it has its own scope and is

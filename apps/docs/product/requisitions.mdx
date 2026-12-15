@@ -1,0 +1,112 @@
+---
+title: "Requisitions"
+description: "Ask for headcount, get it approved by a named person, then open the job from it. Every approval round is kept: who asked, who decided, when and why."
+---
+
+A requisition is a request to open headcount. Someone describes the role and
+why it is needed, a named person approves or rejects it, and once it is
+approved a job is created from it. Harly keeps every approval round, so you can
+always see who approved what, and when.
+
+Requisitions are under **Hiring → Requisitions**.
+
+## Create a requisition
+
+Select **New requisition** and fill in what you know:
+
+- the role title (required), department, location and region;
+- employment type, workplace and the number of openings;
+- the salary range, currency and pay period;
+- the target start date, the reason (new role, replacement, team growth or
+  other) and a justification;
+- the hiring manager, any active member of the workspace.
+
+A new requisition is a **draft**. Its reference (for example `REQ-0007`)
+numbers requisitions in order for your workspace. A role limited to some
+departments or regions must set one of them, as with jobs.
+
+## Send it for approval
+
+On the requisition, choose **Send for approval** and pick an approver: an active
+member, other than the requester, who holds **Approve requisitions** and can see
+the requisition. Owners and admins hold it by default.
+
+- The approver, and the workspace owners and admins, are notified. The request
+  also shows on the approver's Home, with job and offer approvals.
+- While it waits, the requisition is **Awaiting approval** and can't be
+  changed. The requester (or an owner or admin) can **withdraw** it, which
+  returns it to draft, or **change the approver**.
+- The approver chooses **Approve** or **Reject**. Rejecting needs a reason. A
+  rejected requisition can be changed and sent again; each attempt is a new
+  round in the history.
+
+## Create the job
+
+An approved requisition shows **Create job** to anyone who can create jobs. It
+opens a draft job with the title, department, location, region, employment and
+workplace type, openings and pay filled in. Finish the description and publish
+it as usual. The job overview links back to its requisition, and the requisition
+links to its job. A requisition has at most one job.
+
+When that job closes as **filled** (by hand, or by itself when its hires reach
+its openings), the requisition becomes **Filled**.
+
+**Cancel requisition** calls off a requisition that has no job yet; a pending
+approval request is cancelled with it.
+
+## Require requisitions before publishing
+
+In **Settings → Hiring**, turn on **Require an approved requisition to publish a
+job**. A job can then only be published for the first time if it was created
+from an approved requisition. This applies to the dashboard, job approvals, the
+REST API and MCP. Jobs that were already published keep working and can be
+reopened.
+
+## Statuses
+
+| Status | Meaning |
+| --- | --- |
+| Draft | Created, not sent for approval yet (or withdrawn) |
+| Awaiting approval | Waiting for the named approver |
+| Approved | A job can be created from it |
+| Rejected | The approver said no, with a reason; it can be changed and sent again |
+| Cancelled | Called off; it can't be sent again |
+| Filled | Its job closed as filled |
+
+## Who can do what
+
+| Permission | Lets a role |
+| --- | --- |
+| `requisitions:view` | See requisitions and their approval history |
+| `requisitions:request` | Create requisitions, change them while they are drafts or rejected, send them for approval, withdraw and cancel them (the requester, or an owner or admin) |
+| `requisitions:approve` | Approve or reject a requisition assigned to you |
+
+By default Recruiters and Hiring managers can view and request, Coordinators,
+Sourcers and Viewers can view, and only Owners and Admins can approve.
+Interviewers don't see requisitions. A role limited to some departments or
+regions sees the requisitions in them, plus the ones it asked for, manages as
+hiring manager or was asked to approve.
+
+## The record
+
+The **Approval history** on each requisition lists every round: who asked and
+when, who approved, rejected or withdrew it and when, and the comment. The
+audit log records `requisition.created`, `requisition.updated`,
+`requisition.approval_requested`, `requisition.approved`, `requisition.rejected`,
+`requisition.approval_withdrawn`, `requisition.reassigned`,
+`requisition.cancelled` and `requisition.job_created`.
+
+## API, webhooks and MCP
+
+- REST: `GET` and `POST /api/v1/requisitions`, `GET` and `PATCH
+  /api/v1/requisitions/{id}`, `POST` and `DELETE /api/v1/requisitions/{id}/approval`,
+  `POST /api/v1/requisitions/{id}/approval/decision` and `POST
+  /api/v1/requisitions/{id}/cancel`, with the `requisitions:read`,
+  `requisitions:write` and `requisitions:approve` scopes. See the
+  [API reference](/developers/api-reference).
+- Webhooks: `requisition.created`, `requisition.submitted`,
+  `requisition.approved`, `requisition.rejected` and `requisition.cancelled`.
+  See [webhooks](/developers/webhooks).
+- MCP: `requisitions_list`, `requisitions_get`, `requisitions_create`,
+  `requisitions_request_approval`, `requisitions_list_my_approvals` and
+  `requisitions_decide`. See [MCP](/developers/mcp).

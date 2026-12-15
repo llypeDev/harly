@@ -35,6 +35,7 @@
         "pages": [
           "product/overview",
           "product/jobs",
+          "product/requisitions",
           "product/candidates-and-pipeline",
           "product/custom-fields",
           "product/interviews-and-scheduling",

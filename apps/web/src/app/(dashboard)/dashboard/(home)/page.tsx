@@ -99,10 +99,16 @@ export default async function DashboardPage({
   }
   if (access.approvals) {
     const offersOnly = inbox.items.length > 0 && inbox.items.every((item) => item.kind === "offer");
+    const requisitionsOnly =
+      inbox.items.length > 0 && inbox.items.every((item) => item.kind === "requisition");
     forYou.push({
       label: t("jobsToApprove"),
       count: inbox.total,
-      href: offersOnly ? "/dashboard/offers?status=awaiting_approval" : "/dashboard/jobs",
+      href: offersOnly
+        ? "/dashboard/offers?status=awaiting_approval"
+        : requisitionsOnly
+          ? "/dashboard/requisitions?view=awaiting"
+          : "/dashboard/jobs",
       icon: FileCheck,
       action: t("open"),
     });

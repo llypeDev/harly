@@ -173,7 +173,8 @@
       "search": "Suchen",
       "sections": "Bereiche von {label}",
       "offers": "Angebote",
-      "reviewQueue": "Prüfwarteschlange"
+      "reviewQueue": "Prüfwarteschlange",
+      "requisitions": "Stellenanforderungen"
     },
     "commandMenu": {
       "jobs": "Stellen",
@@ -291,7 +292,9 @@
       "jobApprovalLine": "Stellenfreigabe",
       "offerApprovalLine": "Angebotsfreigabe · {title}",
       "jobAwaitingApproval": "Stelle wartet auf deine Freigabe",
-      "offerAwaitingApproval": "Angebot wartet auf deine Freigabe: {title}"
+      "offerAwaitingApproval": "Angebot wartet auf deine Freigabe: {title}",
+      "requisitions": "Stellenanforderungen",
+      "requisitionAwaitingApproval": "Stellenanforderung wartet auf deine Freigabe"
     },
     "myTasks": {
       "completeError": "Aufgabe konnte nicht abgeschlossen werden.",
@@ -2031,7 +2034,8 @@
       "commentRequired": "Gib an, was sich ändern muss, wenn du eine Stelle ablehnst.",
       "invalidInput": "Diese Anfrage war ungültig. Lade die Seite neu und versuche es erneut.",
       "notPermitted": "Du hast dafür keine Berechtigung.",
-      "lastRecruiter": "Eine Stelle braucht mindestens einen Recruiter. Füge einen weiteren Recruiter hinzu, bevor du diesen entfernst oder änderst."
+      "lastRecruiter": "Eine Stelle braucht mindestens einen Recruiter. Füge einen weiteren Recruiter hinzu, bevor du diesen entfernst oder änderst.",
+      "requisitionRequired": "Dieser Workspace verlangt eine freigegebene Stellenanforderung, bevor eine Stelle zum ersten Mal veröffentlicht wird. Erstelle die Stelle aus einer freigegebenen Stellenanforderung."
     },
     "lifecycle": {
       "reasons": {
@@ -2180,7 +2184,8 @@
       "allOffers": "Alle Angebote",
       "offersTitle": "Offene Angebote",
       "viewPublic": "Öffentliche Seite ansehen",
-      "customFields": "Eigene Felder"
+      "customFields": "Eigene Felder",
+      "fromRequisition": "Erstellt aus Stellenanforderung"
     },
     "applicationsTab": {
       "groupsLabel": "Bewerbungen nach Phase",
@@ -11134,6 +11139,179 @@
         "cancel": "Abbrechen",
         "save": "Speichern"
       }
+    },
+    "requisitions": {
+      "status": {
+        "all": "Alle",
+        "draft": "Entwurf",
+        "pending_approval": "Wartet auf Freigabe",
+        "approved": "Freigegeben",
+        "rejected": "Abgelehnt",
+        "cancelled": "Storniert",
+        "filled": "Besetzt"
+      },
+      "reasons": {
+        "new_role": "Neue Stelle",
+        "replacement": "Nachbesetzung",
+        "growth": "Teamwachstum",
+        "other": "Sonstiges"
+      },
+      "employmentTypes": {
+        "full_time": "Vollzeit",
+        "part_time": "Teilzeit",
+        "contract": "Befristet",
+        "internship": "Praktikum"
+      },
+      "workplaceTypes": {
+        "remote": "Remote",
+        "hybrid": "Hybrid",
+        "onsite": "Vor Ort"
+      },
+      "salaryPeriods": {
+        "annual": "pro Jahr",
+        "monthly": "pro Monat",
+        "hourly": "pro Stunde"
+      },
+      "list": {
+        "title": "Stellenanforderungen",
+        "subtitle": "Personal anfordern, freigeben lassen und dann die Stelle eröffnen.",
+        "new": "Neue Stellenanforderung",
+        "views": "Ansichten für Stellenanforderungen",
+        "awaitingMe": "Wartet auf mich",
+        "columns": {
+          "requisition": "Stellenanforderung",
+          "department": "Abteilung",
+          "openings": "Stellen",
+          "status": "Status",
+          "requestedBy": "Angefordert von",
+          "approver": "Freigebende Person",
+          "updated": "Aktualisiert"
+        },
+        "emptyTitle": "Noch keine Stellenanforderungen",
+        "emptyDescription": "Erstelle eine Stellenanforderung, um Personal anzufordern, bevor eine Stelle eröffnet wird.",
+        "emptyFilteredTitle": "Hier ist nichts",
+        "emptyFilteredDescription": "Keine Stellenanforderung passt zu dieser Ansicht."
+      },
+      "form": {
+        "createTitle": "Neue Stellenanforderung",
+        "editTitle": "Stellenanforderung bearbeiten",
+        "description": "Beschreibe den Personalbedarf. Nach dem Speichern kannst du sie zur Freigabe einreichen.",
+        "title": "Stellentitel",
+        "titlePlaceholder": "Zum Beispiel: Senior Backend-Entwickler:in",
+        "department": "Abteilung",
+        "location": "Standort",
+        "region": "Region",
+        "openings": "Stellen",
+        "employmentType": "Anstellungsart",
+        "workplaceType": "Arbeitsort",
+        "salaryMin": "Mindestgehalt",
+        "salaryMax": "Höchstgehalt",
+        "currency": "Währung",
+        "salaryPeriod": "Zahlungszeitraum",
+        "targetStartDate": "Geplanter Starttermin",
+        "hiringManager": "Hiring Manager",
+        "reason": "Grund",
+        "justification": "Begründung",
+        "justificationPlaceholder": "Warum wird diese Stelle jetzt gebraucht?",
+        "notSet": "Nicht festgelegt",
+        "cancel": "Abbrechen",
+        "create": "Stellenanforderung erstellen",
+        "save": "Änderungen speichern",
+        "created": "Stellenanforderung erstellt",
+        "updated": "Stellenanforderung aktualisiert",
+        "saveFailed": "Die Stellenanforderung konnte nicht gespeichert werden."
+      },
+      "actions": {
+        "createJob": "Stelle erstellen",
+        "jobCreated": "Stellenentwurf aus der Stellenanforderung erstellt",
+        "approve": "Freigeben",
+        "reject": "Ablehnen",
+        "submit": "Zur Freigabe einreichen",
+        "edit": "Bearbeiten",
+        "reassign": "Freigebende Person ändern",
+        "withdraw": "Anfrage zurückziehen",
+        "cancelRequisition": "Stellenanforderung stornieren",
+        "back": "Zurück",
+        "approver": "Freigebende Person",
+        "chooseApprover": "Freigebende Person wählen",
+        "noApprovers": "Noch kann niemand sonst diese Stellenanforderung freigeben. Ein Admin kann „Stellenanforderungen freigeben“ erteilen.",
+        "submitTitle": "Zur Freigabe einreichen",
+        "submitDescription": "Die freigebende Person wird benachrichtigt und entscheidet, ob die Stelle eröffnet werden kann.",
+        "reassignTitle": "Freigebende Person ändern",
+        "reassignDescription": "Die Anfrage geht an die gewählte Person, die benachrichtigt wird.",
+        "approveTitle": "Stellenanforderung freigeben",
+        "approveDescription": "Nach der Freigabe kann aus dieser Stellenanforderung eine Stelle erstellt werden.",
+        "rejectTitle": "Stellenanforderung ablehnen",
+        "rejectDescription": "Erkläre den Grund, damit die anfragende Person sie anpassen und erneut einreichen kann.",
+        "commentRequired": "Grund (erforderlich)",
+        "commentOptional": "Kommentar (optional)",
+        "withdrawTitle": "Freigabeanfrage zurückziehen?",
+        "withdrawDescription": "Die Stellenanforderung wird wieder zum Entwurf und die freigebende Person sieht sie nicht mehr.",
+        "cancelTitle": "Diese Stellenanforderung stornieren?",
+        "cancelDescription": "Eine stornierte Stellenanforderung kann weder erneut eingereicht noch zur Stelle werden.",
+        "submitted": "Zur Freigabe eingereicht",
+        "reassigned": "Freigebende Person geändert",
+        "approved": "Stellenanforderung freigegeben",
+        "rejected": "Stellenanforderung abgelehnt",
+        "withdrawn": "Freigabeanfrage zurückgezogen",
+        "cancelled": "Stellenanforderung storniert",
+        "failed": "Etwas ist schiefgelaufen. Versuche es erneut."
+      },
+      "detail": {
+        "back": "Alle Stellenanforderungen",
+        "details": "Details",
+        "department": "Abteilung",
+        "location": "Standort",
+        "region": "Region",
+        "employmentType": "Anstellungsart",
+        "workplaceType": "Arbeitsort",
+        "openings": "Stellen",
+        "salary": "Gehalt",
+        "targetStartDate": "Geplanter Starttermin",
+        "reason": "Grund",
+        "hiringManager": "Hiring Manager",
+        "requestedBy": "Angefordert von",
+        "created": "Erstellt",
+        "justification": "Begründung",
+        "approvalHistory": "Freigabeverlauf",
+        "noApprovals": "Noch nicht zur Freigabe eingereicht.",
+        "jobCreated": "Aus dieser Stellenanforderung erstellte Stelle"
+      },
+      "rounds": {
+        "pending": "Wartet auf {approver}",
+        "approved": "Freigegeben von {decidedBy}",
+        "rejected": "Abgelehnt von {decidedBy}",
+        "cancelled": "Zurückgezogen von {decidedBy}",
+        "requested": "Angefordert von {requester} am {date}",
+        "decided": "Entschieden am {date}"
+      },
+      "settings": {
+        "title": "Freigegebene Stellenanforderung zum Veröffentlichen verlangen",
+        "description": "Eine neue Stelle kann nur veröffentlicht werden, wenn sie aus einer freigegebenen Stellenanforderung erstellt wurde. Bereits veröffentlichte Stellen funktionieren weiter.",
+        "enabled": "Stellen brauchen jetzt eine freigegebene Stellenanforderung",
+        "disabled": "Stellen brauchen keine Stellenanforderung mehr",
+        "updateFailed": "Die Einstellung konnte nicht aktualisiert werden."
+      },
+      "errors": {
+        "requisitionNotFound": "Diese Stellenanforderung existiert nicht oder du kannst sie nicht sehen.",
+        "notPermitted": "Dazu hast du keine Berechtigung.",
+        "invalidInput": "Prüfe die markierten Felder und versuche es erneut.",
+        "requisitionNotEditable": "Nur ein Entwurf oder eine abgelehnte Stellenanforderung kann geändert werden.",
+        "requisitionNotSubmittable": "Nur ein Entwurf oder eine abgelehnte Stellenanforderung kann zur Freigabe eingereicht werden.",
+        "requisitionNotCancellable": "Diese Stellenanforderung ist bereits abgeschlossen.",
+        "requisitionNotApproved": "Nur aus einer freigegebenen Stellenanforderung kann eine Stelle werden.",
+        "requisitionHasJob": "Für diese Stellenanforderung gibt es bereits eine Stelle.",
+        "approverIsRequester": "Wähle jemand anderen als die anfragende Person.",
+        "approverNotEligible": "Diese Person kann diese Stellenanforderung nicht freigeben.",
+        "hiringManagerNotEligible": "Der Hiring Manager muss ein aktives Mitglied des Workspace sein.",
+        "approvalNotFound": "Es gibt keine offene Freigabeanfrage.",
+        "approvalAlreadyDecided": "Über diese Anfrage wurde bereits entschieden.",
+        "notAssignedApprover": "Nur die zugewiesene freigebende Person kann entscheiden.",
+        "approvalNotAllowed": "Nur die anfragende Person oder ein Admin kann das tun.",
+        "commentRequired": "Gib beim Ablehnen einen Grund an.",
+        "createScopeRegions": "Deine Rolle ist auf bestimmte Regionen beschränkt. Gib eine davon in der Stellenanforderung an.",
+        "createScopeDepartment": "Deine Rolle ist auf bestimmte Abteilungen beschränkt. Gib eine davon in der Stellenanforderung an."
+      }
     }
   },
   "labels": {
@@ -12024,7 +12202,12 @@
         "offerWithdrawn": "Angebot zurückgezogen",
         "offerExpired": "Angebot abgelaufen",
         "scorecardSubmitted": "Bewertungsbogen abgegeben",
-        "interviewNoShow": "Kandidat nicht erschienen"
+        "interviewNoShow": "Kandidat nicht erschienen",
+        "requisitionCreated": "Stellenanforderung erstellt",
+        "requisitionSubmitted": "Stellenanforderung zur Freigabe eingereicht",
+        "requisitionApproved": "Stellenanforderung freigegeben",
+        "requisitionRejected": "Stellenanforderung abgelehnt",
+        "requisitionCancelled": "Stellenanforderung storniert"
       }
     },
     "esign": {
@@ -12707,6 +12890,10 @@
           "scorecard": {
             "label": "Feedback",
             "description": "Interview-Bewertungsbögen."
+          },
+          "requisition": {
+            "label": "Stellenanforderungen",
+            "description": "Personalanforderungen und ihre Freigabe."
           }
         },
         "eventDescriptions": {
@@ -12744,7 +12931,12 @@
           "offerDeclined": "Ein Kandidat lehnt ein Angebot ab.",
           "offerWithdrawn": "Ein Angebot wird zurückgezogen.",
           "offerExpired": "Ein Angebot überschreitet sein Antwortdatum unbeantwortet.",
-          "scorecardSubmitted": "Jemand gibt Interview-Feedback ab oder aktualisiert es."
+          "scorecardSubmitted": "Jemand gibt Interview-Feedback ab oder aktualisiert es.",
+          "requisitionCreated": "Jemand beantragt neues Personal.",
+          "requisitionSubmitted": "Eine Stellenanforderung wird an eine freigebende Person geschickt.",
+          "requisitionApproved": "Eine Stellenanforderung wird freigegeben.",
+          "requisitionRejected": "Eine Stellenanforderung wird mit Kommentar abgelehnt.",
+          "requisitionCancelled": "Eine Stellenanforderung wird storniert."
         }
       }
     },
@@ -13045,6 +13237,22 @@
       "candidateImportFailed": {
         "title": "Import abgebrochen: {job}",
         "body": "{created} hinzugefügt, {merged} zusammengeführt, {failed} fehlgeschlagen, bevor er abgebrochen wurde."
+      },
+      "requisitionApprovalRequested": {
+        "title": "Freigabe angefordert: {title}",
+        "body": "{reference} braucht deine Entscheidung, bevor eine Stelle eröffnet wird."
+      },
+      "requisitionApproved": {
+        "title": "Stellenanforderung freigegeben: {title}"
+      },
+      "requisitionRejected": {
+        "title": "Stellenanforderung abgelehnt: {title}"
+      },
+      "requisitionCancelled": {
+        "title": "Stellenanforderung storniert: {title}"
+      },
+      "requisitionWithdrawn": {
+        "title": "Freigabeanfrage zurückgezogen: {title}"
       }
     },
     "onboarding": {

@@ -15,9 +15,10 @@ function group(key: string) {
 }
 
 describe("primary navigation", () => {
-  it("puts offers in Hiring between the pipeline and the inbox", () => {
+  it("puts requisitions next to jobs and offers between the pipeline and the inbox", () => {
     expect(group("hiring").children!.map((item) => item.messageKey)).toEqual([
       "jobs",
+      "requisitions",
       "pipeline",
       "offers",
       "inbox",

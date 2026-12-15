@@ -173,7 +173,8 @@
       "search": "Rechercher",
       "sections": "Rubriques de {label}",
       "offers": "Offres",
-      "reviewQueue": "File de revue"
+      "reviewQueue": "File de revue",
+      "requisitions": "Demandes de recrutement"
     },
     "commandMenu": {
       "jobs": "Postes",
@@ -291,7 +292,9 @@
       "jobApprovalLine": "Approbation de poste",
       "offerApprovalLine": "Approbation d’offre · {title}",
       "jobAwaitingApproval": "Poste en attente de votre approbation",
-      "offerAwaitingApproval": "Offre en attente de votre approbation : {title}"
+      "offerAwaitingApproval": "Offre en attente de votre approbation : {title}",
+      "requisitions": "Demandes de recrutement",
+      "requisitionAwaitingApproval": "Demande de recrutement en attente de votre approbation"
     },
     "myTasks": {
       "completeError": "Impossible de terminer la tâche.",
@@ -2031,7 +2034,8 @@
       "commentRequired": "Indiquez ce qui doit changer lorsque vous refusez un poste.",
       "invalidInput": "Cette requête n’était pas valide. Actualisez la page et réessayez.",
       "notPermitted": "Vous n’avez pas l’autorisation de faire cela.",
-      "lastRecruiter": "Un poste doit avoir au moins un recruteur. Ajoutez un autre recruteur avant de retirer ou de modifier celui-ci."
+      "lastRecruiter": "Un poste doit avoir au moins un recruteur. Ajoutez un autre recruteur avant de retirer ou de modifier celui-ci.",
+      "requisitionRequired": "Cet espace de travail exige une demande de recrutement approuvée avant la première publication d'une offre. Créez l'offre à partir d'une demande approuvée."
     },
     "lifecycle": {
       "reasons": {
@@ -2180,7 +2184,8 @@
       "allOffers": "Toutes les offres",
       "offersTitle": "Offres ouvertes",
       "viewPublic": "Voir la page publique",
-      "customFields": "Champs personnalisés"
+      "customFields": "Champs personnalisés",
+      "fromRequisition": "Créée à partir de la demande"
     },
     "applicationsTab": {
       "groupsLabel": "Candidatures par étape",
@@ -11134,6 +11139,179 @@
         "cancel": "Annuler",
         "save": "Enregistrer"
       }
+    },
+    "requisitions": {
+      "status": {
+        "all": "Toutes",
+        "draft": "Brouillon",
+        "pending_approval": "En attente d'approbation",
+        "approved": "Approuvée",
+        "rejected": "Refusée",
+        "cancelled": "Annulée",
+        "filled": "Pourvue"
+      },
+      "reasons": {
+        "new_role": "Nouveau poste",
+        "replacement": "Remplacement",
+        "growth": "Croissance de l'équipe",
+        "other": "Autre"
+      },
+      "employmentTypes": {
+        "full_time": "Temps plein",
+        "part_time": "Temps partiel",
+        "contract": "Contrat",
+        "internship": "Stage"
+      },
+      "workplaceTypes": {
+        "remote": "À distance",
+        "hybrid": "Hybride",
+        "onsite": "Sur site"
+      },
+      "salaryPeriods": {
+        "annual": "par an",
+        "monthly": "par mois",
+        "hourly": "par heure"
+      },
+      "list": {
+        "title": "Demandes de recrutement",
+        "subtitle": "Demandez un recrutement, faites-le approuver, puis ouvrez l'offre.",
+        "new": "Nouvelle demande",
+        "views": "Vues des demandes de recrutement",
+        "awaitingMe": "En attente de moi",
+        "columns": {
+          "requisition": "Demande",
+          "department": "Service",
+          "openings": "Postes",
+          "status": "Statut",
+          "requestedBy": "Demandée par",
+          "approver": "Approbateur",
+          "updated": "Mise à jour"
+        },
+        "emptyTitle": "Aucune demande de recrutement",
+        "emptyDescription": "Créez une demande pour obtenir un recrutement avant d'ouvrir une offre.",
+        "emptyFilteredTitle": "Rien ici",
+        "emptyFilteredDescription": "Aucune demande ne correspond à cette vue."
+      },
+      "form": {
+        "createTitle": "Nouvelle demande de recrutement",
+        "editTitle": "Modifier la demande",
+        "description": "Décrivez le besoin de recrutement. Une fois enregistrée, vous pourrez l'envoyer pour approbation.",
+        "title": "Intitulé du poste",
+        "titlePlaceholder": "Par exemple : Ingénieur·e backend senior",
+        "department": "Service",
+        "location": "Lieu",
+        "region": "Région",
+        "openings": "Postes",
+        "employmentType": "Type de contrat",
+        "workplaceType": "Mode de travail",
+        "salaryMin": "Salaire minimum",
+        "salaryMax": "Salaire maximum",
+        "currency": "Devise",
+        "salaryPeriod": "Période de paie",
+        "targetStartDate": "Date d'arrivée souhaitée",
+        "hiringManager": "Responsable du recrutement",
+        "reason": "Motif",
+        "justification": "Justification",
+        "justificationPlaceholder": "Pourquoi ce poste est-il nécessaire maintenant ?",
+        "notSet": "Non défini",
+        "cancel": "Annuler",
+        "create": "Créer la demande",
+        "save": "Enregistrer",
+        "created": "Demande de recrutement créée",
+        "updated": "Demande de recrutement mise à jour",
+        "saveFailed": "Impossible d'enregistrer la demande."
+      },
+      "actions": {
+        "createJob": "Créer l'offre",
+        "jobCreated": "Brouillon d'offre créé à partir de la demande",
+        "approve": "Approuver",
+        "reject": "Refuser",
+        "submit": "Envoyer pour approbation",
+        "edit": "Modifier",
+        "reassign": "Changer d'approbateur",
+        "withdraw": "Retirer la demande",
+        "cancelRequisition": "Annuler la demande",
+        "back": "Retour",
+        "approver": "Approbateur",
+        "chooseApprover": "Choisissez un approbateur",
+        "noApprovers": "Personne d'autre ne peut encore approuver cette demande. Un administrateur peut accorder « Approuver les demandes de recrutement ».",
+        "submitTitle": "Envoyer pour approbation",
+        "submitDescription": "L'approbateur est averti et décide si l'offre peut être ouverte.",
+        "reassignTitle": "Changer d'approbateur",
+        "reassignDescription": "La demande passe à la personne choisie, qui est avertie.",
+        "approveTitle": "Approuver la demande",
+        "approveDescription": "Une fois approuvée, une offre peut être créée à partir de cette demande.",
+        "rejectTitle": "Refuser la demande",
+        "rejectDescription": "Expliquez pourquoi, pour que la personne puisse la modifier et la renvoyer.",
+        "commentRequired": "Motif (obligatoire)",
+        "commentOptional": "Commentaire (facultatif)",
+        "withdrawTitle": "Retirer la demande d'approbation ?",
+        "withdrawDescription": "La demande repasse en brouillon et l'approbateur ne la voit plus.",
+        "cancelTitle": "Annuler cette demande ?",
+        "cancelDescription": "Une demande annulée ne peut être ni renvoyée ni transformée en offre.",
+        "submitted": "Envoyée pour approbation",
+        "reassigned": "Approbateur modifié",
+        "approved": "Demande approuvée",
+        "rejected": "Demande refusée",
+        "withdrawn": "Demande d'approbation retirée",
+        "cancelled": "Demande annulée",
+        "failed": "Une erreur s'est produite. Réessayez."
+      },
+      "detail": {
+        "back": "Toutes les demandes",
+        "details": "Détails",
+        "department": "Service",
+        "location": "Lieu",
+        "region": "Région",
+        "employmentType": "Type de contrat",
+        "workplaceType": "Mode de travail",
+        "openings": "Postes",
+        "salary": "Salaire",
+        "targetStartDate": "Date d'arrivée souhaitée",
+        "reason": "Motif",
+        "hiringManager": "Responsable du recrutement",
+        "requestedBy": "Demandée par",
+        "created": "Créée",
+        "justification": "Justification",
+        "approvalHistory": "Historique d'approbation",
+        "noApprovals": "Pas encore envoyée pour approbation.",
+        "jobCreated": "Offre créée à partir de cette demande"
+      },
+      "rounds": {
+        "pending": "En attente de {approver}",
+        "approved": "Approuvée par {decidedBy}",
+        "rejected": "Refusée par {decidedBy}",
+        "cancelled": "Retirée par {decidedBy}",
+        "requested": "Demandée par {requester} le {date}",
+        "decided": "Décidée le {date}"
+      },
+      "settings": {
+        "title": "Exiger une demande de recrutement approuvée pour publier une offre",
+        "description": "Une nouvelle offre ne peut être publiée que si elle a été créée à partir d'une demande approuvée. Les offres déjà publiées continuent de fonctionner.",
+        "enabled": "Les offres nécessitent maintenant une demande approuvée",
+        "disabled": "Les offres ne nécessitent plus de demande",
+        "updateFailed": "Impossible de mettre à jour le paramètre."
+      },
+      "errors": {
+        "requisitionNotFound": "Cette demande n'existe pas ou vous ne pouvez pas la voir.",
+        "notPermitted": "Vous n'avez pas l'autorisation de faire cela.",
+        "invalidInput": "Vérifiez les champs signalés et réessayez.",
+        "requisitionNotEditable": "Seule une demande en brouillon ou refusée peut être modifiée.",
+        "requisitionNotSubmittable": "Seule une demande en brouillon ou refusée peut être envoyée pour approbation.",
+        "requisitionNotCancellable": "Cette demande est déjà close.",
+        "requisitionNotApproved": "Seule une demande approuvée peut devenir une offre.",
+        "requisitionHasJob": "Une offre existe déjà pour cette demande.",
+        "approverIsRequester": "Choisissez une autre personne que celle qui a fait la demande.",
+        "approverNotEligible": "Cette personne ne peut pas approuver cette demande.",
+        "hiringManagerNotEligible": "Le responsable du recrutement doit être un membre actif de l'espace de travail.",
+        "approvalNotFound": "Aucune demande d'approbation en attente.",
+        "approvalAlreadyDecided": "Cette demande a déjà été tranchée.",
+        "notAssignedApprover": "Seul l'approbateur désigné peut décider.",
+        "approvalNotAllowed": "Seule la personne qui a fait la demande, ou un administrateur, peut le faire.",
+        "commentRequired": "Indiquez un motif pour refuser.",
+        "createScopeRegions": "Votre rôle est limité à certaines régions. Indiquez l'une d'elles dans la demande.",
+        "createScopeDepartment": "Votre rôle est limité à certains services. Indiquez l'un d'eux dans la demande."
+      }
     }
   },
   "labels": {
@@ -12024,7 +12202,12 @@
         "offerWithdrawn": "Offre retirée",
         "offerExpired": "Offre expirée",
         "scorecardSubmitted": "Grille d’évaluation soumise",
-        "interviewNoShow": "Le candidat ne s’est pas présenté"
+        "interviewNoShow": "Le candidat ne s’est pas présenté",
+        "requisitionCreated": "Demande de recrutement créée",
+        "requisitionSubmitted": "Demande de recrutement envoyée pour approbation",
+        "requisitionApproved": "Demande de recrutement approuvée",
+        "requisitionRejected": "Demande de recrutement refusée",
+        "requisitionCancelled": "Demande de recrutement annulée"
       }
     },
     "esign": {
@@ -12707,6 +12890,10 @@
           "scorecard": {
             "label": "Avis",
             "description": "Grilles d’évaluation des entretiens."
+          },
+          "requisition": {
+            "label": "Demandes de recrutement",
+            "description": "Demandes d'effectifs et leur approbation."
           }
         },
         "eventDescriptions": {
@@ -12744,7 +12931,12 @@
           "offerDeclined": "Un candidat décline une offre.",
           "offerWithdrawn": "Une offre est retirée.",
           "offerExpired": "Une offre dépasse sa date limite de réponse sans réponse.",
-          "scorecardSubmitted": "Quelqu’un soumet ou met à jour un avis d’entretien."
+          "scorecardSubmitted": "Quelqu’un soumet ou met à jour un avis d’entretien.",
+          "requisitionCreated": "Quelqu'un demande un nouveau recrutement.",
+          "requisitionSubmitted": "Une demande de recrutement est envoyée à un approbateur.",
+          "requisitionApproved": "Un approbateur approuve une demande de recrutement.",
+          "requisitionRejected": "Un approbateur refuse une demande de recrutement, avec un commentaire.",
+          "requisitionCancelled": "Une demande de recrutement est annulée."
         }
       }
     },
@@ -13045,6 +13237,22 @@
       "candidateImportFailed": {
         "title": "Import arrêté : {job}",
         "body": "{created} ajoutés, {merged} fusionnés, {failed} en échec avant l’arrêt."
+      },
+      "requisitionApprovalRequested": {
+        "title": "Approbation demandée : {title}",
+        "body": "{reference} attend votre décision avant l'ouverture d'une offre."
+      },
+      "requisitionApproved": {
+        "title": "Demande de recrutement approuvée : {title}"
+      },
+      "requisitionRejected": {
+        "title": "Demande de recrutement refusée : {title}"
+      },
+      "requisitionCancelled": {
+        "title": "Demande de recrutement annulée : {title}"
+      },
+      "requisitionWithdrawn": {
+        "title": "Demande d'approbation retirée : {title}"
       }
     },
     "onboarding": {

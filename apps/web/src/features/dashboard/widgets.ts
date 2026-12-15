@@ -11,6 +11,8 @@ import {
   effectiveStageKind,
   interviews,
   jobApprovalRequests,
+  jobRequisitionApprovals,
+  jobRequisitions,
   jobs,
   jobStages,
   offerApprovals,
@@ -94,7 +96,7 @@ export const getDashboardWidgetAccess = cache(async (): Promise<DashboardWidgetA
     scheduling: has("candidates:view") && has("interviews:manage"),
     pipeline: has("candidates:view"),
     noMovement: has("candidates:view"),
-    approvals: has("jobs:approve") || has("offers:approve"),
+    approvals: has("jobs:approve") || has("offers:approve") || has("requisitions:approve"),
     tasks: has("tasks:read"),
     performance: has("reports:read") && isUnrestrictedScope(actor.scope),
   };
@@ -577,9 +579,12 @@ export const getInbox = cache(async () => {
   const actor = await widgetActor();
   const canApproveJobs = actorHasPermission(actor, "jobs:approve");
   const canApproveOffers = actorHasPermission(actor, "offers:approve");
-  if (!canApproveJobs && !canApproveOffers) return { total: 0, items: [] as InboxEntry[] };
+  const canApproveRequisitions = actorHasPermission(actor, "requisitions:approve");
+  if (!canApproveJobs && !canApproveOffers && !canApproveRequisitions) {
+    return { total: 0, items: [] as InboxEntry[] };
+  }
 
-  const [jobRequests, offerRequests] = await Promise.all([
+  const [jobRequests, offerRequests, requisitionRequests] = await Promise.all([
     canApproveJobs
       ? db
           .select({ requestId: jobApprovalRequests.id, jobId: jobs.id, title: jobs.title, requestedAt: jobApprovalRequests.createdAt })
@@ -640,6 +645,31 @@ export const getInbox = cache(async () => {
             ),
           )
       : [],
+    // A requisition round names its approver, who always sees what they decide.
+    canApproveRequisitions
+      ? db
+          .select({
+            approvalId: jobRequisitionApprovals.id,
+            requisitionId: jobRequisitions.id,
+            title: jobRequisitions.title,
+            requestedAt: jobRequisitionApprovals.createdAt,
+          })
+          .from(jobRequisitionApprovals)
+          .innerJoin(
+            jobRequisitions,
+            and(
+              eq(jobRequisitions.id, jobRequisitionApprovals.requisitionId),
+              eq(jobRequisitions.workspaceId, workspace.id),
+            ),
+          )
+          .where(
+            and(
+              eq(jobRequisitionApprovals.workspaceId, workspace.id),
+              eq(jobRequisitionApprovals.status, "pending"),
+              eq(jobRequisitionApprovals.approverId, actor.userId),
+            ),
+          )
+      : [],
   ]);
 
   const entries: InboxEntry[] = [
@@ -660,15 +690,23 @@ export const getInbox = cache(async () => {
       requestedAt: row.requestedAt,
       href: `/dashboard/candidates/${row.candidateId}?application=${row.applicationId}`,
     })),
+    ...requisitionRequests.map((row) => ({
+      id: row.approvalId,
+      kind: "requisition" as const,
+      title: row.title,
+      ageDays: daysSince(row.requestedAt),
+      requestedAt: row.requestedAt,
+      href: `/dashboard/requisitions/${row.requisitionId}`,
+    })),
   ].sort((a, b) => a.requestedAt.getTime() - b.requestedAt.getTime() || a.id.localeCompare(b.id));
 
   return { total: entries.length, items: entries.slice(0, APPROVALS_SHOWN) };
 });
 
 export type InboxEntry = {
-  /** The approval request's id (a job or offer approval, per `kind`). */
+  /** The approval request's id (a job, offer or requisition approval, per `kind`). */
   id: string;
-  kind: "job" | "offer";
+  kind: "job" | "offer" | "requisition";
   title: string;
   /** The offered role, for an offer. */
   subtitle?: string;

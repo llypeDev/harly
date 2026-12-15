@@ -8,6 +8,7 @@ export const JOB_ACTION_ERROR_CODES = [
   "jobNotInTrash",
   "hasApplications",
   "pendingApproval",
+  "requisitionRequired",
   "invalidHiringTeamRole",
   "memberNotInWorkspace",
   "addMemberFailed",

@@ -173,7 +173,8 @@
       "search": "Buscar",
       "sections": "Seções de {label}",
       "offers": "Propostas",
-      "reviewQueue": "Fila de revisão"
+      "reviewQueue": "Fila de revisão",
+      "requisitions": "Requisições"
     },
     "commandMenu": {
       "jobs": "Vagas",
@@ -291,7 +292,9 @@
       "jobApprovalLine": "Aprovação de vaga",
       "offerApprovalLine": "Aprovação de proposta · {title}",
       "jobAwaitingApproval": "Vaga aguardando sua aprovação",
-      "offerAwaitingApproval": "Proposta aguardando sua aprovação: {title}"
+      "offerAwaitingApproval": "Proposta aguardando sua aprovação: {title}",
+      "requisitions": "Requisições",
+      "requisitionAwaitingApproval": "Requisição aguardando sua aprovação"
     },
     "myTasks": {
       "completeError": "Não foi possível concluir a tarefa.",
@@ -2031,7 +2034,8 @@
       "commentRequired": "Diga o que precisa mudar ao rejeitar uma vaga.",
       "invalidInput": "Esse pedido não era válido. Atualize a página e tente novamente.",
       "notPermitted": "Você não tem permissão para fazer isso.",
-      "lastRecruiter": "Uma vaga precisa de pelo menos um recrutador. Adicione outro recrutador antes de remover ou alterar este."
+      "lastRecruiter": "Uma vaga precisa de pelo menos um recrutador. Adicione outro recrutador antes de remover ou alterar este.",
+      "requisitionRequired": "Este workspace exige uma requisição aprovada antes da primeira publicação de uma vaga. Crie a vaga a partir de uma requisição aprovada."
     },
     "lifecycle": {
       "reasons": {
@@ -2180,7 +2184,8 @@
       "allOffers": "Todas as propostas",
       "offersTitle": "Propostas abertas",
       "viewPublic": "Ver página pública",
-      "customFields": "Campos personalizados"
+      "customFields": "Campos personalizados",
+      "fromRequisition": "Criada a partir da requisição"
     },
     "applicationsTab": {
       "groupsLabel": "Candidaturas por etapa",
@@ -11134,6 +11139,179 @@
         "cancel": "Cancelar",
         "save": "Salvar"
       }
+    },
+    "requisitions": {
+      "status": {
+        "all": "Todas",
+        "draft": "Rascunho",
+        "pending_approval": "Aguardando aprovação",
+        "approved": "Aprovada",
+        "rejected": "Reprovada",
+        "cancelled": "Cancelada",
+        "filled": "Preenchida"
+      },
+      "reasons": {
+        "new_role": "Nova posição",
+        "replacement": "Substituição",
+        "growth": "Crescimento do time",
+        "other": "Outro"
+      },
+      "employmentTypes": {
+        "full_time": "Tempo integral",
+        "part_time": "Meio período",
+        "contract": "Contrato",
+        "internship": "Estágio"
+      },
+      "workplaceTypes": {
+        "remote": "Remoto",
+        "hybrid": "Híbrido",
+        "onsite": "Presencial"
+      },
+      "salaryPeriods": {
+        "annual": "por ano",
+        "monthly": "por mês",
+        "hourly": "por hora"
+      },
+      "list": {
+        "title": "Requisições",
+        "subtitle": "Peça a contratação, consiga a aprovação e depois abra a vaga.",
+        "new": "Nova requisição",
+        "views": "Visualizações de requisições",
+        "awaitingMe": "Aguardando mim",
+        "columns": {
+          "requisition": "Requisição",
+          "department": "Departamento",
+          "openings": "Vagas",
+          "status": "Status",
+          "requestedBy": "Pedida por",
+          "approver": "Aprovador",
+          "updated": "Atualizada"
+        },
+        "emptyTitle": "Nenhuma requisição ainda",
+        "emptyDescription": "Crie uma requisição para pedir uma contratação antes de abrir a vaga.",
+        "emptyFilteredTitle": "Nada por aqui",
+        "emptyFilteredDescription": "Nenhuma requisição corresponde a esta visualização."
+      },
+      "form": {
+        "createTitle": "Nova requisição",
+        "editTitle": "Editar requisição",
+        "description": "Descreva a contratação de que você precisa. Depois de salvar, você pode enviá-la para aprovação.",
+        "title": "Título do cargo",
+        "titlePlaceholder": "Por exemplo: Engenheiro(a) de backend sênior",
+        "department": "Departamento",
+        "location": "Local",
+        "region": "Região",
+        "openings": "Vagas",
+        "employmentType": "Tipo de contratação",
+        "workplaceType": "Modelo de trabalho",
+        "salaryMin": "Salário mínimo",
+        "salaryMax": "Salário máximo",
+        "currency": "Moeda",
+        "salaryPeriod": "Período de pagamento",
+        "targetStartDate": "Data de início prevista",
+        "hiringManager": "Gestor(a) da contratação",
+        "reason": "Motivo",
+        "justification": "Justificativa",
+        "justificationPlaceholder": "Por que esta posição é necessária agora?",
+        "notSet": "Não definido",
+        "cancel": "Cancelar",
+        "create": "Criar requisição",
+        "save": "Salvar alterações",
+        "created": "Requisição criada",
+        "updated": "Requisição atualizada",
+        "saveFailed": "Não foi possível salvar a requisição."
+      },
+      "actions": {
+        "createJob": "Criar vaga",
+        "jobCreated": "Rascunho de vaga criado a partir da requisição",
+        "approve": "Aprovar",
+        "reject": "Reprovar",
+        "submit": "Enviar para aprovação",
+        "edit": "Editar",
+        "reassign": "Trocar aprovador",
+        "withdraw": "Retirar pedido",
+        "cancelRequisition": "Cancelar requisição",
+        "back": "Voltar",
+        "approver": "Aprovador",
+        "chooseApprover": "Escolha um aprovador",
+        "noApprovers": "Ninguém mais pode aprovar esta requisição ainda. Um admin pode conceder “Aprovar requisições”.",
+        "submitTitle": "Enviar para aprovação",
+        "submitDescription": "O aprovador é notificado e decide se a vaga pode ser aberta.",
+        "reassignTitle": "Trocar aprovador",
+        "reassignDescription": "O pedido passa para a pessoa escolhida, que é notificada.",
+        "approveTitle": "Aprovar requisição",
+        "approveDescription": "Depois de aprovada, uma vaga pode ser criada a partir desta requisição.",
+        "rejectTitle": "Reprovar requisição",
+        "rejectDescription": "Explique o motivo, para que quem pediu possa ajustar e enviar de novo.",
+        "commentRequired": "Motivo (obrigatório)",
+        "commentOptional": "Comentário (opcional)",
+        "withdrawTitle": "Retirar o pedido de aprovação?",
+        "withdrawDescription": "A requisição volta para rascunho e o aprovador deixa de vê-la.",
+        "cancelTitle": "Cancelar esta requisição?",
+        "cancelDescription": "Uma requisição cancelada não pode ser enviada de novo nem virar vaga.",
+        "submitted": "Enviada para aprovação",
+        "reassigned": "Aprovador alterado",
+        "approved": "Requisição aprovada",
+        "rejected": "Requisição reprovada",
+        "withdrawn": "Pedido de aprovação retirado",
+        "cancelled": "Requisição cancelada",
+        "failed": "Algo deu errado. Tente novamente."
+      },
+      "detail": {
+        "back": "Todas as requisições",
+        "details": "Detalhes",
+        "department": "Departamento",
+        "location": "Local",
+        "region": "Região",
+        "employmentType": "Tipo de contratação",
+        "workplaceType": "Modelo de trabalho",
+        "openings": "Vagas",
+        "salary": "Salário",
+        "targetStartDate": "Data de início prevista",
+        "reason": "Motivo",
+        "hiringManager": "Gestor(a) da contratação",
+        "requestedBy": "Pedida por",
+        "created": "Criada em",
+        "justification": "Justificativa",
+        "approvalHistory": "Histórico de aprovação",
+        "noApprovals": "Ainda não foi enviada para aprovação.",
+        "jobCreated": "Vaga criada a partir desta requisição"
+      },
+      "rounds": {
+        "pending": "Aguardando {approver}",
+        "approved": "Aprovada por {decidedBy}",
+        "rejected": "Reprovada por {decidedBy}",
+        "cancelled": "Retirada por {decidedBy}",
+        "requested": "Pedida por {requester} em {date}",
+        "decided": "Decidida em {date}"
+      },
+      "settings": {
+        "title": "Exigir requisição aprovada para publicar uma vaga",
+        "description": "Uma vaga nova só pode ser publicada se tiver sido criada a partir de uma requisição aprovada. Vagas que já foram publicadas continuam funcionando.",
+        "enabled": "Agora as vagas precisam de uma requisição aprovada",
+        "disabled": "As vagas não precisam mais de requisição",
+        "updateFailed": "Não foi possível atualizar a configuração."
+      },
+      "errors": {
+        "requisitionNotFound": "Esta requisição não existe ou você não pode vê-la.",
+        "notPermitted": "Você não tem permissão para fazer isso.",
+        "invalidInput": "Confira os campos destacados e tente novamente.",
+        "requisitionNotEditable": "Só é possível alterar uma requisição em rascunho ou reprovada.",
+        "requisitionNotSubmittable": "Só uma requisição em rascunho ou reprovada pode ser enviada para aprovação.",
+        "requisitionNotCancellable": "Esta requisição já está encerrada.",
+        "requisitionNotApproved": "Só uma requisição aprovada pode virar vaga.",
+        "requisitionHasJob": "Já existe uma vaga para esta requisição.",
+        "approverIsRequester": "Escolha alguém diferente de quem fez o pedido.",
+        "approverNotEligible": "Esta pessoa não pode aprovar esta requisição.",
+        "hiringManagerNotEligible": "O(a) gestor(a) da contratação precisa ser um membro ativo do workspace.",
+        "approvalNotFound": "Não há pedido de aprovação pendente.",
+        "approvalAlreadyDecided": "Este pedido já foi decidido.",
+        "notAssignedApprover": "Só o aprovador designado pode decidir este pedido.",
+        "approvalNotAllowed": "Só quem fez o pedido, ou um admin, pode fazer isso.",
+        "commentRequired": "Informe um motivo ao reprovar.",
+        "createScopeRegions": "Seu papel é limitado a algumas regiões. Informe uma delas na requisição.",
+        "createScopeDepartment": "Seu papel é limitado a alguns departamentos. Informe um deles na requisição."
+      }
     }
   },
   "labels": {
@@ -12024,7 +12202,12 @@
         "offerWithdrawn": "Proposta retirada",
         "offerExpired": "Proposta expirada",
         "scorecardSubmitted": "Ficha de avaliação enviada",
-        "interviewNoShow": "O candidato não compareceu"
+        "interviewNoShow": "O candidato não compareceu",
+        "requisitionCreated": "Requisição criada",
+        "requisitionSubmitted": "Requisição enviada para aprovação",
+        "requisitionApproved": "Requisição aprovada",
+        "requisitionRejected": "Requisição reprovada",
+        "requisitionCancelled": "Requisição cancelada"
       }
     },
     "esign": {
@@ -12707,6 +12890,10 @@
           "scorecard": {
             "label": "Feedback",
             "description": "Fichas de avaliação de entrevistas."
+          },
+          "requisition": {
+            "label": "Requisições",
+            "description": "Pedidos de contratação e a aprovação deles."
           }
         },
         "eventDescriptions": {
@@ -12744,7 +12931,12 @@
           "offerDeclined": "Um candidato recusa uma proposta.",
           "offerWithdrawn": "Uma proposta é retirada.",
           "offerExpired": "Uma proposta passa da data limite de resposta sem resposta.",
-          "scorecardSubmitted": "Alguém envia ou atualiza o feedback de uma entrevista."
+          "scorecardSubmitted": "Alguém envia ou atualiza o feedback de uma entrevista.",
+          "requisitionCreated": "Alguém pede uma nova contratação.",
+          "requisitionSubmitted": "Uma requisição é enviada a um aprovador.",
+          "requisitionApproved": "Um aprovador aprova uma requisição.",
+          "requisitionRejected": "Um aprovador reprova uma requisição, com um comentário.",
+          "requisitionCancelled": "Uma requisição é cancelada."
         }
       }
     },
@@ -13045,6 +13237,22 @@
       "candidateImportFailed": {
         "title": "Importação interrompida: {job}",
         "body": "{created} adicionados, {merged} mesclados, {failed} com erro antes da interrupção."
+      },
+      "requisitionApprovalRequested": {
+        "title": "Aprovação solicitada: {title}",
+        "body": "{reference} precisa da sua decisão antes de a vaga ser aberta."
+      },
+      "requisitionApproved": {
+        "title": "Requisição aprovada: {title}"
+      },
+      "requisitionRejected": {
+        "title": "Requisição reprovada: {title}"
+      },
+      "requisitionCancelled": {
+        "title": "Requisição cancelada: {title}"
+      },
+      "requisitionWithdrawn": {
+        "title": "Pedido de aprovação retirado: {title}"
       }
     },
     "onboarding": {
