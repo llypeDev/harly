@@ -156,6 +156,9 @@ export default async function JobOverviewPage({ params, searchParams }: JobOverv
                 </Link>
               </p>
             ) : null}
+            {!job.includeInJobFeeds ? (
+              <p className="text-[13px] text-soft-ink">{t("notInJobFeeds")}</p>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {canSeeCandidates ? (

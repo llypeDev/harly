@@ -52,6 +52,8 @@ export type JobApiInput = {
   currency?: string | null;
   salaryPeriod?: string | null;
   openings?: number;
+  /** Listed in the public XML job feeds when they are on (default true). */
+  includeInJobFeeds?: boolean;
   /** Custom field values by key; on update only the keys sent change, null clears. */
   customFields?: Record<string, unknown>;
 };
@@ -197,6 +199,7 @@ export async function createJobForApi(input: {
         currency: values.currency ?? null,
         salaryPeriod: values.salaryPeriod ?? null,
         openings: values.openings ?? 1,
+        includeInJobFeeds: values.includeInJobFeeds ?? true,
         customFields,
         status: "draft",
         createdById: actorUserId,
@@ -301,6 +304,7 @@ export async function updateJobForApi(input: {
           currency: fields.currency === undefined ? existing.currency : fields.currency,
           salaryPeriod: fields.salaryPeriod === undefined ? existing.salaryPeriod : fields.salaryPeriod,
           openings: fields.openings ?? existing.openings,
+          includeInJobFeeds: fields.includeInJobFeeds ?? existing.includeInJobFeeds,
           customFields: customFields ?? existing.customFields,
           updatedAt: new Date(),
         })

@@ -144,6 +144,13 @@ describe("helpers", () => {
     expect(mergeJobValues(base, { description: "Plain\n\ntext" }).description).toBe("<p>Plain</p><p>text</p>");
   });
 
+  it("lists new jobs in the job feeds unless told otherwise", () => {
+    const base = newJobBase("Engineer");
+    expect(base.includeInJobFeeds).toBe(true);
+    expect(mergeJobValues(base, { includeInJobFeeds: false }).includeInJobFeeds).toBe(false);
+    expect(mergeJobValues(base, { title: "Other" }).includeInJobFeeds).toBe(true);
+  });
+
   it("validates like the web form", () => {
     expect(validateJobValues(newJobBase("Engineer"))).toHaveLength(1);
     const ok = mergeJobValues(newJobBase("Engineer"), { description: "A proper description here" });

@@ -12,6 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -41,6 +42,7 @@ export function AdvancedSection({
   const [keywordDraft, setKeywordDraft] = useState("");
   const [photoDraft, setPhotoDraft] = useState("");
   const [office, setOffice] = useState(job?.officeAddress ?? "");
+  const [inJobFeeds, setInJobFeeds] = useState(job?.includeInJobFeeds ?? true);
   const showOffice = workplace === "onsite" || workplace === "hybrid";
 
   const mapSrc = useMemo(() => {
@@ -80,6 +82,19 @@ export function AdvancedSection({
             className={fieldBoxControlClassName}
           />
         </FieldBox>
+
+        <div className="flex items-start justify-between gap-4 rounded-lg border border-hairline px-4 py-3 sm:col-span-2">
+          <div className="space-y-0.5">
+            <Label htmlFor="includeInJobFeedsSwitch">{t("includeInJobFeeds")}</Label>
+            <p className="text-xs text-soft-ink">{t("includeInJobFeedsHint")}</p>
+          </div>
+          <Switch
+            id="includeInJobFeedsSwitch"
+            checked={inJobFeeds}
+            onCheckedChange={setInJobFeeds}
+          />
+          <input type="hidden" name="includeInJobFeeds" value={inJobFeeds ? "true" : "false"} />
+        </div>
 
         <FieldBox label={t("experience")} htmlFor="experienceLevel">
           <Input

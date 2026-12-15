@@ -183,6 +183,8 @@ const jobFields = z.object({
   salaryPeriod: z.enum(["annual", "monthly", "hourly"]).nullish(),
   /** How many hires fill the job; it closes itself when that many are hired. */
   openings: z.number().int().min(1).max(500).optional(),
+  /** Listed in the public XML job feeds when they are on (default true). */
+  includeInJobFeeds: z.boolean().optional(),
   /** Job custom field values; on update only the keys sent change. */
   customFields: customFieldValuesSchema.optional(),
 });

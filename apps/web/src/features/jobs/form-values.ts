@@ -52,6 +52,7 @@ export function jobToFormValues(job: Job): JobFormValues {
       ? (job.salaryPeriod as JobSalaryPeriod)
       : undefined,
     openings: job.openings,
+    includeInJobFeeds: job.includeInJobFeeds,
     officeAddress: job.officeAddress ?? undefined,
     jobLocationCountry: job.jobLocationCountry ?? undefined,
     jobLocationRegion: job.jobLocationRegion ?? undefined,

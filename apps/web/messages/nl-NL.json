@@ -1685,7 +1685,9 @@
       "officePhotos": "Kantoorafbeeldingen",
       "addPhotoUrl": "Foto-URL toevoegen",
       "officePhotoAlt": "Kantoor",
-      "removePhoto": "Foto verwijderen"
+      "removePhoto": "Foto verwijderen",
+      "includeInJobFeeds": "Opnemen in vacaturefeeds",
+      "includeInJobFeedsHint": "Deze vacature opnemen in de openbare XML-feeds voor Indeed, LinkedIn en vacatureaggregators wanneer ze aanstaan in Instellingen → Integraties → Vacaturefeeds."
     },
     "published": {
       "publishedTitle": "Vacature gepubliceerd",
@@ -2185,7 +2187,8 @@
       "offersTitle": "Openstaande aanbiedingen",
       "viewPublic": "Openbare pagina bekijken",
       "customFields": "Aangepaste velden",
-      "fromRequisition": "Gemaakt vanuit vacatureaanvraag"
+      "fromRequisition": "Gemaakt vanuit vacatureaanvraag",
+      "notInJobFeeds": "Niet in de vacaturefeeds."
     },
     "applicationsTab": {
       "groupsLabel": "Sollicitaties per fase",
@@ -11312,6 +11315,42 @@
         "createScopeRegions": "Je rol is beperkt tot bepaalde regio's. Vul een daarvan in op de aanvraag.",
         "createScopeDepartment": "Je rol is beperkt tot bepaalde afdelingen. Vul een daarvan in op de aanvraag."
       }
+    },
+    "jobFeeds": {
+      "panel": {
+        "name": "Vacaturefeeds",
+        "statusOn": "Aan",
+        "statusOff": "Uit",
+        "enableSwitchLabel": "Vacaturefeeds aan- of uitzetten",
+        "on": "Aan",
+        "off": "Uit",
+        "offNotice": "De vacaturefeeds staan uit: deze adressen antwoorden met \"niet gevonden\" tot je ze aanzet. Alleen open, gepubliceerde vacatures worden vermeld.",
+        "indeedTitle": "Indeed en vacatureaggregators",
+        "indeedHint": "XML in het Indeed-formaat, gelezen door Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido en de meeste andere aggregators.",
+        "linkedinTitle": "LinkedIn",
+        "linkedinHint": "LinkedIn-vacature-XML. LinkedIn leest het zodra je bedrijf is ingesteld voor XML-vacaturefeeds.",
+        "jobsIncluded": "{included} van {total} open vacatures",
+        "copyUrl": "Feedadres kopiëren",
+        "copy": "Kopiëren",
+        "copied": "Feedadres gekopieerd",
+        "sourceHint": "Geef elke site een eigen adres met ?source= zodat sollicitaties laten zien waar ze vandaan komen, bijvoorbeeld:",
+        "leftOut": "{count, plural, one {# vacature niet opgenomen} other {# vacatures niet opgenomen}}",
+        "reasonOptedOut": "uitgezet in de vacature",
+        "reasonDescriptionTooShort": "beschrijving korter dan 100 tekens",
+        "reasonMissingLocation": "heeft een plaats en land nodig (of een land bij remote vacatures)",
+        "settingsTitle": "Feedgegevens",
+        "settingsIntro": "Optionele gegevens waar sommige vacaturesites om vragen.",
+        "contactEmail": "Contact-e-mail",
+        "contactEmailPlaceholder": "vacatures@voorbeeld.nl",
+        "contactEmailHint": "Verzonden als e-mail bij Indeed en als e-mail van de plaatser bij LinkedIn. Gebruik een teamadres, geen persoonlijk adres.",
+        "linkedinCompanyId": "LinkedIn-bedrijfs-ID",
+        "linkedinCompanyIdHint": "Het nummer in de beheer-URL van je LinkedIn-bedrijfspagina. LinkedIn heeft het nodig om vacatures aan je pagina te koppelen.",
+        "save": "Opslaan",
+        "saved": "Feedinstellingen opgeslagen",
+        "saveFailed": "De feedinstellingen konden niet worden opgeslagen.",
+        "turnedOn": "Vacaturefeeds aangezet",
+        "turnedOff": "Vacaturefeeds uitgezet"
+      }
     }
   },
   "labels": {
@@ -15083,6 +15122,13 @@
         "unknownField": "{field} is geen aangepast veld van deze werkruimte.",
         "archivedField": "{field} is gearchiveerd en kan niet worden gewijzigd.",
         "required": "{field} is verplicht."
+      }
+    },
+    "jobFeeds": {
+      "actions": {
+        "invalidEmail": "Vul een geldig contact-e-mailadres in.",
+        "invalidLinkedinCompanyId": "De LinkedIn-bedrijfs-ID is een getal.",
+        "invalidInput": "De vacaturefeedinstellingen zijn ongeldig."
       }
     }
   },

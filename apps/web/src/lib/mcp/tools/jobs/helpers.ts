@@ -81,6 +81,7 @@ export const jobFieldsShape = {
     .describe("ISO alpha-2 countries remote candidates may apply from. Replaces the list."),
   validThrough: z.iso.datetime({ offset: true }).nullable().optional().describe("Apply-until date. A time of exactly 00:00:00Z is read as that calendar day, and the job stays open through the end of the day in the workspace time zone. Must not be in the past when publishing. null clears."),
   openings: z.number().int().min(1).max(500).optional().describe("How many hires fill the job (default 1). The job closes itself, reason 'filled', when that many are hired."),
+  includeInJobFeeds: z.boolean().optional().describe("List the job in the public XML job feeds (Indeed, LinkedIn, aggregators) when the workspace turned them on. Default true."),
 } as const;
 
 export const jobFieldsObject = z.object(jobFieldsShape);
@@ -182,6 +183,7 @@ export function newJobBase(title: string): JobFormValues {
     currency: undefined,
     salaryPeriod: undefined,
     openings: 1,
+    includeInJobFeeds: true,
     officeAddress: undefined,
     jobLocationCountry: undefined,
     jobLocationRegion: undefined,
@@ -211,6 +213,7 @@ export function mergeJobValues(base: JobFormValues, patch: JobFieldsPatch): JobF
 
   if (patch.title !== undefined) next.title = patch.title.trim();
   if (patch.openings !== undefined) next.openings = patch.openings;
+  if (patch.includeInJobFeeds !== undefined) next.includeInJobFeeds = patch.includeInJobFeeds;
   if (patch.slug !== undefined) next.slug = patch.slug.trim() || undefined;
   if (patch.employmentType !== undefined) next.employmentType = patch.employmentType;
   if (patch.workplaceType !== undefined) next.workplaceType = patch.workplaceType;
@@ -560,6 +563,7 @@ export function serializeJobDetail(
     remoteEligibleCountries: Array.isArray(job.remoteEligibleCountries) ? job.remoteEligibleCountries : [],
     validThrough: iso(job.validThrough),
     openings: job.openings,
+    includeInJobFeeds: job.includeInJobFeeds,
     closedAt: iso(job.closedAt),
     closedReason: job.closedReason,
     publishedAt: iso(job.publishedAt),

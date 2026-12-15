@@ -37,6 +37,8 @@ const jobSchema = z.object({
   validThrough: z.string().nullable(),
   /** Omitted for publishable keys. */
   openings: z.number().int().optional(),
+  /** Listed in the public XML job feeds when they are on. Omitted for publishable keys. */
+  includeInJobFeeds: z.boolean().optional(),
   /** Omitted for publishable keys. */
   closedAt: z.string().nullable().optional(),
   /** Omitted for publishable keys: filled, cancelled, on_hold, expired or other. */

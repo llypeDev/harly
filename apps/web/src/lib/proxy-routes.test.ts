@@ -63,6 +63,8 @@ const TOP_LEVEL: Record<string, "staff" | "auth" | "public" | "api"> = {
   "(public)": "public",
   embed: "public",
   docs: "public",
+  // Public XML job feeds for job sites (`/feeds/jobs.xml`, `/feeds/linkedin.xml`).
+  feeds: "public",
   ".well-known": "api",
   mcp: "api",
   api: "api",

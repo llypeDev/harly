@@ -1083,6 +1083,13 @@ export const workspaceSettings = pgTable("workspace_settings", {
   requireRequisitionToPublish: boolean("require_requisition_to_publish")
     .default(false)
     .notNull(),
+  // Public XML job feeds (`/feeds/jobs.xml`, `/feeds/linkedin.xml`). Off until
+  // an admin turns them on. The contact email goes into the feeds (Indeed's
+  // `email`, LinkedIn's `posterEmail`); the LinkedIn company id is the
+  // numeric id from the company page admin URL.
+  jobFeedsEnabled: boolean("job_feeds_enabled").default(false).notNull(),
+  jobFeedContactEmail: text("job_feed_contact_email"),
+  jobFeedLinkedinCompanyId: text("job_feed_linkedin_company_id"),
   ...timestamps(),
 });
 
@@ -1601,6 +1608,9 @@ export const jobs = pgTable(
       .default(sql`'{}'::jsonb`)
       .notNull(),
     // The approved requisition this job was created from, if any.
+    // Listed in the public XML job feeds when they are on. Only open,
+    // published jobs are ever listed; this lets a job stay off the feeds.
+    includeInJobFeeds: boolean("include_in_job_feeds").default(true).notNull(),
     requisitionId: uuid("requisition_id").references(
       (): AnyPgColumn => jobRequisitions.id,
       { onDelete: "set null" },

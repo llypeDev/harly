@@ -1685,7 +1685,9 @@
       "officePhotos": "Photos du bureau",
       "addPhotoUrl": "Ajouter l’URL d’une photo",
       "officePhotoAlt": "Bureau",
-      "removePhoto": "Supprimer la photo"
+      "removePhoto": "Supprimer la photo",
+      "includeInJobFeeds": "Inclure dans les flux d'offres",
+      "includeInJobFeedsHint": "Lister cette offre dans les flux XML publics pour Indeed, LinkedIn et les agrégateurs d'offres lorsqu'ils sont activés dans Paramètres → Intégrations → Flux d'offres."
     },
     "published": {
       "publishedTitle": "Emploi publié",
@@ -2185,7 +2187,8 @@
       "offersTitle": "Offres ouvertes",
       "viewPublic": "Voir la page publique",
       "customFields": "Champs personnalisés",
-      "fromRequisition": "Créée à partir de la demande"
+      "fromRequisition": "Créée à partir de la demande",
+      "notInJobFeeds": "Absent des flux d'offres."
     },
     "applicationsTab": {
       "groupsLabel": "Candidatures par étape",
@@ -11312,6 +11315,42 @@
         "createScopeRegions": "Votre rôle est limité à certaines régions. Indiquez l'une d'elles dans la demande.",
         "createScopeDepartment": "Votre rôle est limité à certains services. Indiquez l'un d'eux dans la demande."
       }
+    },
+    "jobFeeds": {
+      "panel": {
+        "name": "Flux d'offres",
+        "statusOn": "Activés",
+        "statusOff": "Désactivés",
+        "enableSwitchLabel": "Activer ou désactiver les flux d'offres",
+        "on": "Oui",
+        "off": "Non",
+        "offNotice": "Les flux d'offres sont désactivés : ces adresses répondent « introuvable » tant que vous ne les activez pas. Seules les offres ouvertes et publiées sont listées.",
+        "indeedTitle": "Indeed et agrégateurs d'offres",
+        "indeedHint": "XML au format Indeed, lu par Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido et la plupart des agrégateurs.",
+        "linkedinTitle": "LinkedIn",
+        "linkedinHint": "XML d'offres LinkedIn. LinkedIn le lit une fois votre entreprise configurée pour les flux XML d'offres.",
+        "jobsIncluded": "{included} sur {total} offres ouvertes",
+        "copyUrl": "Copier l'adresse du flux",
+        "copy": "Copier",
+        "copied": "Adresse du flux copiée",
+        "sourceHint": "Donnez à chaque site sa propre adresse avec ?source= pour savoir d'où viennent les candidatures, par exemple :",
+        "leftOut": "{count, plural, one {# offre exclue} other {# offres exclues}}",
+        "reasonOptedOut": "désactivé dans l'offre",
+        "reasonDescriptionTooShort": "description de moins de 100 caractères",
+        "reasonMissingLocation": "ville et pays requis (ou pays pour une offre en télétravail)",
+        "settingsTitle": "Détails du flux",
+        "settingsIntro": "Informations facultatives demandées par certains sites d'emploi.",
+        "contactEmail": "E-mail de contact",
+        "contactEmailPlaceholder": "emplois@exemple.fr",
+        "contactEmailHint": "Envoyé comme e-mail Indeed et comme e-mail de l'auteur sur LinkedIn. Utilisez une adresse d'équipe, pas celle d'une personne.",
+        "linkedinCompanyId": "ID de l'entreprise sur LinkedIn",
+        "linkedinCompanyIdHint": "Le numéro dans l'URL d'administration de votre page entreprise LinkedIn. LinkedIn en a besoin pour relier les offres à votre page.",
+        "save": "Enregistrer",
+        "saved": "Paramètres des flux enregistrés",
+        "saveFailed": "Impossible d'enregistrer les paramètres des flux.",
+        "turnedOn": "Flux d'offres activés",
+        "turnedOff": "Flux d'offres désactivés"
+      }
     }
   },
   "labels": {
@@ -15083,6 +15122,13 @@
         "unknownField": "{field} n’est pas un champ personnalisé de cet espace de travail.",
         "archivedField": "{field} est archivé et ne peut pas être modifié.",
         "required": "{field} est obligatoire."
+      }
+    },
+    "jobFeeds": {
+      "actions": {
+        "invalidEmail": "Saisissez un e-mail de contact valide.",
+        "invalidLinkedinCompanyId": "L'ID de l'entreprise sur LinkedIn est un nombre.",
+        "invalidInput": "Les paramètres des flux d'offres ne sont pas valides."
       }
     }
   },

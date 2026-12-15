@@ -21,6 +21,7 @@ import { getWorkspaceEmailStatus } from "@/lib/email/config";
 import { getWorkspaceOutlookStatus } from "@/lib/outlook/config";
 import { getWorkspaceSlackStatus } from "@/lib/slack/config";
 import { getWorkspaceCaptchaStatus } from "@/lib/captcha";
+import { getJobFeedSettings } from "@/features/job-feeds/data";
 import { getWorkspaceTelegramStatus } from "@/lib/telegram/config";
 import { getZoomConfig } from "@/lib/zoom/config";
 
@@ -36,6 +37,7 @@ import { getZoomConfig } from "@/lib/zoom/config";
 export type IntegrationCategory =
   | "calendar"
   | "communication"
+  | "distribution"
   | "automation"
   | "signing"
   | "security";
@@ -54,6 +56,7 @@ export type IntegrationSlug =
   | "telegram"
   | "gmail"
   | "linkedin"
+  | "job-feeds"
   | "harly-sign"
   | "docuseal"
   | "turnstile"
@@ -83,6 +86,7 @@ export type IntegrationDefinition = {
 export const CATEGORY_LABELS: Record<IntegrationCategory, string> = {
   calendar: "Calendar & scheduling",
   communication: "Communication",
+  distribution: "Job distribution",
   automation: "Automation",
   signing: "Signature",
   security: "Security",
@@ -91,6 +95,7 @@ export const CATEGORY_LABELS: Record<IntegrationCategory, string> = {
 export const CATEGORY_ORDER: IntegrationCategory[] = [
   "calendar",
   "communication",
+  "distribution",
   "automation",
   "signing",
   "security",
@@ -212,14 +217,23 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     comingSoon: true,
   },
   {
+    slug: "job-feeds",
+    name: "Job feeds",
+    category: "distribution",
+    description: "Publish open jobs to Indeed, LinkedIn and job aggregators.",
+    detail:
+      "Public XML feeds of your open jobs: one in the Indeed format that Indeed and most job aggregators read, and one in LinkedIn's job feed format. Give a feed's URL to a job site and it lists your jobs, with links back to your career site so Harly knows where each applicant came from.",
+    // House feature (no brand) , Harly evergreen, same treatment as Webhooks.
+  },
+  {
     slug: "linkedin",
     name: "LinkedIn",
-    category: "communication",
-    description: "Publish jobs and receive applications.",
+    category: "distribution",
+    description: "Publish jobs with the LinkedIn job feed.",
     detail:
-      "Publish jobs to LinkedIn and receive applications straight into Harly. This integration is on the way.",
+      "Publish your open jobs to LinkedIn with the LinkedIn XML job feed. Applicants apply on your career site.",
     // Solid-blue LinkedIn mark , light bg so the blue reads.
-    comingSoon: true,
+    externalHref: "/settings/integrations/job-feeds",
   },
   {
     slug: "harly-sign",
@@ -312,6 +326,7 @@ export type IntegrationStatuses = {
   jitsi: Awaited<ReturnType<typeof getWorkspaceJitsiStatus>>;
   docuseal: Awaited<ReturnType<typeof getWorkspaceEsignStatus>>;
   captcha: Awaited<ReturnType<typeof getWorkspaceCaptchaStatus>>;
+  jobFeeds: Awaited<ReturnType<typeof getJobFeedSettings>>;
   /** Unified health per provider integration (connected / degraded / reconnect). */
   health: Record<IntegrationHealthKey, IntegrationHealthView>;
 };
@@ -320,7 +335,7 @@ export type IntegrationStatuses = {
 export async function getIntegrationStatuses(
   workspaceId: string,
 ): Promise<IntegrationStatuses> {
-  const [email, cal, gcal, slack, outlook, zoom, chat, telegram, jitsi, docuseal, captcha, storedHealth, ai] =
+  const [email, cal, gcal, slack, outlook, zoom, chat, telegram, jitsi, docuseal, captcha, storedHealth, ai, jobFeeds] =
     await Promise.all([
       getWorkspaceEmailStatus(workspaceId),
       getWorkspaceCalStatus(workspaceId),
@@ -335,6 +350,7 @@ export async function getIntegrationStatuses(
       getWorkspaceCaptchaStatus(workspaceId),
       getIntegrationHealth(workspaceId),
       getWorkspaceAiStatus(workspaceId),
+      getJobFeedSettings(workspaceId),
     ]);
 
   const health = buildHealthByKey(
@@ -360,7 +376,7 @@ export async function getIntegrationStatuses(
     ),
   );
 
-  return { email, cal, gcal, slack, outlook, zoom, chat, telegram, jitsi, docuseal, captcha, health };
+  return { email, cal, gcal, slack, outlook, zoom, chat, telegram, jitsi, docuseal, captcha, jobFeeds, health };
 }
 
 /** Resolve whether a given integration slug is currently connected. */
@@ -387,6 +403,8 @@ function isConfiguredWithoutHealth(
     case "harly-sign":
       // Built-in, no external connection required — always on.
       return true;
+    case "job-feeds":
+      return statuses.jobFeeds.enabled;
     case "turnstile":
     case "recaptcha":
     case "hcaptcha":

@@ -10,7 +10,7 @@ import {
   HCaptchaLogo,
   ReCaptchaLogo,
 } from "@/components/ui/icons/brands";
-import { BadgeCheckIcon } from "lucide-react";
+import { BadgeCheckIcon, RssIcon } from "lucide-react";
 import { DemoLockedNotice } from "@/features/demo/DemoLockedNotice";
 import type { IntegrationHealthView } from "@/features/integrations/health/model";
 import { integrationHealthKeyForSlug } from "@/features/integrations/health/registry-mapping";
@@ -27,6 +27,8 @@ import { SlackConnectPanel } from "@/features/workspaces/SlackConnectPanel";
 import { TelegramConnectPanel } from "@/features/workspaces/TelegramConnectPanel";
 import { CaptchaConnectPanel } from "@/features/workspaces/CaptchaConnectPanel";
 import { ZoomConnectPanel } from "@/features/workspaces/ZoomConnectPanel";
+import { JobFeedsPanel } from "@/features/job-feeds/JobFeedsPanel";
+import { getJobFeedsPanelData } from "@/features/job-feeds/data";
 import {
   getIntegration,
   getIntegrationStatuses,
@@ -85,6 +87,7 @@ const DETAIL_LOGOS: Record<IntegrationSlug, Logo> = {
   telegram: svgBrand("telegram", "Telegram"),
   gmail: svgBrand("gmail", "Gmail"),
   linkedin: svgBrand("linkedin", "LinkedIn"),
+  "job-feeds": RssIcon,
   zapier: svgBrand("zapier", "Zapier"),
   webhooks: svgBrand("zapier", "Webhooks"),
   "harly-sign": BadgeCheckIcon,
@@ -211,6 +214,20 @@ async function renderPanel(
   },
 ): Promise<ReactNode | null> {
   switch (integration.slug) {
+    case "job-feeds": {
+      const data = await getJobFeedsPanelData(ctx.organizationId);
+      if (!data) return null;
+      return (
+        <JobFeedsPanel
+          settings={data.settings}
+          feeds={data.feeds}
+          exampleSourceUrl={data.exampleSourceUrl}
+          openJobs={data.openJobs}
+          canEdit={ctx.canEdit}
+          description={integration.detail}
+        />
+      );
+    }
     case "cal": {
       const status = await getWorkspaceCalStatus(ctx.organizationId);
       return (

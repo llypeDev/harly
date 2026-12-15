@@ -68,6 +68,7 @@
         "icon": "plug",
         "pages": [
           "integrations/overview",
+          "integrations/job-feeds",
           "integrations/join",
           "integrations/greenhouse",
           "integrations/workable",

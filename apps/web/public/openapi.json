@@ -186,6 +186,9 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "includeInJobFeeds": {
+                            "type": "boolean"
+                          },
                           "closedAt": {
                             "type": [
                               "string",
@@ -574,6 +577,9 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "includeInJobFeeds": {
+                          "type": "boolean"
                         },
                         "closedAt": {
                           "type": [
@@ -1041,6 +1047,9 @@
                     "minimum": 1,
                     "maximum": 500
                   },
+                  "includeInJobFeeds": {
+                    "type": "boolean"
+                  },
                   "customFields": {
                     "type": "object",
                     "propertyNames": {
@@ -1242,6 +1251,9 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "includeInJobFeeds": {
+                          "type": "boolean"
                         },
                         "closedAt": {
                           "type": [
@@ -1641,6 +1653,9 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "includeInJobFeeds": {
+                          "type": "boolean"
                         },
                         "closedAt": {
                           "type": [
@@ -2105,6 +2120,9 @@
                     "minimum": 1,
                     "maximum": 500
                   },
+                  "includeInJobFeeds": {
+                    "type": "boolean"
+                  },
                   "customFields": {
                     "type": "object",
                     "propertyNames": {
@@ -2553,6 +2571,9 @@
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
                         },
+                        "includeInJobFeeds": {
+                          "type": "boolean"
+                        },
                         "closedAt": {
                           "type": [
                             "string",
@@ -2953,6 +2974,9 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "includeInJobFeeds": {
+                          "type": "boolean"
                         },
                         "closedAt": {
                           "type": [

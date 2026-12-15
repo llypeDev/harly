@@ -1,4 +1,4 @@
-import { FileSpreadsheet, PencilIcon, PlugIcon, WebhookIcon } from "lucide-react";
+import { FileSpreadsheet, PencilIcon, PlugIcon, RssIcon, WebhookIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { getTranslations } from "next-intl/server";
 
@@ -65,6 +65,8 @@ const INTEGRATION_LOGOS: Record<IntegrationSlug, Logo> = {
   telegram: svgBrand("telegram", "Telegram"),
   gmail: svgBrand("gmail", "Gmail"),
   linkedin: svgBrand("linkedin", "LinkedIn"),
+  // House feature: a feed glyph.
+  "job-feeds": RssIcon,
   zapier: svgBrand("zapier", "Zapier"),
   // House feature: a webhook glyph, never another vendor's logo.
   webhooks: WebhookIcon,

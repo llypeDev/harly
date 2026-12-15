@@ -1685,7 +1685,9 @@
       "officePhotos": "Office photos",
       "addPhotoUrl": "Add a photo URL",
       "officePhotoAlt": "Office",
-      "removePhoto": "Remove photo"
+      "removePhoto": "Remove photo",
+      "includeInJobFeeds": "Include in job feeds",
+      "includeInJobFeedsHint": "List this job in the public XML feeds for Indeed, LinkedIn and job aggregators when they are turned on in Settings → Integrations → Job feeds."
     },
     "published": {
       "publishedTitle": "Job published",
@@ -2185,7 +2187,8 @@
       "offersTitle": "Open offers",
       "viewPublic": "View public page",
       "customFields": "Custom fields",
-      "fromRequisition": "Created from requisition"
+      "fromRequisition": "Created from requisition",
+      "notInJobFeeds": "Not listed in the job feeds."
     },
     "applicationsTab": {
       "groupsLabel": "Applications by stage",
@@ -11312,6 +11315,42 @@
         "createScopeRegions": "Your role is limited to some regions. Set one of them on the requisition.",
         "createScopeDepartment": "Your role is limited to some departments. Set one of them on the requisition."
       }
+    },
+    "jobFeeds": {
+      "panel": {
+        "name": "Job feeds",
+        "statusOn": "On",
+        "statusOff": "Off",
+        "enableSwitchLabel": "Turn job feeds on or off",
+        "on": "On",
+        "off": "Off",
+        "offNotice": "Job feeds are off: these addresses answer \"not found\" until you turn them on. Only open, published jobs are ever listed.",
+        "indeedTitle": "Indeed and job aggregators",
+        "indeedHint": "Indeed-format XML, read by Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido and most other aggregators.",
+        "linkedinTitle": "LinkedIn",
+        "linkedinHint": "LinkedIn job XML. LinkedIn reads it once your company is set up for XML job feeds.",
+        "jobsIncluded": "{included} of {total} open jobs",
+        "copyUrl": "Copy the feed address",
+        "copy": "Copy",
+        "copied": "Feed address copied",
+        "sourceHint": "Give each site its own address with ?source= so applications show where they came from, for example:",
+        "leftOut": "{count, plural, one {# job left out} other {# jobs left out}}",
+        "reasonOptedOut": "turned off in the job",
+        "reasonDescriptionTooShort": "description under 100 characters",
+        "reasonMissingLocation": "needs a city and a country (or a country for remote jobs)",
+        "settingsTitle": "Feed details",
+        "settingsIntro": "Optional details some job sites ask for.",
+        "contactEmail": "Contact email",
+        "contactEmailPlaceholder": "jobs@example.com",
+        "contactEmailHint": "Sent as Indeed's email and LinkedIn's poster email. Use a team address, not a person's.",
+        "linkedinCompanyId": "LinkedIn company ID",
+        "linkedinCompanyIdHint": "The number in your LinkedIn company page's admin URL. LinkedIn needs it to link jobs to your page.",
+        "save": "Save",
+        "saved": "Job feed settings saved",
+        "saveFailed": "Couldn't save the job feed settings.",
+        "turnedOn": "Job feeds turned on",
+        "turnedOff": "Job feeds turned off"
+      }
     }
   },
   "labels": {
@@ -15083,6 +15122,13 @@
         "unknownField": "{field} is not a custom field of this workspace.",
         "archivedField": "{field} is archived and cannot be changed.",
         "required": "{field} is required."
+      }
+    },
+    "jobFeeds": {
+      "actions": {
+        "invalidEmail": "Enter a valid contact email.",
+        "invalidLinkedinCompanyId": "The LinkedIn company ID is a number.",
+        "invalidInput": "The job feed settings aren't valid."
       }
     }
   },

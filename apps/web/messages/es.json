@@ -1685,7 +1685,9 @@
       "officePhotos": "Fotos de la oficina",
       "addPhotoUrl": "Añadir URL de una foto",
       "officePhotoAlt": "Oficina",
-      "removePhoto": "Quitar foto"
+      "removePhoto": "Quitar foto",
+      "includeInJobFeeds": "Incluir en los feeds de empleo",
+      "includeInJobFeedsHint": "Mostrar esta vacante en los feeds XML públicos para Indeed, LinkedIn y agregadores de empleo cuando estén activados en Configuración → Integraciones → Feeds de empleo."
     },
     "published": {
       "publishedTitle": "Puesto publicado",
@@ -2185,7 +2187,8 @@
       "offersTitle": "Ofertas abiertas",
       "viewPublic": "Ver página pública",
       "customFields": "Campos personalizados",
-      "fromRequisition": "Creado a partir de la requisición"
+      "fromRequisition": "Creado a partir de la requisición",
+      "notInJobFeeds": "No aparece en los feeds de empleo."
     },
     "applicationsTab": {
       "groupsLabel": "Postulaciones por etapa",
@@ -11312,6 +11315,42 @@
         "createScopeRegions": "Tu rol está limitado a algunas regiones. Indica una de ellas en la requisición.",
         "createScopeDepartment": "Tu rol está limitado a algunos departamentos. Indica uno de ellos en la requisición."
       }
+    },
+    "jobFeeds": {
+      "panel": {
+        "name": "Feeds de empleo",
+        "statusOn": "Activados",
+        "statusOff": "Desactivados",
+        "enableSwitchLabel": "Activar o desactivar los feeds de empleo",
+        "on": "Sí",
+        "off": "No",
+        "offNotice": "Los feeds de empleo están desactivados: estas direcciones responden \"no encontrado\" hasta que los actives. Solo se listan vacantes abiertas y publicadas.",
+        "indeedTitle": "Indeed y agregadores de empleo",
+        "indeedHint": "XML con el formato de Indeed, que leen Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido y la mayoría de los agregadores.",
+        "linkedinTitle": "LinkedIn",
+        "linkedinHint": "XML de empleos de LinkedIn. LinkedIn lo lee cuando tu empresa esté configurada para feeds XML de empleo.",
+        "jobsIncluded": "{included} de {total} vacantes abiertas",
+        "copyUrl": "Copiar la dirección del feed",
+        "copy": "Copiar",
+        "copied": "Dirección del feed copiada",
+        "sourceHint": "Da a cada sitio su propia dirección con ?source= para que las postulaciones muestren de dónde vienen, por ejemplo:",
+        "leftOut": "{count, plural, one {# vacante fuera} other {# vacantes fuera}}",
+        "reasonOptedOut": "desactivado en la vacante",
+        "reasonDescriptionTooShort": "descripción de menos de 100 caracteres",
+        "reasonMissingLocation": "necesita ciudad y país (o país, en vacantes remotas)",
+        "settingsTitle": "Datos del feed",
+        "settingsIntro": "Datos opcionales que piden algunos sitios de empleo.",
+        "contactEmail": "Correo de contacto",
+        "contactEmailPlaceholder": "empleo@ejemplo.com",
+        "contactEmailHint": "Se envía como email de Indeed y como email de quien publica en LinkedIn. Usa una dirección del equipo, no de una persona.",
+        "linkedinCompanyId": "ID de la empresa en LinkedIn",
+        "linkedinCompanyIdHint": "El número de la URL de administración de la página de tu empresa en LinkedIn. LinkedIn lo necesita para vincular las vacantes a tu página.",
+        "save": "Guardar",
+        "saved": "Configuración de los feeds guardada",
+        "saveFailed": "No se pudo guardar la configuración de los feeds.",
+        "turnedOn": "Feeds de empleo activados",
+        "turnedOff": "Feeds de empleo desactivados"
+      }
     }
   },
   "labels": {
@@ -15083,6 +15122,13 @@
         "unknownField": "{field} no es un campo personalizado de este espacio de trabajo.",
         "archivedField": "{field} está archivado y no se puede cambiar.",
         "required": "{field} es obligatorio."
+      }
+    },
+    "jobFeeds": {
+      "actions": {
+        "invalidEmail": "Introduce un correo de contacto válido.",
+        "invalidLinkedinCompanyId": "El ID de la empresa en LinkedIn es un número.",
+        "invalidInput": "La configuración de los feeds de empleo no es válida."
       }
     }
   },

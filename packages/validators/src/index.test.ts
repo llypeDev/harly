@@ -568,3 +568,11 @@ describe("httpUrlSchema and isHttpUrl", () => {
     expect(candidateUpdateSchema.safeParse({ websiteUrl: null }).success).toBe(true);
   });
 });
+
+describe("job includeInJobFeeds", () => {
+  it("accepts a boolean and rejects anything else", () => {
+    expect(jobCreateSchema.parse({ title: "Engineer", includeInJobFeeds: false }).includeInJobFeeds).toBe(false);
+    expect(jobCreateSchema.parse({ title: "Engineer" }).includeInJobFeeds).toBeUndefined();
+    expect(jobCreateSchema.safeParse({ title: "Engineer", includeInJobFeeds: "no" }).success).toBe(false);
+  });
+});

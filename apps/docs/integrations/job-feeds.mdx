@@ -1,0 +1,111 @@
+---
+title: "Job feeds for Indeed, LinkedIn and job aggregators"
+description: "Publish your open jobs to Indeed, LinkedIn and job aggregators with public XML feeds, and see which site each applicant came from."
+---
+
+Job sites list your jobs by reading an XML feed from your career site. Harly
+publishes two feeds of your open jobs:
+
+| Feed | Format | Read by |
+| --- | --- | --- |
+| `/feeds/jobs.xml` | Indeed-style XML (`<source>`, `<job>`, `<referencenumber>`…) | Indeed and most job aggregators, such as Jooble, Adzuna, Talent.com, Careerjet and Jobrapido |
+| `/feeds/linkedin.xml` | LinkedIn job XML (`<partnerJobId>`, `<applyUrl>`, `<workplaceTypes>`…) | LinkedIn |
+
+Harly provides the feeds. Each job site decides whether and how it reads them:
+some take any employer's feed, others only after you sign up with them or under
+a partner agreement. Check each site's own requirements before you send a feed.
+
+## Turn the feeds on
+
+<Steps>
+  <Step title="Open the feed settings">
+    Open **Settings → Integrations → Job feeds**. You need the
+    `integrations:manage` permission.
+  </Step>
+  <Step title="Turn them on">
+    Use the switch at the top. Feeds are off until you turn them on; while they
+    are off, the feed addresses answer `404 Not found`.
+  </Step>
+  <Step title="Add the optional details">
+    - **Contact email**: sent as Indeed's `email` and LinkedIn's
+      `posterEmail`. Use a team address, not a person's.
+    - **LinkedIn company ID**: the number in your LinkedIn company page's
+      admin URL. LinkedIn uses it to attach the jobs to your page.
+  </Step>
+  <Step title="Copy the addresses">
+    The page shows both feed addresses with a copy button, how many open jobs
+    each feed lists, and which jobs are left out and why.
+  </Step>
+</Steps>
+
+The workspace served at your career site's root publishes
+`https://careers.example.com/feeds/jobs.xml` and
+`https://careers.example.com/feeds/linkedin.xml`. Another workspace on the same
+installation publishes them under its board address, for example
+`https://careers.example.com/board/acme/feeds/jobs.xml`.
+
+## Which jobs a feed lists
+
+A feed lists the same jobs as your public career page: open, published, not
+past their apply-until date and not in the trash. A job leaves the feeds as
+soon as it closes. In addition:
+
+- **Include in job feeds** in the job editor (**Advanced**) keeps a single job
+  off both feeds. It is on by default, and the job overview says when a job is
+  left out.
+- The LinkedIn feed leaves out jobs whose description is shorter than 100
+  characters, and jobs without a city and a country (a country is enough for a
+  remote job), because LinkedIn rejects them.
+
+Feeds carry only what the public job page already shows: title, description
+and sections, location, employment and workplace type, pay range when the job
+has one, experience, education, department, keywords (LinkedIn skills) and the
+dates. Custom fields, the hiring team and anything internal never appear.
+
+## Know where applicants came from
+
+Every job link in a feed points to the job's page on your career site.
+
+- In the LinkedIn feed, links carry `utm_source=linkedin`, so applications show
+  **LinkedIn** as their source.
+- The Indeed-format feed takes an optional `source` parameter. Give each site
+  its own address and its applications show that site as the source:
+
+  ```text
+  https://careers.example.com/feeds/jobs.xml?source=jooble
+  https://careers.example.com/feeds/jobs.xml?source=adzuna
+  ```
+
+  `source` accepts lower-case letters, digits, `_` and `-`, up to 40
+  characters; anything else is ignored. Without it, the source comes from the
+  site the candidate arrived from, when their browser reports it.
+
+See [Reports and analytics](/product/reports-and-analytics) for source
+effectiveness.
+
+## Send a feed to a job site
+
+- **Indeed**: Indeed reads employer XML feeds through its own onboarding. Ask
+  Indeed to set up your feed and give them the `/feeds/jobs.xml` address.
+- **LinkedIn**: LinkedIn reads XML job feeds from companies it has set up for
+  them, and needs your LinkedIn company ID. Contact LinkedIn to get your feed
+  onboarded and give them the `/feeds/linkedin.xml` address. LinkedIn asks for
+  `https` apply links.
+- **Aggregators** (Jooble, Adzuna, Talent.com, Careerjet, Jobrapido and
+  others): send the Indeed-format address, with a `source` of your choice,
+  through the site's employer or publisher contact.
+
+## How the feeds behave
+
+- Responses are `application/xml; charset=utf-8` and may be cached for 15
+  minutes. They carry `ETag` and `Last-Modified`, so job sites can poll
+  cheaply.
+- Each address allows 60 requests a minute per client; more answer `429`.
+- Job identifiers are stable: `referencenumber` and `partnerJobId` are the
+  job's id, and `requisitionid` is its requisition reference (REQ-0001) when the
+  job was created from a requisition.
+- Turning feeds on or off and editing their details is recorded in the audit
+  log.
+
+The `includeInJobFeeds` field is also available on jobs in the
+[REST API](/developers/api-overview) and the MCP job tools.

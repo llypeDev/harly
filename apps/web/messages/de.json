@@ -1685,7 +1685,9 @@
       "officePhotos": "Bürofotos",
       "addPhotoUrl": "Foto-URL hinzufügen",
       "officePhotoAlt": "Büro",
-      "removePhoto": "Foto entfernen"
+      "removePhoto": "Foto entfernen",
+      "includeInJobFeeds": "In Job-Feeds aufnehmen",
+      "includeInJobFeedsHint": "Diese Stelle in den öffentlichen XML-Feeds für Indeed, LinkedIn und Jobsuchmaschinen listen, wenn sie unter Einstellungen → Integrationen → Job-Feeds aktiviert sind."
     },
     "published": {
       "publishedTitle": "Job veröffentlicht",
@@ -2185,7 +2187,8 @@
       "offersTitle": "Offene Angebote",
       "viewPublic": "Öffentliche Seite ansehen",
       "customFields": "Eigene Felder",
-      "fromRequisition": "Erstellt aus Stellenanforderung"
+      "fromRequisition": "Erstellt aus Stellenanforderung",
+      "notInJobFeeds": "Nicht in den Job-Feeds."
     },
     "applicationsTab": {
       "groupsLabel": "Bewerbungen nach Phase",
@@ -11312,6 +11315,42 @@
         "createScopeRegions": "Deine Rolle ist auf bestimmte Regionen beschränkt. Gib eine davon in der Stellenanforderung an.",
         "createScopeDepartment": "Deine Rolle ist auf bestimmte Abteilungen beschränkt. Gib eine davon in der Stellenanforderung an."
       }
+    },
+    "jobFeeds": {
+      "panel": {
+        "name": "Job-Feeds",
+        "statusOn": "An",
+        "statusOff": "Aus",
+        "enableSwitchLabel": "Job-Feeds ein- oder ausschalten",
+        "on": "An",
+        "off": "Aus",
+        "offNotice": "Die Job-Feeds sind aus: Diese Adressen antworten mit \"nicht gefunden\", bis du sie einschaltest. Es werden nur offene, veröffentlichte Stellen gelistet.",
+        "indeedTitle": "Indeed und Jobsuchmaschinen",
+        "indeedHint": "XML im Indeed-Format, das Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido und die meisten anderen Jobsuchmaschinen lesen.",
+        "linkedinTitle": "LinkedIn",
+        "linkedinHint": "LinkedIn-Job-XML. LinkedIn liest es, sobald dein Unternehmen für XML-Job-Feeds eingerichtet ist.",
+        "jobsIncluded": "{included} von {total} offenen Stellen",
+        "copyUrl": "Feed-Adresse kopieren",
+        "copy": "Kopieren",
+        "copied": "Feed-Adresse kopiert",
+        "sourceHint": "Gib jeder Seite eine eigene Adresse mit ?source=, damit Bewerbungen zeigen, woher sie kommen, zum Beispiel:",
+        "leftOut": "{count, plural, one {# Stelle nicht enthalten} other {# Stellen nicht enthalten}}",
+        "reasonOptedOut": "in der Stelle ausgeschaltet",
+        "reasonDescriptionTooShort": "Beschreibung unter 100 Zeichen",
+        "reasonMissingLocation": "braucht Stadt und Land (bei Remote-Stellen ein Land)",
+        "settingsTitle": "Feed-Angaben",
+        "settingsIntro": "Optionale Angaben, die manche Jobseiten verlangen.",
+        "contactEmail": "Kontakt-E-Mail",
+        "contactEmailPlaceholder": "jobs@beispiel.de",
+        "contactEmailHint": "Wird als E-Mail bei Indeed und als E-Mail der veröffentlichenden Person bei LinkedIn gesendet. Nutze eine Team-Adresse, keine persönliche.",
+        "linkedinCompanyId": "LinkedIn-Unternehmens-ID",
+        "linkedinCompanyIdHint": "Die Zahl in der Admin-URL deiner LinkedIn-Unternehmensseite. LinkedIn braucht sie, um Stellen mit deiner Seite zu verknüpfen.",
+        "save": "Speichern",
+        "saved": "Job-Feed-Einstellungen gespeichert",
+        "saveFailed": "Die Job-Feed-Einstellungen konnten nicht gespeichert werden.",
+        "turnedOn": "Job-Feeds eingeschaltet",
+        "turnedOff": "Job-Feeds ausgeschaltet"
+      }
     }
   },
   "labels": {
@@ -15083,6 +15122,13 @@
         "unknownField": "{field} ist kein eigenes Feld dieses Workspaces.",
         "archivedField": "{field} ist archiviert und kann nicht geändert werden.",
         "required": "{field} ist ein Pflichtfeld."
+      }
+    },
+    "jobFeeds": {
+      "actions": {
+        "invalidEmail": "Gib eine gültige Kontakt-E-Mail ein.",
+        "invalidLinkedinCompanyId": "Die LinkedIn-Unternehmens-ID ist eine Zahl.",
+        "invalidInput": "Die Job-Feed-Einstellungen sind ungültig."
       }
     }
   },

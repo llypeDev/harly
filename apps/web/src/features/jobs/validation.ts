@@ -124,6 +124,11 @@ export const jobFormSchema = z
       z.enum(JOB_SALARY_PERIODS).optional(),
     ),
     openings: optionalOpenings,
+    // Hidden input from the editor's switch: "true" / "false"; absent keeps the stored value.
+    includeInJobFeeds: z.preprocess(
+      (value) => (value === "true" ? true : value === "false" ? false : undefined),
+      z.boolean().optional(),
+    ),
     officeAddress: optionalText,
     jobLocationCountry: optionalText,
     jobLocationRegion: optionalText,
@@ -280,6 +285,7 @@ export const jobFormSchema = z
       currency: values.currency,
       salaryPeriod: values.salaryPeriod,
       openings: values.openings,
+      includeInJobFeeds: values.includeInJobFeeds,
       officeAddress: values.officeAddress,
       jobLocationCountry: values.jobLocationCountry?.toUpperCase(),
       jobLocationRegion: values.jobLocationRegion,

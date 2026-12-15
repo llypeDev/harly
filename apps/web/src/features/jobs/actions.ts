@@ -99,6 +99,7 @@ function parseJobFormData(formData: FormData) {
     applicationQuestionsJson: formData.get("applicationQuestionsJson"),
     applicationComplianceJson: formData.get("applicationComplianceJson"),
     openings: formData.get("openings"),
+    includeInJobFeeds: formData.get("includeInJobFeeds"),
   });
 }
 

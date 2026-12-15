@@ -1685,7 +1685,9 @@
       "officePhotos": "Fotos do escritório",
       "addPhotoUrl": "Adicionar URL de foto",
       "officePhotoAlt": "Escritório",
-      "removePhoto": "Remover foto"
+      "removePhoto": "Remover foto",
+      "includeInJobFeeds": "Incluir nos feeds de vagas",
+      "includeInJobFeedsHint": "Listar esta vaga nos feeds XML públicos para Indeed, LinkedIn e agregadores de vagas quando estiverem ligados em Configurações → Integrações → Feeds de vagas."
     },
     "published": {
       "publishedTitle": "Vaga publicada",
@@ -2185,7 +2187,8 @@
       "offersTitle": "Propostas abertas",
       "viewPublic": "Ver página pública",
       "customFields": "Campos personalizados",
-      "fromRequisition": "Criada a partir da requisição"
+      "fromRequisition": "Criada a partir da requisição",
+      "notInJobFeeds": "Fora dos feeds de vagas."
     },
     "applicationsTab": {
       "groupsLabel": "Candidaturas por etapa",
@@ -11312,6 +11315,42 @@
         "createScopeRegions": "Seu papel é limitado a algumas regiões. Informe uma delas na requisição.",
         "createScopeDepartment": "Seu papel é limitado a alguns departamentos. Informe um deles na requisição."
       }
+    },
+    "jobFeeds": {
+      "panel": {
+        "name": "Feeds de vagas",
+        "statusOn": "Ligado",
+        "statusOff": "Desligado",
+        "enableSwitchLabel": "Ligar ou desligar os feeds de vagas",
+        "on": "Ligado",
+        "off": "Desligado",
+        "offNotice": "Os feeds de vagas estão desligados: estes endereços respondem \"não encontrado\" até você ligá-los. Só vagas abertas e publicadas são listadas.",
+        "indeedTitle": "Indeed e agregadores de vagas",
+        "indeedHint": "XML no formato do Indeed, lido pelo Indeed, Jooble, Adzuna, Talent.com, Careerjet, Jobrapido e pela maioria dos agregadores.",
+        "linkedinTitle": "LinkedIn",
+        "linkedinHint": "XML de vagas do LinkedIn. O LinkedIn lê o feed depois que sua empresa for configurada para feeds XML de vagas.",
+        "jobsIncluded": "{included} de {total} vagas abertas",
+        "copyUrl": "Copiar o endereço do feed",
+        "copy": "Copiar",
+        "copied": "Endereço do feed copiado",
+        "sourceHint": "Dê a cada site seu próprio endereço com ?source= para que as candidaturas mostrem de onde vieram, por exemplo:",
+        "leftOut": "{count, plural, one {# vaga fora} other {# vagas fora}}",
+        "reasonOptedOut": "desligado na vaga",
+        "reasonDescriptionTooShort": "descrição com menos de 100 caracteres",
+        "reasonMissingLocation": "precisa de cidade e país (ou país, em vaga remota)",
+        "settingsTitle": "Detalhes do feed",
+        "settingsIntro": "Dados opcionais que alguns sites de vagas pedem.",
+        "contactEmail": "E-mail de contato",
+        "contactEmailPlaceholder": "vagas@exemplo.com",
+        "contactEmailHint": "Enviado como e-mail no Indeed e como e-mail de quem publica no LinkedIn. Use um endereço da equipe, não de uma pessoa.",
+        "linkedinCompanyId": "ID da empresa no LinkedIn",
+        "linkedinCompanyIdHint": "O número na URL de administração da página da empresa no LinkedIn. O LinkedIn precisa dele para ligar as vagas à sua página.",
+        "save": "Salvar",
+        "saved": "Configurações dos feeds salvas",
+        "saveFailed": "Não foi possível salvar as configurações dos feeds.",
+        "turnedOn": "Feeds de vagas ligados",
+        "turnedOff": "Feeds de vagas desligados"
+      }
     }
   },
   "labels": {
@@ -15083,6 +15122,13 @@
         "unknownField": "{field} não é um campo personalizado deste workspace.",
         "archivedField": "{field} está arquivado e não pode ser alterado.",
         "required": "{field} é obrigatório."
+      }
+    },
+    "jobFeeds": {
+      "actions": {
+        "invalidEmail": "Informe um e-mail de contato válido.",
+        "invalidLinkedinCompanyId": "O ID da empresa no LinkedIn é um número.",
+        "invalidInput": "As configurações dos feeds de vagas não são válidas."
       }
     }
   },
