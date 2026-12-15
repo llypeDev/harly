@@ -118,8 +118,8 @@
       "membersHint": "Équipe, autorisations et contrôle des accès.",
       "portal": "Portail candidat",
       "portalHint": "Portail permettant aux candidats de consulter leurs candidatures et de modifier leur profil.",
-      "email": "E-mail",
-      "emailHint": "Envoi des e-mails et acheminement des réponses.",
+      "email": "E-mails et messages",
+      "emailHint": "Envoi, réponses, les messages envoyés par Harly, modèles et livraison.",
       "signature": "Harly Signature",
       "signatureHint": "Signature native, liens à distance, sécurité OTP et preuves.",
       "ai": "IA",
@@ -10719,6 +10719,128 @@
           "veteranStatus": "Statut d’ancien combattant"
         }
       }
+    },
+    "emailSettings": {
+      "tabs": {
+        "label": "Sections e-mails et messages",
+        "sending": "Envoi et réponses",
+        "messages": "Messages",
+        "templates": "Modèles",
+        "delivery": "Livraison"
+      },
+      "messages": {
+        "open": "Ouvrir",
+        "sendingOff": "L’envoi d’e-mails n’est pas configuré, aucun de ces e-mails ne part donc pour l’instant.",
+        "setUpSending": "Configurer l’envoi",
+        "automaticTitle": "E-mails que vous pouvez réécrire",
+        "automaticDescription": "Harly les envoie de lui-même. Choisissez l’un de vos modèles à envoyer à la place du texte de Harly, ou gardez l’e-mail par défaut.",
+        "builtIn": "E-mail par défaut de Harly",
+        "pickerLabel": "Modèle utilisé pour {message}",
+        "edit": "Modifier le modèle",
+        "createTemplate": "Nouveau modèle",
+        "alsoIn": "Aussi rédigé en {languages}.",
+        "activated": "« {template} » est désormais envoyé à la place de l’e-mail de Harly.",
+        "reverted": "L’e-mail par défaut de Harly est de nouveau envoyé.",
+        "updateFailed": "Le modèle n’a pas pu être changé. Réessayez.",
+        "types": {
+          "stage_change": {
+            "title": "Changement d’étape",
+            "trigger": "Quand quelqu’un fait passer un candidat à une nouvelle étape et choisit de lui écrire.",
+            "condition": "L’éditeur d’étapes de chaque offre d’emploi décide quelles étapes proposent cet e-mail. Il n’est pas envoyé tant que le portail candidat masque l’état de la candidature."
+          },
+          "rejection": {
+            "title": "Refus",
+            "trigger": "Quand un candidat est refusé avec l’option e-mail activée.",
+            "condition": "La personne qui refuse peut choisir un autre modèle de refus pour ce candidat et retenir l’e-mail jusqu’à 72 heures."
+          },
+          "interview_invite": {
+            "title": "Invitation à un entretien",
+            "trigger": "Quand un entretien est planifié.",
+            "condition": "Le message de l’entretien destiné au candidat y est ajouté. Les modifications, annulations et rappels utilisent le texte de Harly."
+          },
+          "offer": {
+            "title": "Proposition",
+            "trigger": "Quand une proposition est envoyée au candidat.",
+            "condition": "Utilisé quand les propositions partent par e-mail. Avec la signature électronique, le candidat reçoit une invitation à signer et lit la proposition dans le portail."
+          }
+        },
+        "builtInTitle": "E-mails rédigés par Harly",
+        "builtInDescription": "Ils utilisent toujours le texte de Harly, dans la langue de chaque destinataire. Vous décidez quand ou s’ils sont envoyés.",
+        "rows": {
+          "applicationReceived": {
+            "title": "Candidature reçue",
+            "detail": "Au candidat et à l’équipe de recrutement de l’offre, après chaque candidature."
+          },
+          "interviewChanges": {
+            "title": "Entretien modifié ou annulé",
+            "detail": "Au candidat et aux recruteurs quand un entretien est déplacé ou annulé."
+          },
+          "interviewReminder": {
+            "title": "Rappel d’entretien",
+            "detail": "Environ 24 heures avant un entretien, au candidat et aux recruteurs."
+          },
+          "offerReminders": {
+            "title": "Rappels de proposition et de signature",
+            "detail": "Tous les {days, plural, one {jours} other {# jours}}, jusqu’à {max, plural, one {un rappel} other {# rappels}} par personne.",
+            "detailOff": "Les rappels automatiques sont désactivés."
+          },
+          "signingCodes": {
+            "title": "Codes de signature",
+            "detailOn": "Les signataires confirment avec un code à usage unique envoyé par e-mail.",
+            "detailOff": "Désactivé : les signataires ouvrent leur lien sans code."
+          },
+          "portalLinks": {
+            "title": "Liens de connexion au portail",
+            "detailOn": "Les candidats peuvent se connecter au portail avec un lien envoyé par e-mail.",
+            "detailOff": "La connexion par lien magique est désactivée, aucun lien de connexion n’est donc envoyé."
+          },
+          "privacy": {
+            "title": "Demande de confidentialité reçue",
+            "detail": "Au candidat quand il demande l’export ou l’effacement de ses données."
+          },
+          "unsubscribe": {
+            "title": "Lien de désabonnement",
+            "detail": "Ajouté aux e-mails groupés et d’automatisation. Toute personne qui se désabonne rejoint la liste de suppression."
+          }
+        },
+        "relatedTitle": "Réglages ailleurs qui modifient vos e-mails",
+        "relatedDescription": "Ils restent avec la fonctionnalité à laquelle ils appartiennent. Leur valeur actuelle est affichée ici pour que rien sur les e-mails ne soit caché.",
+        "related": {
+          "portalStatus": {
+            "title": "État de la candidature dans le portail candidat",
+            "on": "Affiché, les e-mails de changement d’étape peuvent donc partir.",
+            "off": "Masqué, les e-mails de changement d’étape ne sont donc pas envoyés."
+          },
+          "stageEmails": {
+            "title": "E-mails d’étape par offre",
+            "value": "Défini dans l’éditeur d’étapes de chaque offre : une étape peut proposer d’écrire aux candidats qui y entrent. Un déplacement n’envoie d’e-mail au candidat que si la personne qui le déplace le choisit."
+          },
+          "offerDelivery": {
+            "title": "Comment les propositions sont remises",
+            "email": "Par e-mail.",
+            "esign": "Par signature électronique dans le portail candidat.",
+            "approval": "Les propositions doivent être approuvées avant leur envoi."
+          },
+          "senderNames": {
+            "title": "Noms d’expéditeur des recruteurs",
+            "value": "{count, plural, =0 {Tout le monde envoie au nom de l’espace de travail.} one {# personne envoie sous son propre nom.} other {# personnes envoient sous leur propre nom.}}"
+          },
+          "branding": {
+            "title": "Logo, couleur et mention Harly",
+            "shown": "Les e-mails utilisent votre logo et votre couleur de marque, avec une petite mention Harly en pied de page.",
+            "hidden": "Les e-mails utilisent votre logo et votre couleur de marque, sans la mention Harly."
+          },
+          "socials": {
+            "title": "Réseaux sociaux en pied de page",
+            "value": "Les e-mails affichent les réseaux sociaux du pied de page de votre page carrières."
+          },
+          "outlook": {
+            "title": "Notifications d’équipe dans Outlook",
+            "on": "{count, plural, one {Activées pour # événement.} other {Activées pour # événements.}}",
+            "off": "Désactivées."
+          }
+        }
+      }
     }
   },
   "labels": {
@@ -13497,7 +13619,7 @@
         "unableToAddTag": "Impossible d’ajouter l’étiquette.",
         "unableToRemoveTag": "Impossible de retirer l’étiquette.",
         "noMatchingCandidates": "Aucun candidat correspondant.",
-        "emailNotConfigured": "L’envoi d’e-mails n’est pas configuré. Allez dans Paramètres → E-mail pour configurer votre expéditeur.",
+        "emailNotConfigured": "L’envoi d’e-mails n’est pas configuré. Allez dans Paramètres → E-mails et messages pour configurer votre expéditeur.",
         "aiDraftDisabled": "Activez l’IA dans Paramètres pour rédiger un brouillon avec l’IA.",
         "threadNotFound": "Fil de discussion introuvable.",
         "draftGenerationFailed": "La génération du brouillon a échoué. Vérifiez vos paramètres d’IA.",
@@ -14158,7 +14280,7 @@
         "stageEmailNotSent": "Le candidat n’a pas reçu d’e-mail. Il a peut-être changé d’étape, ou cette étape n’envoie pas de mises à jour."
       },
       "emails": {
-        "notQueued": "L’e-mail au candidat n’a pas pu être mis en file d’attente, il ne sera donc pas envoyé automatiquement. Envoyez-le manuellement ou consultez Paramètres → E-mail → Journal de livraison.",
+        "notQueued": "L’e-mail au candidat n’a pas pu être mis en file d’attente, il ne sera donc pas envoyé automatiquement. Envoyez-le manuellement ou consultez Paramètres → E-mails et messages → Livraison.",
         "slow": "L’e-mail au candidat est en file d’attente. La livraison prend plus de temps que d’habitude, mais elle se poursuit en arrière-plan.",
         "unconfirmed": "L’e-mail au candidat est en file d’attente, mais nous n’avons pas pu confirmer sa livraison. Il sera renvoyé automatiquement. S’il n’arrive pas, consultez le journal de livraison."
       },
@@ -14205,7 +14327,7 @@
         "enterReply": "Saisissez une réponse.",
         "noReplyAddress": "Ce fil n’a pas d’adresse de réponse.",
         "replyFailed": "Nous n’avons pas pu envoyer la réponse. Réessayez.",
-        "senderNotConfigured": "L’envoi d’e-mails n’est pas encore configuré. Rendez-vous dans Paramètres → E-mail pour configurer votre expéditeur.",
+        "senderNotConfigured": "L’envoi d’e-mails n’est pas encore configuré. Rendez-vous dans Paramètres → E-mails et messages pour configurer votre expéditeur.",
         "enterSubjectAndMessage": "Saisissez un objet et un message.",
         "candidateNotFound": "Nous n’avons pas trouvé ce candidat.",
         "emailFailed": "Nous n’avons pas pu envoyer l’e-mail. Réessayez.",
@@ -14288,7 +14410,7 @@
       }
     },
     "emailDelivery": {
-      "notSentFinal": "Le {label} n’a pas pu être envoyé et ne sera pas renvoyé automatiquement. Consultez-le dans Paramètres → E-mail → Journal de livraison.",
+      "notSentFinal": "Le {label} n’a pas pu être envoyé et ne sera pas renvoyé automatiquement. Consultez-le dans Paramètres → E-mails et messages → Livraison.",
       "notSentRetrying": "Le {label} n’a pas pu être envoyé pour le moment. Il sera renvoyé automatiquement.",
       "offerAlreadySent": "Cette offre a déjà été envoyée au candidat.",
       "offerRetryQueued": "L’e-mail de l’offre a échoué. Il a été mis en file d’attente pour une nouvelle tentative.",

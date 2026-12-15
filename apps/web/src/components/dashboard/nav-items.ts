@@ -6,7 +6,6 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileSignature,
-  FileText,
   Globe,
   Home,
   Inbox,
@@ -174,14 +173,6 @@ export const moreNav: NavItem[] = [
     hintKey: "careerPageHint",
   },
   {
-    messageKey: "templates",
-    shellTitle: true,
-    href: "/dashboard/templates",
-    icon: FileText,
-    requiredPermission: "templates:manage",
-    hintKey: "templatesHint",
-  },
-  {
     messageKey: "automations",
     href: "/dashboard/automations" as Route,
     icon: Workflow,
@@ -197,12 +188,16 @@ export const moreNav: NavItem[] = [
   },
 ];
 
-/** Settings is rail chrome pinned to the bottom, not a primary destination. */
+/**
+ * Settings is rail chrome pinned to the bottom, not a primary destination.
+ * Email templates live in Settings → Email & messages, so template managers
+ * get the rail entry too (and land on that section).
+ */
 export const settingsNav: NavItem = {
   messageKey: "settings",
   href: "/settings",
   icon: Settings,
-  requiredPermission: ["settings:edit", "dsar:manage"],
+  requiredPermission: ["settings:edit", "dsar:manage", "templates:manage"],
 };
 
 function queryMatches(params: URLSearchParams, expected: Record<string, string>) {

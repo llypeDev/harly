@@ -17,6 +17,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 - **Saved report views and task queues.** **Reports** and **Tasks** now have the same **Views** menu as Candidates and the pipeline. On Reports, a view keeps the period and the sort of the source table, which is now also part of the page address. On Tasks, a view is a task queue: assignee, priority, status and due date. Views are private to each person, up to 25 per screen, and need the same permission as the page (`reports:read` or `tasks:read`). No database migration is needed.
 
+### Changed
+
+- **Settings → Email is now Email & messages, the one place for everything Harly emails.** It has four tabs: **Sending and replies** (email delivery and reply handling, as before), **Messages** (new), **Templates** and **Delivery** (the delivery log and suppressed addresses). **Messages** lists every email Harly sends: for the stage update, rejection, interview invitation and offer emails you pick which template replaces Harly's text, and for the others it shows what decides whether they go out, with the current value of the related settings (portal application status, signing and offer reminders, offer delivery, sender names, email branding, Outlook notifications) and a link to each. Email templates moved from **More → Templates** to the **Templates** tab; old `/dashboard/templates` links redirect, and the template editor keeps its address. People who can manage email templates but not edit settings, such as the built-in Recruiter role, see **Email & messages** in Settings with only its Messages and Templates tabs, and a role whose only settings permission is `templates:manage` now gets the **Settings** entry and lands on Messages. Delivery problem notifications now open the **Delivery** tab. No database migration is needed.
+
 ### Fixed
 
 - The sign-up page no longer fails with "Something went wrong". Since 0.6.0 it crashed for every visitor, which blocked creating the first owner account after `/setup` and joining through an invite link.

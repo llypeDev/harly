@@ -33,7 +33,7 @@ describe("emailDeliveryWarning", () => {
   it("does not promise a retry for a terminal failure", () => {
     const message = emailDeliveryWarning(t, "interview email", [{ status: "failed" }]);
     expect(message).toContain("will not be retried automatically");
-    expect(message).toContain("Delivery log");
+    expect(message).toContain("Email & messages → Delivery");
     expect(message).not.toContain("will be retried");
   });
 

@@ -617,7 +617,13 @@ export const SETTINGS_SECTION_PERMISSION: Record<
   "/settings/hiring": "settings:edit",
   "/settings/roles": "roles:manage",
   "/settings/ai": "settings:edit",
-  "/settings/email": "settings:edit",
+  // Email & messages is one hub. Template managers (recruiters by default)
+  // reach its Messages and Templates tabs without `settings:edit`; the
+  // sending, reply and delivery screens stay with `settings:edit`.
+  "/settings/email": ["settings:edit", "templates:manage"],
+  "/settings/email/messages": "templates:manage",
+  "/settings/email/templates": "templates:manage",
+  "/settings/email/delivery": "settings:edit",
   "/settings/integrations": "integrations:manage",
   "/settings/developers": "integrations:manage",
   "/settings/ai-agents": ["mcp:use", "mcp:manage"],

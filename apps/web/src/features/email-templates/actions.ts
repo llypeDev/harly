@@ -57,6 +57,12 @@ function templateFieldsSchema(t: EmailTemplatesTranslator) {
 
 type ActionResult = { success: boolean; error?: string };
 
+/** Templates are listed in Settings → Email & messages, and the active one per message type shows on its Messages tab. */
+function revalidateTemplatePages() {
+  revalidatePath("/settings/email/templates");
+  revalidatePath("/settings/email/messages");
+}
+
 /** Earlier states kept per template (and per language variant) for restore. */
 const MAX_VERSIONS_PER_TEMPLATE = 30;
 
@@ -196,7 +202,7 @@ export async function createEmailTemplate(input: {
     };
   }
 
-  revalidatePath("/dashboard/templates");
+  revalidateTemplatePages();
   return { success: true };
 }
 
@@ -334,7 +340,7 @@ export async function updateEmailTemplate(input: {
     };
   }
 
-  revalidatePath("/dashboard/templates");
+  revalidateTemplatePages();
   return { success: true };
 }
 
@@ -439,7 +445,7 @@ export async function setActiveEmailTemplate(input: {
     metadata: { type: template.type },
   });
 
-  revalidatePath("/dashboard/templates");
+  revalidateTemplatePages();
   return { success: true };
 }
 
@@ -479,7 +485,7 @@ export async function deleteEmailTemplate(input: {
     severity: "warning",
   });
 
-  revalidatePath("/dashboard/templates");
+  revalidateTemplatePages();
   return { success: true };
 }
 
@@ -581,7 +587,7 @@ export async function saveEmailTemplateVariant(input: {
     log.error(error, "template variant write failed");
     return { success: false, error: t("actions.saveFailed") };
   }
-  revalidatePath("/dashboard/templates");
+  revalidateTemplatePages();
   return { success: true };
 }
 
@@ -622,7 +628,7 @@ export async function deleteEmailTemplateVariant(input: {
     severity: "warning",
     metadata: { locale: parsed.data.locale },
   });
-  revalidatePath("/dashboard/templates");
+  revalidateTemplatePages();
   return { success: true };
 }
 
@@ -774,7 +780,7 @@ export async function restoreEmailTemplateVersion(input: {
     log.error(error, "template restore failed");
     return { success: false, error: t("actions.updateFailed") };
   }
-  revalidatePath("/dashboard/templates");
+  revalidateTemplatePages();
   return { success: true };
 }
 

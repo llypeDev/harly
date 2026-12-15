@@ -31,6 +31,8 @@ type SettingsSection = {
   hint: string;
   icon: React.ComponentType<{ className?: string }>;
   exact?: boolean;
+  /** Pages below the section that are its tabs: they keep the section title. */
+  tabs?: Route[];
 };
 
 type SettingsGroup = { label: string; sections: SettingsSection[] };
@@ -74,6 +76,11 @@ const groups: SettingsGroup[] = [
         label: "email",
         hint: "emailHint",
         icon: MailIcon,
+        tabs: [
+          "/settings/email/messages",
+          "/settings/email/templates",
+          "/settings/email/delivery",
+        ] as Route[],
       },
       {
         href: "/settings/signature" as Route,
@@ -249,8 +256,9 @@ export function SettingsSectionHeading() {
     .flatMap((group) => group.sections)
     .filter((candidate) => isSectionActive(pathname, candidate))
     .sort((a, b) => b.href.length - a.href.length)[0];
-  // Detail pages below a section (e.g. one integration) bring their own title.
-  if (section && pathname !== section.href) return null;
+  // Detail pages below a section (e.g. one integration) bring their own title;
+  // a section's tabs keep the section title.
+  if (section && pathname !== section.href && !section.tabs?.includes(pathname as Route)) return null;
   return (
     <PageHeader
       className="mb-5"

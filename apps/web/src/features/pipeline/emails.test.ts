@@ -92,7 +92,7 @@ describe("sendPipelineEmails", () => {
 
     expect(summary.failed).toBe(1);
     expect(summary.emailWarning).toContain("will not be retried automatically");
-    expect(summary.emailWarning).toContain("Delivery log");
+    expect(summary.emailWarning).toContain("Email & messages → Delivery");
   });
 
   it("never throws into the stage move when queueing fails", async () => {

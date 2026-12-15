@@ -118,8 +118,8 @@
       "membersHint": "Teammitglieder, Berechtigungen und Zugriffskontrolle.",
       "portal": "Kandidatenportal",
       "portalHint": "Portal für Kandidaten zum Anzeigen von Bewerbungen und Aktualisieren ihres Profils.",
-      "email": "E-Mail",
-      "emailHint": "E-Mail-Versand und Weiterleitung von Antworten.",
+      "email": "E-Mail & Nachrichten",
+      "emailHint": "Versand, Antworten, die Nachrichten von Harly, Vorlagen und Zustellung.",
       "signature": "Harly Signature",
       "signatureHint": "Integrierte Signatur, Remote-Links, OTP-Sicherheit und Nachweise.",
       "ai": "KI",
@@ -10719,6 +10719,128 @@
           "veteranStatus": "Veteranenstatus"
         }
       }
+    },
+    "emailSettings": {
+      "tabs": {
+        "label": "Bereiche für E-Mail & Nachrichten",
+        "sending": "Versand und Antworten",
+        "messages": "Nachrichten",
+        "templates": "Vorlagen",
+        "delivery": "Zustellung"
+      },
+      "messages": {
+        "open": "Öffnen",
+        "sendingOff": "Der E-Mail-Versand ist nicht eingerichtet, daher geht noch keine dieser E-Mails raus.",
+        "setUpSending": "Versand einrichten",
+        "automaticTitle": "E-Mails, die du umschreiben kannst",
+        "automaticDescription": "Harly sendet sie von selbst. Wähle eine deiner Vorlagen, die statt Harlys Text gesendet wird, oder behalte die Standard-E-Mail.",
+        "builtIn": "Harlys Standard-E-Mail",
+        "pickerLabel": "Vorlage für {message}",
+        "edit": "Vorlage bearbeiten",
+        "createTemplate": "Neue Vorlage",
+        "alsoIn": "Auch verfasst auf {languages}.",
+        "activated": "„{template}“ wird jetzt statt Harlys E-Mail gesendet.",
+        "reverted": "Harlys Standard-E-Mail wird wieder gesendet.",
+        "updateFailed": "Die Vorlage konnte nicht geändert werden. Versuche es erneut.",
+        "types": {
+          "stage_change": {
+            "title": "Phasenwechsel",
+            "trigger": "Wenn jemand Kandidat:innen in eine neue Phase verschiebt und ihnen schreiben möchte.",
+            "condition": "Im Phaseneditor jeder Stelle wird festgelegt, welche Phasen diese E-Mail vorschlagen. Sie wird nicht gesendet, solange das Kandidatenportal den Bewerbungsstatus ausblendet."
+          },
+          "rejection": {
+            "title": "Absage",
+            "trigger": "Wenn Kandidat:innen mit aktivierter E-Mail-Option abgesagt wird.",
+            "condition": "Wer absagt, kann für diese Person eine andere Absagevorlage wählen und die E-Mail bis zu 72 Stunden zurückhalten."
+          },
+          "interview_invite": {
+            "title": "Einladung zum Interview",
+            "trigger": "Wenn ein Interview geplant wird.",
+            "condition": "Die Nachricht des Interviews an die Kandidatin oder den Kandidaten wird angehängt. Änderungen, Absagen und Erinnerungen verwenden Harlys Text."
+          },
+          "offer": {
+            "title": "Angebot",
+            "trigger": "Wenn ein Angebot an Kandidat:innen gesendet wird.",
+            "condition": "Wird verwendet, wenn Angebote per E-Mail rausgehen. Bei E-Signatur erhalten Kandidat:innen eine Einladung zum Unterschreiben und lesen das Angebot im Portal."
+          }
+        },
+        "builtInTitle": "E-Mails, die Harly schreibt",
+        "builtInDescription": "Sie verwenden immer Harlys Text, in der Sprache der Empfänger:innen. Du entscheidest, wann oder ob sie gesendet werden.",
+        "rows": {
+          "applicationReceived": {
+            "title": "Bewerbung eingegangen",
+            "detail": "An Kandidat:innen und das Hiring-Team der Stelle, nach jeder Bewerbung."
+          },
+          "interviewChanges": {
+            "title": "Interview geändert oder abgesagt",
+            "detail": "An Kandidat:innen und Interviewer:innen, wenn ein Interview verschoben oder abgesagt wird."
+          },
+          "interviewReminder": {
+            "title": "Interview-Erinnerung",
+            "detail": "Etwa 24 Stunden vor einem Interview, an Kandidat:innen und Interviewer:innen."
+          },
+          "offerReminders": {
+            "title": "Erinnerungen an Angebote und Unterschriften",
+            "detail": "Alle {days, plural, one {Tag} other {# Tage}}, bis zu {max, plural, one {eine Erinnerung} other {# Erinnerungen}} pro Person.",
+            "detailOff": "Automatische Erinnerungen sind aus."
+          },
+          "signingCodes": {
+            "title": "Signaturcodes",
+            "detailOn": "Unterzeichnende bestätigen mit einem Einmalcode per E-Mail.",
+            "detailOff": "Aus: Unterzeichnende öffnen ihren Link ohne Code."
+          },
+          "portalLinks": {
+            "title": "Anmeldelinks für das Portal",
+            "detailOn": "Kandidat:innen können sich mit einem per E-Mail gesendeten Link im Portal anmelden.",
+            "detailOff": "Die Anmeldung per Magic Link ist aus, daher werden keine Anmeldelinks gesendet."
+          },
+          "privacy": {
+            "title": "Datenschutzanfrage eingegangen",
+            "detail": "An Kandidat:innen, wenn sie den Export oder die Löschung ihrer Daten verlangen."
+          },
+          "unsubscribe": {
+            "title": "Abmeldelink",
+            "detail": "Wird Massen- und Automations-E-Mails hinzugefügt. Wer sich abmeldet, kommt auf die Sperrliste."
+          }
+        },
+        "relatedTitle": "Einstellungen an anderer Stelle, die deine E-Mails verändern",
+        "relatedDescription": "Sie bleiben bei der Funktion, zu der sie gehören. Ihr aktueller Wert steht hier, damit nichts rund um E-Mail verborgen bleibt.",
+        "related": {
+          "portalStatus": {
+            "title": "Bewerbungsstatus im Kandidatenportal",
+            "on": "Sichtbar, daher können E-Mails zum Phasenwechsel rausgehen.",
+            "off": "Ausgeblendet, daher werden keine E-Mails zum Phasenwechsel gesendet."
+          },
+          "stageEmails": {
+            "title": "Phasen-E-Mails pro Stelle",
+            "value": "Wird im Phaseneditor jeder Stelle festgelegt: Eine Phase kann vorschlagen, Kandidat:innen beim Wechsel in diese Phase zu schreiben. Ein Wechsel sendet nur dann eine E-Mail, wenn die verschiebende Person das wählt."
+          },
+          "offerDelivery": {
+            "title": "Wie Angebote zugestellt werden",
+            "email": "Per E-Mail.",
+            "esign": "Per E-Signatur im Kandidatenportal.",
+            "approval": "Angebote müssen vor dem Versand genehmigt werden."
+          },
+          "senderNames": {
+            "title": "Absendernamen der Recruiter:innen",
+            "value": "{count, plural, =0 {Alle senden im Namen des Workspace.} one {# Person sendet unter eigenem Namen.} other {# Personen senden unter eigenem Namen.}}"
+          },
+          "branding": {
+            "title": "Logo, Farbe und Harly-Hinweis",
+            "shown": "E-Mails nutzen dein Logo und deine Markenfarbe, mit einem kleinen Harly-Hinweis in der Fußzeile.",
+            "hidden": "E-Mails nutzen dein Logo und deine Markenfarbe, ohne Harly-Hinweis."
+          },
+          "socials": {
+            "title": "Social-Media-Links in der Fußzeile",
+            "value": "E-Mails zeigen die Social-Media-Links aus der Fußzeile deiner Karriereseite."
+          },
+          "outlook": {
+            "title": "Team-Benachrichtigungen in Outlook",
+            "on": "{count, plural, one {An für # Ereignis.} other {An für # Ereignisse.}}",
+            "off": "Aus."
+          }
+        }
+      }
     }
   },
   "labels": {
@@ -13497,7 +13619,7 @@
         "unableToAddTag": "Tag konnte nicht hinzugefügt werden.",
         "unableToRemoveTag": "Tag konnte nicht entfernt werden.",
         "noMatchingCandidates": "Keine passenden Kandidaten.",
-        "emailNotConfigured": "E-Mail-Versand ist nicht eingerichtet. Unter Einstellungen → E-Mail richtest du deinen Absender ein.",
+        "emailNotConfigured": "E-Mail-Versand ist nicht eingerichtet. Unter Einstellungen → E-Mail & Nachrichten richtest du deinen Absender ein.",
         "aiDraftDisabled": "Aktiviere KI in den Einstellungen, um mit KI zu entwerfen.",
         "threadNotFound": "Unterhaltung nicht gefunden.",
         "draftGenerationFailed": "Entwurf konnte nicht erstellt werden. Prüfe deine KI-Einstellungen.",
@@ -14158,7 +14280,7 @@
         "stageEmailNotSent": "Der Kandidat wurde nicht per E-Mail informiert. Möglicherweise wurde er weiterverschoben oder diese Phase sendet keine Updates."
       },
       "emails": {
-        "notQueued": "Die E-Mail an Kandidat:in konnte nicht in die Warteschlange gestellt werden und wird deshalb nicht automatisch gesendet. Sende sie manuell oder prüfe unter Einstellungen → E-Mail → Zustellverlauf.",
+        "notQueued": "Die E-Mail an Kandidat:in konnte nicht in die Warteschlange gestellt werden und wird deshalb nicht automatisch gesendet. Sende sie manuell oder prüfe unter Einstellungen → E-Mail & Nachrichten → Zustellung.",
         "slow": "Die E-Mail an Kandidat:in ist in der Warteschlange. Die Zustellung dauert länger als üblich und läuft im Hintergrund weiter.",
         "unconfirmed": "Die E-Mail an Kandidat:in ist in der Warteschlange, aber die Zustellung konnte nicht bestätigt werden. Sie wird automatisch erneut versucht. Prüfe den Zustellverlauf, falls sie nicht ankommt."
       },
@@ -14205,7 +14327,7 @@
         "enterReply": "Schreibe eine Antwort.",
         "noReplyAddress": "Diese Konversation hat keine Antwortadresse.",
         "replyFailed": "Die Antwort konnte nicht gesendet werden. Versuche es erneut.",
-        "senderNotConfigured": "Der E-Mail-Versand ist noch nicht eingerichtet. Richte deinen Absender unter Einstellungen → E-Mail ein.",
+        "senderNotConfigured": "Der E-Mail-Versand ist noch nicht eingerichtet. Richte deinen Absender unter Einstellungen → E-Mail & Nachrichten ein.",
         "enterSubjectAndMessage": "Gib einen Betreff und eine Nachricht ein.",
         "candidateNotFound": "Diese Kandidat:in konnte nicht gefunden werden.",
         "emailFailed": "Die E-Mail konnte nicht gesendet werden. Versuche es erneut.",
@@ -14288,7 +14410,7 @@
       }
     },
     "emailDelivery": {
-      "notSentFinal": "{label} konnte nicht gesendet werden und wird nicht automatisch erneut versucht. Prüfe es unter Einstellungen → E-Mail → Zustellverlauf.",
+      "notSentFinal": "{label} konnte nicht gesendet werden und wird nicht automatisch erneut versucht. Prüfe es unter Einstellungen → E-Mail & Nachrichten → Zustellung.",
       "notSentRetrying": "{label} konnte gerade nicht gesendet werden und wird automatisch erneut versucht.",
       "offerAlreadySent": "Dieses Angebot wurde Kandidat:in bereits gesendet.",
       "offerRetryQueued": "Die E-Mail mit dem Angebot ist fehlgeschlagen. Sie wurde für einen weiteren Versuch in die Warteschlange gestellt.",

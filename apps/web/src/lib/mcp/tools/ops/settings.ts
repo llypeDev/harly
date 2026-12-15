@@ -107,7 +107,7 @@ export const settingsTools: McpToolDefinition[] = [
     name: "settings_email_get",
     title: "Email sending and reply settings",
     description:
-      "How the workspace sends and receives email: outbound provider, sender address, whether a secret is stored (never the secret), SMTP host/port, inbound reply-by-email domain and provider, and the connected mailbox (address, folders, last sync, last error). Use to diagnose why email is not sending.",
+      "How the workspace sends and receives email: outbound provider, sender address, whether a secret is stored (never the secret), SMTP host/port, inbound reply-by-email domain and provider, and the connected mailbox (address, folders, last sync, last error). Use to diagnose why email is not sending. The links point to Settings > Email & messages: sending and replies, the messages Harly sends (which template replaces each automatic email), the templates, and the delivery log with the suppression list.",
     group: "settings",
     scope: "settings:read",
     permission: "settings:edit",
@@ -150,6 +150,11 @@ export const settingsTools: McpToolDefinition[] = [
           lastError: mailbox.lastError,
         },
         url: appLink(ctx.appOrigin, "/settings/email"),
+        links: {
+          messages: appLink(ctx.appOrigin, "/settings/email/messages"),
+          templates: appLink(ctx.appOrigin, "/settings/email/templates"),
+          delivery: appLink(ctx.appOrigin, "/settings/email/delivery"),
+        },
       };
     },
   }),

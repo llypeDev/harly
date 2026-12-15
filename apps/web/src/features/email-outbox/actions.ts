@@ -18,8 +18,8 @@ import {
 
 /**
  * Delivery log actions. They share the permission that gates Settings → Email
- * (`settings:edit`): recipients are candidate addresses, so only users who can
- * open that page see them.
+ * & messages → Delivery (`settings:edit`): recipients are candidate addresses,
+ * so only users who can open that page see them.
  */
 
 const listSchema = z.object({
@@ -64,7 +64,7 @@ export async function retryEmailDeliveryAction(input: { id: string }) {
       resourceType: "email_outbox",
       resourceId: parsed.data.id,
     });
-    revalidatePath("/settings/email");
+    revalidatePath("/settings/email/delivery");
   }
   return result;
 }
@@ -88,7 +88,7 @@ export async function cancelEmailDeliveryAction(input: { id: string }) {
       resourceType: "email_outbox",
       resourceId: parsed.data.id,
     });
-    revalidatePath("/settings/email");
+    revalidatePath("/settings/email/delivery");
   }
   return result;
 }
@@ -115,6 +115,6 @@ export async function removeEmailSuppressionAction(input: { email: string }) {
     resourceType: "email_suppression",
     resourceId: normalizeSuppressedEmail(parsed.data.email),
   });
-  revalidatePath("/settings/email");
+  revalidatePath("/settings/email/delivery");
   return { ok: true as const };
 }

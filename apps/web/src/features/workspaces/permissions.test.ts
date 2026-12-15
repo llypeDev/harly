@@ -75,6 +75,13 @@ describe("workspace permissions", () => {
     expect(SETTINGS_SECTION_PERMISSION["/settings/ai-agents"]).toEqual(["mcp:use", "mcp:manage"]);
   });
 
+  it("opens Email & messages to template managers but keeps sending and delivery on settings:edit", () => {
+    expect(SETTINGS_SECTION_PERMISSION["/settings/email"]).toEqual(["settings:edit", "templates:manage"]);
+    expect(SETTINGS_SECTION_PERMISSION["/settings/email/messages"]).toBe("templates:manage");
+    expect(SETTINGS_SECTION_PERMISSION["/settings/email/templates"]).toBe("templates:manage");
+    expect(SETTINGS_SECTION_PERMISSION["/settings/email/delivery"]).toBe("settings:edit");
+  });
+
   it("maps settings sections to the more granular member and security permissions", () => {
     expect(SETTINGS_SECTION_PERMISSION["/settings/members"]).toBe("members:read");
     expect(SETTINGS_SECTION_PERMISSION["/settings/security"]).toBe("security:manage");

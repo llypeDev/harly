@@ -118,8 +118,8 @@
       "membersHint": "Teammates, permissions, and access control settings.",
       "portal": "Candidate portal",
       "portalHint": "Self-service portal for candidates to view applications and update their profile.",
-      "email": "Email",
-      "emailHint": "Email delivery and reply routing settings.",
+      "email": "Email & messages",
+      "emailHint": "Sending, replies, the messages Harly sends, templates and delivery.",
       "signature": "Harly Signature",
       "signatureHint": "Native signing, remote links, OTP security, and evidence settings.",
       "ai": "AI",
@@ -10719,6 +10719,128 @@
       "cancel": "Cancel",
       "renameView": "Rename {name}",
       "deleteView": "Delete {name}"
+    },
+    "emailSettings": {
+      "tabs": {
+        "label": "Email and messages sections",
+        "sending": "Sending and replies",
+        "messages": "Messages",
+        "templates": "Templates",
+        "delivery": "Delivery"
+      },
+      "messages": {
+        "open": "Open",
+        "sendingOff": "Email sending is not set up, so none of these emails go out yet.",
+        "setUpSending": "Set up sending",
+        "automaticTitle": "Emails you can rewrite",
+        "automaticDescription": "Harly sends these on its own. Choose one of your templates to send instead of Harly's text, or keep the built-in email.",
+        "builtIn": "Harly's built-in email",
+        "pickerLabel": "Template used for {message}",
+        "edit": "Edit template",
+        "createTemplate": "New template",
+        "alsoIn": "Also written in {languages}.",
+        "activated": "“{template}” is now sent instead of Harly's email.",
+        "reverted": "Harly's built-in email is sent again.",
+        "updateFailed": "The template could not be changed. Try again.",
+        "types": {
+          "stage_change": {
+            "title": "Stage update",
+            "trigger": "When someone moves a candidate to a new stage and chooses to email them.",
+            "condition": "Each job's stage editor decides which stages suggest this email. It is not sent while the candidate portal hides application status."
+          },
+          "rejection": {
+            "title": "Rejection",
+            "trigger": "When a candidate is rejected with the email option on.",
+            "condition": "Whoever rejects can pick another rejection template for that candidate and hold the email back for up to 72 hours."
+          },
+          "interview_invite": {
+            "title": "Interview invitation",
+            "trigger": "When an interview is scheduled.",
+            "condition": "The interview's message for the candidate is added to it. Changes, cancellations and reminders use Harly's text."
+          },
+          "offer": {
+            "title": "Offer",
+            "trigger": "When an offer is sent to the candidate.",
+            "condition": "Used when offers go out by email. With e-signature, the candidate gets a signing invitation and reads the offer in the portal."
+          }
+        },
+        "builtInTitle": "Emails Harly writes",
+        "builtInDescription": "These always use Harly's text, in each recipient's language. You decide when or whether they are sent.",
+        "rows": {
+          "applicationReceived": {
+            "title": "Application received",
+            "detail": "To the candidate and to the job's hiring team, after every application."
+          },
+          "interviewChanges": {
+            "title": "Interview changed or cancelled",
+            "detail": "To the candidate and the interviewers when an interview moves or is cancelled."
+          },
+          "interviewReminder": {
+            "title": "Interview reminder",
+            "detail": "About 24 hours before an interview, to the candidate and the interviewers."
+          },
+          "offerReminders": {
+            "title": "Offer and signing reminders",
+            "detail": "Every {days, plural, one {day} other {# days}}, up to {max, plural, one {one reminder} other {# reminders}} per person.",
+            "detailOff": "Automatic reminders are off."
+          },
+          "signingCodes": {
+            "title": "Signing codes",
+            "detailOn": "Signers confirm with a one-time code sent by email.",
+            "detailOff": "Off: signers open their link without a code."
+          },
+          "portalLinks": {
+            "title": "Portal sign-in links",
+            "detailOn": "Candidates can sign in to the portal with a link sent by email.",
+            "detailOff": "Magic-link sign-in is off, so no sign-in links are sent."
+          },
+          "privacy": {
+            "title": "Privacy request received",
+            "detail": "To the candidate when they ask to export or erase their data."
+          },
+          "unsubscribe": {
+            "title": "Unsubscribe link",
+            "detail": "Added to bulk and automation emails. Anyone who unsubscribes joins the suppression list."
+          }
+        },
+        "relatedTitle": "Settings elsewhere that change your emails",
+        "relatedDescription": "These stay with the feature they belong to. Their current value is shown here so nothing about email is hidden.",
+        "related": {
+          "portalStatus": {
+            "title": "Application status in the candidate portal",
+            "on": "Shown, so stage-update emails can go out.",
+            "off": "Hidden, so stage-update emails are not sent."
+          },
+          "stageEmails": {
+            "title": "Stage emails per job",
+            "value": "Set in each job's stage editor: a stage can suggest emailing candidates who move into it. A move emails the candidate only when the person moving them chooses to."
+          },
+          "offerDelivery": {
+            "title": "How offers are delivered",
+            "email": "By email.",
+            "esign": "By e-signature in the candidate portal.",
+            "approval": "Offers need approval before they are sent."
+          },
+          "senderNames": {
+            "title": "Recruiters' sender names",
+            "value": "{count, plural, =0 {Everyone sends as the workspace.} one {# person sends under their own name.} other {# people send under their own name.}}"
+          },
+          "branding": {
+            "title": "Logo, colour and Harly credit",
+            "shown": "Emails use your logo and brand colour, with a small Harly credit in the footer.",
+            "hidden": "Emails use your logo and brand colour, without the Harly credit."
+          },
+          "socials": {
+            "title": "Social links in the footer",
+            "value": "Emails show the social links from your career page footer."
+          },
+          "outlook": {
+            "title": "Team notifications in Outlook",
+            "on": "{count, plural, one {On for # event.} other {On for # events.}}",
+            "off": "Off."
+          }
+        }
+      }
     }
   },
   "labels": {
@@ -13497,7 +13619,7 @@
         "unableToAddTag": "Unable to add tag.",
         "unableToRemoveTag": "Unable to remove tag.",
         "noMatchingCandidates": "No matching candidates.",
-        "emailNotConfigured": "Email sending is not configured. Go to Settings → Email to set up your sender.",
+        "emailNotConfigured": "Email sending is not configured. Go to Settings → Email & messages to set up your sender.",
         "aiDraftDisabled": "Enable AI in Settings to draft with AI.",
         "threadNotFound": "Thread not found.",
         "draftGenerationFailed": "Draft generation failed. Check your AI settings.",
@@ -14158,7 +14280,7 @@
         "stageEmailNotSent": "The candidate wasn't emailed. They may have moved on, or this stage doesn't send updates."
       },
       "emails": {
-        "notQueued": "The candidate email could not be queued, so it won't be sent automatically. Send it manually, or check Settings → Email → Delivery log.",
+        "notQueued": "The candidate email could not be queued, so it won't be sent automatically. Send it manually, or check Settings → Email & messages → Delivery.",
         "slow": "The candidate email is queued. Delivery is taking longer than usual and will keep going in the background.",
         "unconfirmed": "The candidate email is queued, but we couldn't confirm delivery. It will be retried automatically. Check the Delivery log if it doesn't arrive."
       },
@@ -14205,7 +14327,7 @@
         "enterReply": "Enter a reply.",
         "noReplyAddress": "This thread has no reply address.",
         "replyFailed": "We could not send the reply. Please try again.",
-        "senderNotConfigured": "Email sending is not set up yet. Go to Settings → Email to set up your sender.",
+        "senderNotConfigured": "Email sending is not set up yet. Go to Settings → Email & messages to set up your sender.",
         "enterSubjectAndMessage": "Enter a subject and a message.",
         "candidateNotFound": "We could not find this candidate.",
         "emailFailed": "We could not send the email. Please try again.",
@@ -14288,7 +14410,7 @@
       }
     },
     "emailDelivery": {
-      "notSentFinal": "The {label} could not be sent and will not be retried automatically. Review it in Settings → Email → Delivery log.",
+      "notSentFinal": "The {label} could not be sent and will not be retried automatically. Review it in Settings → Email & messages → Delivery.",
       "notSentRetrying": "The {label} could not be sent right now and will be retried automatically.",
       "offerAlreadySent": "This offer was already sent to the candidate.",
       "offerRetryQueued": "The offer email failed. It has been queued for another try.",

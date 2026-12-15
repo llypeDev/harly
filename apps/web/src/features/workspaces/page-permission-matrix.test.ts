@@ -44,6 +44,7 @@ const GUARD_ALLOWLIST: Record<string, string> = {
   "page.tsx:account": "Shows only the caller's own profile, sessions and passkeys.",
   "page.tsx:dashboard/replies": "Redirect only; renders nothing. The target page is guarded.",
   "page.tsx:dashboard/document-templates": "Redirect only; renders nothing. The target page is guarded.",
+  "page.tsx:dashboard/templates": "Redirect only to /settings/email/templates, which is guarded by templates:manage.",
   "page.tsx:settings/roles": "Redirect only to /settings/members, which is guarded.",
   "page.tsx:settings/updates": "Owner-only by role key (notFound for everyone else); updates are not a grantable permission.",
   "layout.tsx:": "Shell layout: authentication and workspace resolution. Every page declares its own permission.",
@@ -52,11 +53,12 @@ const GUARD_ALLOWLIST: Record<string, string> = {
 
 /**
  * Nav entries whose permission differs from the page guard, with the reason.
- * The settings root is reachable with `dsar:manage` alone, but the page sends
- * DSAR-only reviewers to /settings/legal before its own guard runs.
+ * The settings root is reachable with `dsar:manage` or `templates:manage`
+ * alone, but the page sends DSAR-only reviewers to /settings/legal and
+ * template managers to /settings/email/messages before its own guard runs.
  */
 const NAV_GUARD_EXCEPTIONS: Record<string, string> = {
-  "/settings": "DSAR-only reviewers are redirected to /settings/legal by the page before its settings:edit guard.",
+  "/settings": "DSAR-only reviewers go to /settings/legal and template managers to /settings/email/messages before the page's settings:edit guard.",
 };
 
 function walkPages(dir: string): string[] {

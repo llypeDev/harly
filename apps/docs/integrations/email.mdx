@@ -8,14 +8,17 @@ replies back to the correct application through Resend or Postmark webhooks.
 
 ## Outbound email
 
-Open **Settings → Email**, choose a provider, configure the sender identity,
-and send a test message to a controlled mailbox before inviting any candidates.
+Open **Settings → Email & messages**. On the **Sending and replies** tab,
+select **Connect** (or **Manage**) on **Email delivery**, choose a provider,
+configure the sender identity, and send a test message to a controlled mailbox
+before inviting any candidates.
 
 ### Resend
 
 1. Create a [Resend](https://resend.com) account and verify your sending domain.
 2. Create an API key.
-3. Open **Settings → Email → Outbound** and choose **Resend**.
+3. Open **Settings → Email & messages**, select **Connect** on **Email
+   delivery** and choose **Resend**.
 4. Paste the API key and set the sender identity:
 
    ```text
@@ -27,7 +30,7 @@ and send a test message to a controlled mailbox before inviting any candidates.
 
 ### SMTP
 
-Open **Settings → Email → Outbound → SMTP** and configure:
+In the same **Email delivery** form, choose **SMTP** and configure:
 
 ```text
 Host:     smtp.example.com
@@ -67,14 +70,16 @@ as delivered. With Resend, Harly can learn what happened next:
    https://hiring.example.com/api/webhooks/email-events/resend?ws=<workspace-id>
    ```
 
-2. Sign it with either the **inbound webhook secret** from **Settings → Email →
-   Inbound** (use the `?ws=` form), or set one deployment-wide secret in the
+2. Sign it with either the **inbound webhook secret** from **Settings → Email &
+   messages → Reply handling** (use the `?ws=` form), or set one
+   deployment-wide secret in the
    `RESEND_WEBHOOK_SECRET` environment variable and drop `?ws=`.
 
 When an event arrives, Harly marks the email **Bounced** (or **Marked as
-spam**) in the Delivery log and on the candidate's conversation, tells the
+spam**) in the delivery log and on the candidate's conversation, tells the
 sender and the workspace admins in the app, and adds a permanent failure to the
-**Suppressed addresses** list at **Settings → Email**. A suppressed address is
+**Suppressed addresses** list. Both are on the **Delivery** tab of
+**Settings → Email & messages**. A suppressed address is
 not emailed again: bounces and spam complaints block every email; an
 unsubscribe blocks bulk and automated email only. A transient bounce, such as
 a full mailbox, is recorded without suppressing the address. An admin can
@@ -115,7 +120,7 @@ https://hiring.example.com/api/webhooks/email/{provider}?ws={workspaceId}
 ```
 
 Where `{provider}` is `resend` or `postmark`, and `{workspaceId}` is the
-workspace ID shown in **Settings → Email → Inbound**.
+workspace ID shown in **Settings → Email & messages → Reply handling**.
 
 Harly verifies the provider signature using the webhook secret you configure
 in the settings screen.
@@ -124,7 +129,7 @@ in the settings screen.
 
 <Steps>
   <Step title="Configure the receiving domain">
-    In **Settings → Email → Inbound**, enter the receiving hostname — only the
+    In **Settings → Email & messages → Reply handling**, enter the receiving hostname — only the
     hostname, not a URL:
 
     ```text
@@ -161,7 +166,7 @@ in the settings screen.
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| No outbound delivery | Invalid sender domain or credentials | Open **Settings → Email → Delivery log**. Failed rows show the provider's reason in *Last error*; fix the sender, then *Retry* the row |
+| No outbound delivery | Invalid sender domain or credentials | Open **Settings → Email & messages → Delivery**. Failed rows show the provider's reason in *Last error*; fix the sender, then *Retry* the row |
 | Email shows "Queued" for a long time | The worker is not running or the provider is slow | Check the scheduler with the doctor (see [operations](/self-hosting/operations#candidate-email-retries-and-attempts)); queued emails are retried automatically |
 | Email shows "Failed" in the Delivery log | Six attempts over about nine hours did not succeed | Harly retries after 1, 5, 30 minutes, then 2 and 6 hours. When the last attempt fails it stops and alerts the sender and the admins in the app. Fix the cause in *Last error*, then *Retry* it, or *Cancel* it if it is no longer wanted. Cancelled and failed emails are never sent automatically |
 | Email shows "Bounced" or "Marked as spam" | The provider reported it through the delivery webhook | The address is on **Suppressed addresses**. Correct the candidate's address, then remove the old one from the list |
@@ -172,7 +177,7 @@ in the settings screen.
 | Interview time looks wrong to the candidate | The interview zone was not recorded | Emails show the zone in brackets, for example `(Europe/Madrid)`. Reschedule and cancel emails keep the zone of the original invite. Older queued emails without a zone show `(UTC)` |
 | Interview time is rejected: "That time does not exist" | The local time was skipped by a daylight-saving change | Pick a time that exists in the zone. Harly does not move the time silently |
 | Reply not threaded | Receiving domain set as URL instead of hostname | Set only `replies.example.com`, not `https://…` |
-| Webhook returns 404 | Wrong workspace ID in query param | Copy exact workspace ID from Settings → Email → Inbound |
+| Webhook returns 404 | Wrong workspace ID in query param | Copy exact workspace ID from Settings → Email & messages → Reply handling |
 | Webhook returns 401 | Secret mismatch | Verify the provider has the current secret from Harly settings |
 | Duplicate delivery | A crash can happen between the provider accepting an email and Harly recording it | Harly never resends an email the provider accepted. Use the provider message ID (also the `Message-ID` header) to deduplicate at the recipient side if you need a hard guarantee |
 

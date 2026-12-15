@@ -118,8 +118,8 @@
       "membersHint": "Equipo, permisos y control de acceso.",
       "portal": "Portal del candidato",
       "portalHint": "Portal para que los candidatos vean sus postulaciones y actualicen su perfil.",
-      "email": "Correo electrónico",
-      "emailHint": "Envío de correo y gestión de respuestas.",
+      "email": "Correo y mensajes",
+      "emailHint": "Remitente, respuestas, los mensajes que envía Harly, plantillas y registro de envíos.",
       "signature": "Harly Signature",
       "signatureHint": "Firma nativa, enlaces remotos, seguridad OTP y evidencias.",
       "ai": "IA",
@@ -10719,6 +10719,128 @@
           "veteranStatus": "Condición de veterano"
         }
       }
+    },
+    "emailSettings": {
+      "tabs": {
+        "label": "Secciones de correo y mensajes",
+        "sending": "Envío y respuestas",
+        "messages": "Mensajes",
+        "templates": "Plantillas",
+        "delivery": "Envíos"
+      },
+      "messages": {
+        "open": "Abrir",
+        "sendingOff": "El envío de correo no está configurado, así que todavía no sale ninguno de estos correos.",
+        "setUpSending": "Configurar el envío",
+        "automaticTitle": "Correos que puedes reescribir",
+        "automaticDescription": "Harly los envía por su cuenta. Elige una de tus plantillas para enviarla en lugar del texto de Harly, o mantén el correo predeterminado.",
+        "builtIn": "Correo predeterminado de Harly",
+        "pickerLabel": "Plantilla usada para {message}",
+        "edit": "Editar plantilla",
+        "createTemplate": "Nueva plantilla",
+        "alsoIn": "También escrita en {languages}.",
+        "activated": "Ahora se envía «{template}» en lugar del correo de Harly.",
+        "reverted": "Se vuelve a enviar el correo predeterminado de Harly.",
+        "updateFailed": "No se pudo cambiar la plantilla. Inténtalo de nuevo.",
+        "types": {
+          "stage_change": {
+            "title": "Cambio de etapa",
+            "trigger": "Cuando alguien mueve a un candidato a una nueva etapa y decide escribirle.",
+            "condition": "El editor de etapas de cada empleo decide qué etapas sugieren este correo. No se envía mientras el portal del candidato oculte el estado de la candidatura."
+          },
+          "rejection": {
+            "title": "Rechazo",
+            "trigger": "Cuando se rechaza a un candidato con la opción de correo activada.",
+            "condition": "Quien rechaza puede elegir otra plantilla de rechazo para ese candidato y retrasar el correo hasta 72 horas."
+          },
+          "interview_invite": {
+            "title": "Invitación a entrevista",
+            "trigger": "Cuando se programa una entrevista.",
+            "condition": "Se le añade el mensaje de la entrevista para el candidato. Los cambios, cancelaciones y recordatorios usan el texto de Harly."
+          },
+          "offer": {
+            "title": "Oferta",
+            "trigger": "Cuando se envía una oferta al candidato.",
+            "condition": "Se usa cuando las ofertas se envían por correo. Con firma electrónica, el candidato recibe una invitación para firmar y lee la oferta en el portal."
+          }
+        },
+        "builtInTitle": "Correos que escribe Harly",
+        "builtInDescription": "Siempre usan el texto de Harly, en el idioma de cada destinatario. Tú decides cuándo o si se envían.",
+        "rows": {
+          "applicationReceived": {
+            "title": "Candidatura recibida",
+            "detail": "Al candidato y al equipo de contratación del empleo, tras cada candidatura."
+          },
+          "interviewChanges": {
+            "title": "Entrevista modificada o cancelada",
+            "detail": "Al candidato y a los entrevistadores cuando una entrevista cambia o se cancela."
+          },
+          "interviewReminder": {
+            "title": "Recordatorio de entrevista",
+            "detail": "Unas 24 horas antes de una entrevista, al candidato y a los entrevistadores."
+          },
+          "offerReminders": {
+            "title": "Recordatorios de oferta y firma",
+            "detail": "Cada {days, plural, one {día} other {# días}}, hasta {max, plural, one {un recordatorio} other {# recordatorios}} por persona.",
+            "detailOff": "Los recordatorios automáticos están desactivados."
+          },
+          "signingCodes": {
+            "title": "Códigos de firma",
+            "detailOn": "Los firmantes confirman con un código de un solo uso enviado por correo.",
+            "detailOff": "Desactivado: los firmantes abren su enlace sin código."
+          },
+          "portalLinks": {
+            "title": "Enlaces de acceso al portal",
+            "detailOn": "Los candidatos pueden entrar al portal con un enlace enviado por correo.",
+            "detailOff": "El acceso con enlace mágico está desactivado, así que no se envían enlaces de acceso."
+          },
+          "privacy": {
+            "title": "Solicitud de privacidad recibida",
+            "detail": "Al candidato cuando pide exportar o borrar sus datos."
+          },
+          "unsubscribe": {
+            "title": "Enlace para darse de baja",
+            "detail": "Se añade a los correos masivos y de automatizaciones. Quien se da de baja pasa a la lista de supresión."
+          }
+        },
+        "relatedTitle": "Ajustes de otras secciones que cambian tus correos",
+        "relatedDescription": "Siguen junto a la función a la que pertenecen. Aquí se muestra su valor actual para que nada sobre el correo quede oculto.",
+        "related": {
+          "portalStatus": {
+            "title": "Estado de la candidatura en el portal del candidato",
+            "on": "Visible, así que se pueden enviar correos de cambio de etapa.",
+            "off": "Oculto, así que no se envían correos de cambio de etapa."
+          },
+          "stageEmails": {
+            "title": "Correos de etapa por empleo",
+            "value": "Se configura en el editor de etapas de cada empleo: una etapa puede sugerir escribir a los candidatos que pasan a ella. Un movimiento solo envía correo al candidato si quien lo mueve lo decide."
+          },
+          "offerDelivery": {
+            "title": "Cómo se entregan las ofertas",
+            "email": "Por correo.",
+            "esign": "Con firma electrónica en el portal del candidato.",
+            "approval": "Las ofertas necesitan aprobación antes de enviarse."
+          },
+          "senderNames": {
+            "title": "Nombres de remitente de los reclutadores",
+            "value": "{count, plural, =0 {Todos envían como el espacio de trabajo.} one {# persona envía con su propio nombre.} other {# personas envían con su propio nombre.}}"
+          },
+          "branding": {
+            "title": "Logotipo, color y mención de Harly",
+            "shown": "Los correos usan tu logotipo y tu color de marca, con una pequeña mención de Harly en el pie.",
+            "hidden": "Los correos usan tu logotipo y tu color de marca, sin la mención de Harly."
+          },
+          "socials": {
+            "title": "Redes sociales en el pie",
+            "value": "Los correos muestran las redes sociales del pie de tu página de empleo."
+          },
+          "outlook": {
+            "title": "Notificaciones del equipo en Outlook",
+            "on": "{count, plural, one {Activadas para # evento.} other {Activadas para # eventos.}}",
+            "off": "Desactivadas."
+          }
+        }
+      }
     }
   },
   "labels": {
@@ -13497,7 +13619,7 @@
         "unableToAddTag": "No se pudo añadir la etiqueta.",
         "unableToRemoveTag": "No se pudo quitar la etiqueta.",
         "noMatchingCandidates": "No hay candidatos que coincidan.",
-        "emailNotConfigured": "El envío de correo no está configurado. Ve a Configuración → Correo electrónico para configurar tu remitente.",
+        "emailNotConfigured": "El envío de correo no está configurado. Ve a Configuración → Correo y mensajes para configurar tu remitente.",
         "aiDraftDisabled": "Activa la IA en Configuración para redactar con IA.",
         "threadNotFound": "No se encontró la conversación.",
         "draftGenerationFailed": "No se pudo generar el borrador. Revisa la configuración de IA.",
@@ -14158,7 +14280,7 @@
         "stageEmailNotSent": "No se envió el correo al candidato. Puede que ya haya cambiado de etapa o que esta etapa no envíe actualizaciones."
       },
       "emails": {
-        "notQueued": "El correo al candidato no se pudo poner en cola, así que no se enviará automáticamente. Envíalo manualmente o revisa Configuración → Correo electrónico → Registro de envíos.",
+        "notQueued": "El correo al candidato no se pudo poner en cola, así que no se enviará automáticamente. Envíalo manualmente o revisa Configuración → Correo y mensajes → Envíos.",
         "slow": "El correo al candidato está en cola. La entrega tarda más de lo habitual y seguirá en segundo plano.",
         "unconfirmed": "El correo al candidato está en cola, pero no pudimos confirmar la entrega. Se reintentará automáticamente. Si no llega, revisa el registro de envíos."
       },
@@ -14205,7 +14327,7 @@
         "enterReply": "Escribe una respuesta.",
         "noReplyAddress": "Este hilo no tiene dirección de respuesta.",
         "replyFailed": "No pudimos enviar la respuesta. Inténtalo de nuevo.",
-        "senderNotConfigured": "El envío de correo aún no está configurado. Ve a Configuración → Correo electrónico para configurar tu remitente.",
+        "senderNotConfigured": "El envío de correo aún no está configurado. Ve a Configuración → Correo y mensajes para configurar tu remitente.",
         "enterSubjectAndMessage": "Escribe un asunto y un mensaje.",
         "candidateNotFound": "No encontramos este candidato.",
         "emailFailed": "No pudimos enviar el correo. Inténtalo de nuevo.",
@@ -14288,7 +14410,7 @@
       }
     },
     "emailDelivery": {
-      "notSentFinal": "No se pudo enviar {label} y no se reintentará automáticamente. Revísalo en Configuración → Correo electrónico → Registro de envíos.",
+      "notSentFinal": "No se pudo enviar {label} y no se reintentará automáticamente. Revísalo en Configuración → Correo y mensajes → Envíos.",
       "notSentRetrying": "No se pudo enviar {label} en este momento. Se reintentará automáticamente.",
       "offerAlreadySent": "Esta oferta ya se envió al candidato.",
       "offerRetryQueued": "Falló el correo de la oferta. Se puso en cola para un nuevo intento.",

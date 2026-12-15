@@ -9,14 +9,15 @@ mail store, so the whole hiring team can work one thread per candidate.
 
 ## Before you send
 
-Set up sending in **Settings → Email** before using the Inbox:
+Set up sending in **Settings → Email & messages** before using the Inbox. On
+the **Sending and replies** tab:
 
-- Under **Outbound**, choose Resend or SMTP, set the sender identity, and send
-  a test message.
-- Under **Inbound**, choose Resend or Postmark, enter the receiving hostname,
-  configure the provider webhook, and verify the generated reply address.
+- Under **Email delivery**, choose Resend or SMTP, set the sender identity, and
+  send a test message.
 - Under **Reply handling**, choose **Shared mailbox** for a mailbox transport
-  or **Threaded replies** for provider-routed candidate replies.
+  or **Threaded replies** for provider-routed candidate replies. Threaded
+  replies need Resend or Postmark, the receiving hostname and the provider
+  webhook.
 
 See [email](/integrations/email) for connection and DNS details.
 
@@ -93,11 +94,37 @@ candidate can answer you. Candidates are skipped, and counted, when they are
 sample data, their address bounced or opted out, or a variable has no value for
 them (for example no job for `{{job_title}}`).
 
+## Email & messages settings
+
+**Settings → Email & messages** is the one place for everything Harly emails.
+Its tabs are:
+
+| Tab | What it holds | Who sees it |
+| --- | --- | --- |
+| **Sending and replies** | Email delivery (Resend or SMTP, sender, test) and reply handling | People with **Edit workspace settings** (`settings:edit`) |
+| **Messages** | Every email Harly sends: which template replaces each automatic email, what triggers it, and the settings elsewhere that stop or change it | People with **Manage email templates** (`templates:manage`) |
+| **Templates** | Your email templates, their language versions and history | People with **Manage email templates** (`templates:manage`) |
+| **Delivery** | The delivery log and the suppressed addresses | People with **Edit workspace settings** (`settings:edit`) |
+
+People who manage templates without editing settings, such as recruiters, see
+**Email & messages** in Settings with only its Messages and Templates tabs. Templates used to be
+under **More → Templates**; old links open the new tab.
+
+On **Messages**, each automatic email (stage update, rejection, interview
+invitation and offer) has a picker: choose one of your templates of that type,
+or **Harly's built-in email**. The other emails, such as application
+confirmations, interview reminders, offer and signing reminders and portal
+sign-in links, always use Harly's text in the recipient's language; the tab
+shows what decides whether they are sent and links to that setting. It also
+shows the current value of settings that live with their feature, such as the
+portal's application status, how offers are delivered, recruiters' sender names
+and email branding.
+
 ## Email templates
 
 Templates for stage changes, rejections, offers and interviews replace the
-built-in email once they are made **active**, so a template goes live the moment
-it is saved:
+built-in email once they are made **active** (on the **Templates** tab, or with
+the picker on **Messages**), so a template goes live the moment it is saved:
 
 - The editor lists only the variables that type of email can fill, and refuses
   to save a template that uses another one, because it would arrive blank.
@@ -118,9 +145,9 @@ portal**), stage-update emails are not sent either.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Inbox says it is not connected | No shared mailbox or threaded-reply transport is enabled | Open **Settings → Email → Reply handling** and configure one transport |
+| Inbox says it is not connected | No shared mailbox or threaded-reply transport is enabled | Open **Settings → Email & messages** and configure one transport under **Reply handling** |
 | Candidate reply is missing | DNS, webhook, or workspace query parameter is wrong | Check the [inbound email setup](/integrations/email), provider delivery logs, and the `?ws=<workspace-id>` value |
-| Reply button is unavailable | No sender identity is configured | Configure **Settings → Email → Outbound**, then send a test message |
+| Reply button is unavailable | No sender identity is configured | Configure **Email delivery** in **Settings → Email & messages**, then send a test message |
 | Message appears twice | Providers retry deliveries | Allow Harly's provider-message deduplication to settle before retrying |
 
 ## Next steps

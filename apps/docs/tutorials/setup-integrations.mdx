@@ -103,7 +103,8 @@ harly doctor
 
 1. Create a [Resend](https://resend.com) account and verify your sending domain.
 2. Create an API key.
-3. Open **Settings → Email → Outbound** in Harly and choose **Resend**.
+3. Open **Settings → Email & messages** in Harly, select **Connect** on
+   **Email delivery** and choose **Resend**.
 4. Paste the API key and set the sender identity:
    - Sender name: `Hiring Team`
    - Sender email: `recruiting@example.com`
@@ -111,7 +112,7 @@ harly doctor
 
 ### 2.1 Outbound with SMTP
 
-If you prefer SMTP, open **Settings → Email → Outbound → SMTP** and enter:
+If you prefer SMTP, choose **SMTP** in the same **Email delivery** form and enter:
 
 ```text
 Host:      smtp.example.com
@@ -130,7 +131,7 @@ record automatically.
 
 <Steps>
   <Step title="Configure the receiving domain">
-    In **Settings → Email → Inbound**, enter only the hostname — not a URL:
+    In **Settings → Email & messages → Reply handling**, enter only the hostname — not a URL:
 
     ```text
     replies.example.com

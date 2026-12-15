@@ -118,8 +118,8 @@
       "membersHint": "Teamleden, rechten en toegangsbeheer.",
       "portal": "Kandidatenportaal",
       "portalHint": "Portaal waar kandidaten sollicitaties bekijken en hun profiel bijwerken.",
-      "email": "E-mail",
-      "emailHint": "E-mailbezorging en routering van antwoorden.",
+      "email": "E-mail en berichten",
+      "emailHint": "Verzenden, antwoorden, de berichten die Harly verstuurt, sjablonen en bezorging.",
       "signature": "Harly Handtekening",
       "signatureHint": "Ingebouwde ondertekening, links op afstand, OTP-beveiliging en bewijsstukken.",
       "ai": "AI",
@@ -10719,6 +10719,128 @@
           "veteranStatus": "Veteranenstatus"
         }
       }
+    },
+    "emailSettings": {
+      "tabs": {
+        "label": "Onderdelen van e-mail en berichten",
+        "sending": "Verzenden en antwoorden",
+        "messages": "Berichten",
+        "templates": "Sjablonen",
+        "delivery": "Bezorging"
+      },
+      "messages": {
+        "open": "Openen",
+        "sendingOff": "E-mail versturen is niet ingesteld, dus geen van deze e-mails gaat al de deur uit.",
+        "setUpSending": "Verzenden instellen",
+        "automaticTitle": "E-mails die je kunt herschrijven",
+        "automaticDescription": "Harly verstuurt deze zelf. Kies een van je sjablonen om te versturen in plaats van de tekst van Harly, of houd de standaard-e-mail.",
+        "builtIn": "Standaard-e-mail van Harly",
+        "pickerLabel": "Sjabloon voor {message}",
+        "edit": "Sjabloon bewerken",
+        "createTemplate": "Nieuw sjabloon",
+        "alsoIn": "Ook geschreven in het {languages}.",
+        "activated": "‘{template}’ wordt nu verstuurd in plaats van de e-mail van Harly.",
+        "reverted": "De standaard-e-mail van Harly wordt weer verstuurd.",
+        "updateFailed": "Het sjabloon kon niet worden gewijzigd. Probeer het opnieuw.",
+        "types": {
+          "stage_change": {
+            "title": "Fasewijziging",
+            "trigger": "Wanneer iemand een kandidaat naar een nieuwe fase verplaatst en ervoor kiest te mailen.",
+            "condition": "In de fase-editor van elke vacature bepaal je welke fases deze e-mail voorstellen. Hij wordt niet verstuurd zolang het kandidatenportaal de sollicitatiestatus verbergt."
+          },
+          "rejection": {
+            "title": "Afwijzing",
+            "trigger": "Wanneer een kandidaat wordt afgewezen met de e-mailoptie aan.",
+            "condition": "Wie afwijst, kan voor die kandidaat een ander afwijzingssjabloon kiezen en de e-mail tot 72 uur uitstellen."
+          },
+          "interview_invite": {
+            "title": "Uitnodiging voor gesprek",
+            "trigger": "Wanneer een gesprek wordt ingepland.",
+            "condition": "Het bericht van het gesprek voor de kandidaat wordt eraan toegevoegd. Wijzigingen, annuleringen en herinneringen gebruiken de tekst van Harly."
+          },
+          "offer": {
+            "title": "Aanbod",
+            "trigger": "Wanneer een aanbod naar de kandidaat wordt verstuurd.",
+            "condition": "Gebruikt wanneer aanbiedingen per e-mail gaan. Met e-handtekening krijgt de kandidaat een uitnodiging om te tekenen en leest die het aanbod in het portaal."
+          }
+        },
+        "builtInTitle": "E-mails die Harly schrijft",
+        "builtInDescription": "Deze gebruiken altijd de tekst van Harly, in de taal van elke ontvanger. Jij bepaalt wanneer of of ze worden verstuurd.",
+        "rows": {
+          "applicationReceived": {
+            "title": "Sollicitatie ontvangen",
+            "detail": "Naar de kandidaat en het wervingsteam van de vacature, na elke sollicitatie."
+          },
+          "interviewChanges": {
+            "title": "Gesprek gewijzigd of geannuleerd",
+            "detail": "Naar de kandidaat en de interviewers wanneer een gesprek wordt verplaatst of geannuleerd."
+          },
+          "interviewReminder": {
+            "title": "Herinnering aan gesprek",
+            "detail": "Ongeveer 24 uur voor een gesprek, naar de kandidaat en de interviewers."
+          },
+          "offerReminders": {
+            "title": "Herinneringen voor aanbod en ondertekening",
+            "detail": "Elke {days, plural, one {dag} other {# dagen}}, tot {max, plural, one {één herinnering} other {# herinneringen}} per persoon.",
+            "detailOff": "Automatische herinneringen staan uit."
+          },
+          "signingCodes": {
+            "title": "Ondertekeningscodes",
+            "detailOn": "Ondertekenaars bevestigen met een eenmalige code per e-mail.",
+            "detailOff": "Uit: ondertekenaars openen hun link zonder code."
+          },
+          "portalLinks": {
+            "title": "Inloglinks voor het portaal",
+            "detailOn": "Kandidaten kunnen in het portaal inloggen met een link per e-mail.",
+            "detailOff": "Inloggen met een magische link staat uit, dus er worden geen inloglinks verstuurd."
+          },
+          "privacy": {
+            "title": "Privacyverzoek ontvangen",
+            "detail": "Naar de kandidaat wanneer die vraagt om export of verwijdering van zijn of haar gegevens."
+          },
+          "unsubscribe": {
+            "title": "Afmeldlink",
+            "detail": "Toegevoegd aan bulk- en automatiseringsmails. Wie zich afmeldt, komt op de blokkeerlijst."
+          }
+        },
+        "relatedTitle": "Instellingen elders die je e-mails veranderen",
+        "relatedDescription": "Ze blijven bij de functie waar ze bij horen. Hun huidige waarde staat hier, zodat niets over e-mail verborgen blijft.",
+        "related": {
+          "portalStatus": {
+            "title": "Sollicitatiestatus in het kandidatenportaal",
+            "on": "Zichtbaar, dus e-mails over fasewijzigingen kunnen verstuurd worden.",
+            "off": "Verborgen, dus e-mails over fasewijzigingen worden niet verstuurd."
+          },
+          "stageEmails": {
+            "title": "Fase-e-mails per vacature",
+            "value": "Ingesteld in de fase-editor van elke vacature: een fase kan voorstellen om kandidaten te mailen die erin komen. Een verplaatsing mailt de kandidaat alleen als degene die verplaatst daarvoor kiest."
+          },
+          "offerDelivery": {
+            "title": "Hoe aanbiedingen worden bezorgd",
+            "email": "Per e-mail.",
+            "esign": "Met een e-handtekening in het kandidatenportaal.",
+            "approval": "Aanbiedingen moeten worden goedgekeurd voordat ze worden verstuurd."
+          },
+          "senderNames": {
+            "title": "Afzendernamen van recruiters",
+            "value": "{count, plural, =0 {Iedereen verstuurt namens de workspace.} one {# persoon verstuurt onder de eigen naam.} other {# personen versturen onder de eigen naam.}}"
+          },
+          "branding": {
+            "title": "Logo, kleur en vermelding van Harly",
+            "shown": "E-mails gebruiken je logo en merkkleur, met een kleine vermelding van Harly in de voettekst.",
+            "hidden": "E-mails gebruiken je logo en merkkleur, zonder de vermelding van Harly."
+          },
+          "socials": {
+            "title": "Sociale links in de voettekst",
+            "value": "E-mails tonen de sociale links uit de voettekst van je vacaturepagina."
+          },
+          "outlook": {
+            "title": "Teammeldingen in Outlook",
+            "on": "{count, plural, one {Aan voor # gebeurtenis.} other {Aan voor # gebeurtenissen.}}",
+            "off": "Uit."
+          }
+        }
+      }
     }
   },
   "labels": {
@@ -13497,7 +13619,7 @@
         "unableToAddTag": "Label kon niet worden toegevoegd.",
         "unableToRemoveTag": "Label kon niet worden verwijderd.",
         "noMatchingCandidates": "Geen overeenkomende kandidaten.",
-        "emailNotConfigured": "E-mail versturen is niet ingesteld. Ga naar Instellingen → E-mail om je afzender in te stellen.",
+        "emailNotConfigured": "E-mail versturen is niet ingesteld. Ga naar Instellingen → E-mail en berichten om je afzender in te stellen.",
         "aiDraftDisabled": "Schakel AI in via Instellingen om met AI een concept te maken.",
         "threadNotFound": "E-mailthread niet gevonden.",
         "draftGenerationFailed": "Concept maken is mislukt. Controleer je AI-instellingen.",
@@ -14158,7 +14280,7 @@
         "stageEmailNotSent": "De kandidaat is niet gemaild. Hij of zij is mogelijk al verder verplaatst, of deze fase stuurt geen updates."
       },
       "emails": {
-        "notQueued": "De e-mail naar de kandidaat kon niet in de wachtrij worden gezet, dus hij wordt niet automatisch verstuurd. Verstuur hem handmatig of controleer het bezorglogboek onder Instellingen → E-mail.",
+        "notQueued": "De e-mail naar de kandidaat kon niet in de wachtrij worden gezet, dus hij wordt niet automatisch verstuurd. Verstuur hem handmatig of controleer Instellingen → E-mail en berichten → Bezorging.",
         "slow": "De e-mail naar de kandidaat staat in de wachtrij. Bezorging duurt langer dan gebruikelijk en loopt op de achtergrond door.",
         "unconfirmed": "De e-mail naar de kandidaat staat in de wachtrij, maar we konden de bezorging niet bevestigen. Er wordt automatisch opnieuw geprobeerd. Kijk in het bezorglogboek als hij niet aankomt."
       },
@@ -14205,7 +14327,7 @@
         "enterReply": "Vul een antwoord in.",
         "noReplyAddress": "Dit gesprek heeft geen antwoordadres.",
         "replyFailed": "We konden het antwoord niet versturen. Probeer het opnieuw.",
-        "senderNotConfigured": "E-mail versturen is nog niet ingesteld. Ga naar Instellingen → E-mail om je afzender in te stellen.",
+        "senderNotConfigured": "E-mail versturen is nog niet ingesteld. Ga naar Instellingen → E-mail en berichten om je afzender in te stellen.",
         "enterSubjectAndMessage": "Vul een onderwerp en een bericht in.",
         "candidateNotFound": "We konden deze kandidaat niet vinden.",
         "emailFailed": "We konden de e-mail niet versturen. Probeer het opnieuw.",
@@ -14288,7 +14410,7 @@
       }
     },
     "emailDelivery": {
-      "notSentFinal": "De {label} kon niet worden verstuurd en wordt niet automatisch opnieuw geprobeerd. Bekijk dit in Instellingen → E-mail → Bezorglogboek.",
+      "notSentFinal": "De {label} kon niet worden verstuurd en wordt niet automatisch opnieuw geprobeerd. Bekijk dit in Instellingen → E-mail en berichten → Bezorging.",
       "notSentRetrying": "De {label} kon nu niet worden verstuurd. Er wordt automatisch opnieuw geprobeerd.",
       "offerAlreadySent": "Dit aanbod is al naar de kandidaat verstuurd.",
       "offerRetryQueued": "De e-mail met het aanbod is mislukt. Hij staat in de wachtrij voor een nieuwe poging.",

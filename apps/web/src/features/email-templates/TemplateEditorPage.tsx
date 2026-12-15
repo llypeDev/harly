@@ -55,14 +55,14 @@ function normalizeTemplateBody(value: string) {
   return marked.parse(value, { async: false });
 }
 
-export function TemplateEditorPage({ template, workspaceName }: { template: EmailTemplateItem | null; workspaceName: string }) {
+export function TemplateEditorPage({ template, workspaceName, initialType }: { template: EmailTemplateItem | null; workspaceName: string; initialType?: TemplateType }) {
   const t = useTranslations("features.emailTemplates.templateEditorPage");
   const tLabels = useTranslations("labels.emailTemplates");
   const router = useRouter();
   const uiLocale = useLocale();
   const [pending, startTransition] = useTransition();
   const [name, setName] = useState(template?.name ?? "");
-  const [type, setType] = useState<TemplateType>(template?.type ?? "general");
+  const [type, setType] = useState<TemplateType>(template?.type ?? initialType ?? "general");
   const [subject, setSubject] = useState(template?.subject ?? "");
   const [body, setBody] = useState(() => normalizeTemplateBody(template?.body ?? ""));
   const [mode, setMode] = useState<"edit" | "preview">("edit");
@@ -117,7 +117,7 @@ export function TemplateEditorPage({ template, workspaceName }: { template: Emai
         return;
       }
       toast.success(template ? t("templateUpdated") : t("templateCreated"));
-      router.push("/dashboard/templates");
+      router.push("/settings/email/templates");
       router.refresh();
     });
   }
@@ -178,7 +178,7 @@ export function TemplateEditorPage({ template, workspaceName }: { template: Emai
       }
       toast.success(t("versionRestored"));
       router.refresh();
-      router.push("/dashboard/templates");
+      router.push("/settings/email/templates");
     });
   }
 
@@ -188,10 +188,10 @@ export function TemplateEditorPage({ template, workspaceName }: { template: Emai
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-warm-paper">
       <header className="shrink-0 bg-pure-snow shadow-[var(--shadow-card)]">
         <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6">
-          <Link href="/dashboard/templates" className="w-fit text-sm font-medium text-soft-ink transition-colors hover:text-near-ink">{t("backToTemplates")}</Link>
+          <Link href="/settings/email/templates" className="w-fit text-sm font-medium text-soft-ink transition-colors hover:text-near-ink">{t("backToTemplates")}</Link>
           <h1 className="font-display text-base">{template ? t("editTitle") : t("newTitle")}</h1>
           <div className="flex justify-self-end gap-2">
-            <Link href="/dashboard/templates" className="inline-flex h-9 items-center rounded-[var(--radius-btn)] px-3 text-sm font-medium text-soft-ink transition hover:bg-soft-kraft hover:text-near-ink">{t("discard")}</Link>
+            <Link href="/settings/email/templates" className="inline-flex h-9 items-center rounded-[var(--radius-btn)] px-3 text-sm font-medium text-soft-ink transition hover:bg-soft-kraft hover:text-near-ink">{t("discard")}</Link>
             {template ? <Button variant="outline" onClick={toggleHistory} disabled={pending}>{t("history")}</Button> : null}
             <Button variant="outline" onClick={sendTest} disabled={pending || !subject.trim() || !body.trim()}>{t("sendTest")}</Button>
             <Button onClick={save} disabled={pending || !name.trim() || !subject.trim() || !body.trim()}>{pending ? t("saving") : locale ? t("saveLanguage", { language: languageName(locale) }) : t("save")}</Button>
