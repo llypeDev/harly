@@ -2,10 +2,11 @@
 
 Where Harly is going. What already shipped is in the [changelog](CHANGELOG.md)
 and the [documentation](https://docs.harly.dev); this page is only about what
-comes next. Localization (Spanish, Brazilian Portuguese, German, French and
-Dutch) and MCP client metadata compatibility shipped in 0.5.0.
+comes next. Saved report views and task queues, the Email & messages settings,
+import preview and merge, proactive AI briefs, custom fields and job
+requisitions are done and listed under Unreleased in the changelog.
 
-_Last reviewed: 2026-11-18. Current release: 0.5.2._
+_Last reviewed: 2026-12-15. Current release: 0.6.2._
 
 Plans change as we learn. Work in progress is tracked in
 [issues](https://github.com/Vytral/harly/issues) and
@@ -27,34 +28,24 @@ end to end, through the interface and the API.
   gates). What remains is the dashboard editor: build, preview, version and
   publish a rubric without changing feedback recorded against an earlier
   version.
-- **Requisitions and custom fields.** Custom candidate and job fields, job
-  requisitions and offer approvals, with an auditable record of who approved
-  what.
-- **Import preview and merge.** Preview a CSV or ATS import, resume an
-  interrupted one, and merge duplicates instead of creating them.
 - **Reusable templates.** Versioned job, interview-kit, scorecard, pipeline and
   automation templates that a team applies to new jobs.
-- **Saved views.** Per-user saved filters, report views and task queues.
 - **Language defaults for emails.** A default language for candidate emails
   and messages at the workspace, job and offer level, so a French-speaking
   team doesn't have to set each candidate's language by hand.
-- **Email and message settings.** One place to manage email defaults, default
-  messages and templates, instead of spreading them across several settings
-  screens.
-- **Profile photo from the resume.** Extract the candidate's photo from the
-  CV when it has one, and let the recruiter keep or remove it.
-- **Wider API for automations.** More REST endpoints for tools like n8n and
-  Zapier, starting with the job hiring team, so integrations can route and
-  preprocess data themselves.
+- **Filter by custom fields.** Filter the candidates directory and saved views
+  by candidate custom fields.
+- **Wider API for automations.** More REST endpoints and MCP tools for
+  automation platforms such as n8n and Zapier, starting with the job hiring team, candidate imports
+  (stage, preview, confirm and resume) and the requisition actions that are
+  dashboard-only today (reassign, create a job from a requisition), so
+  integrations can route and preprocess data themselves.
 - **Volunteer programs.** Recruit and manage volunteers next to paid roles:
   volunteer openings, sign-ups, availability and onboarding, for associations
   and nonprofits that run on both.
 - **More integrations.** Ready-made connections for the tools small teams and
   associations already use, such as more calendar, storage, messaging and
   automation providers.
-- **Proactive AI briefs.** Stalled candidates, missing feedback and follow-ups,
-  every suggestion grounded in workspace data and confirmed before it writes
-  anything.
 
 ## Later
 
