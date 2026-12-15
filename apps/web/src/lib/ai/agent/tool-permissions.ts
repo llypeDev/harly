@@ -123,6 +123,9 @@ export const AGENT_WRITE_TOOL_PERMISSIONS: Record<AgentWriteTool, Permission> = 
   retryAutomationRun: "automations:manage",
   reconcileAutomationRun: "automations:manage",
   replayAutomationRun: "automations:manage",
+  assignApplicationOwner: "candidates:edit",
+  remindFeedback: "collab:write",
+  extendOfferDeadline: "offers:manage",
 };
 
 export function getRequiredReadToolPermission(toolName: string): Permission | null {

@@ -30,6 +30,9 @@ export const AGENT_WRITE_TOOLS = [
   "retryAutomationRun",
   "reconcileAutomationRun",
   "replayAutomationRun",
+  "assignApplicationOwner",
+  "remindFeedback",
+  "extendOfferDeadline",
 ] as const;
 
 export type AgentWriteTool = (typeof AGENT_WRITE_TOOLS)[number];

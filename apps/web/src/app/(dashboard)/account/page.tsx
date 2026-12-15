@@ -8,6 +8,8 @@ import { LanguageSelector } from "@/i18n/LanguageSelector";
 import { PageTitle } from "@/components/dashboard/PageTitleContext";
 import { AccountSettingsPanel } from "@/features/account/AccountSettingsPanel";
 import { EmailLanguagePreference } from "@/features/account/EmailLanguagePreference";
+import { BriefDigestPreference } from "@/features/briefs/BriefDigestPreference";
+import { isBriefDigestEnabled, isProactiveBriefsEnabled } from "@/features/briefs/service";
 import { TwoFactorCard } from "@/features/security/TwoFactorCard";
 import { PasskeysCard } from "@/features/security/PasskeysCard";
 import { listMySessionsAction } from "@/features/security/session-actions";
@@ -16,10 +18,14 @@ export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
   const t = await getTranslations("pages.account.page");
-  const { user } = await getWorkspaceContext();
+  const { user, organization } = await getWorkspaceContext();
   const demoLocked = isDemoMode();
   const profile = await getOwnProfileAction();
   const sessions = await listMySessionsAction();
+  const [briefsAvailable, briefDigestEnabled] = await Promise.all([
+    isProactiveBriefsEnabled(organization.id),
+    isBriefDigestEnabled(organization.id, user.id),
+  ]);
 
   let userPasskeys: Awaited<ReturnType<typeof getSecurityPasskeys>> = [];
   try {
@@ -69,6 +75,11 @@ export default async function AccountPage() {
             <LanguageSelector />
             <EmailLanguagePreference
               initialValue={profile?.preferredEmailLocale ?? null}
+              demoLocked={demoLocked}
+            />
+            <BriefDigestPreference
+              initialValue={briefDigestEnabled}
+              available={briefsAvailable}
               demoLocked={demoLocked}
             />
           </>

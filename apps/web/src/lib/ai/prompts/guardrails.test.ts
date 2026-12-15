@@ -36,6 +36,7 @@ describe("output language rule", () => {
     "suggest-scorecard-attributes",
     "summarize-interview-notes",
     "summarize-pipeline",
+    "write-brief",
   ])("%s applies the output language rule", (surface) => {
     const source = readFileSync(
       path.join(__dirname, "..", "surfaces", `${surface}.ts`),

@@ -26,6 +26,7 @@ const KIND_KEYS: Record<string, string> = {
   "native.signature.invitation": "nativeSignatureInvitation",
   "native.signature.otp": "nativeSignatureOtp",
   "report.scheduled": "reportScheduled",
+  "brief.digest": "briefDigest",
   "automation.email": "automationEmail",
   "candidate.bulk": "candidateBulk",
 };
@@ -83,6 +84,8 @@ export function summaryOf(
       return t("summary.applicationFor", { job: job ?? t("summary.roleFallback") });
     case "report.scheduled":
       return text(payload, "subject") ?? t("kinds.reportScheduled");
+    case "brief.digest":
+      return text(payload, "subject") ?? t("kinds.briefDigest");
     case "automation.email":
       return text(payload, "subject") ?? t("kinds.automationEmail");
     case "candidate.bulk":

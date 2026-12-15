@@ -37,6 +37,8 @@ import {
 import { isUnrestrictedScope } from "@/features/search/scope";
 import { getRolePolicy, requirePermission } from "@/features/workspaces/permissions-server";
 import { listScheduledReports } from "@/server/reports/scheduled";
+import { serializeBrief } from "@/features/briefs/serialize";
+import { getMyBrief } from "@/features/briefs/service";
 
 import { defineMcpTool, McpToolError, type McpToolDefinition } from "../../types";
 import { appLink, guarded, isoOrNull, pageFields } from "./shared";
@@ -409,6 +411,23 @@ export const reportsTools: McpToolDefinition[] = [
         jobApprovalsWaiting: approvals,
         url: appLink(ctx.appOrigin, "/dashboard"),
       };
+    },
+  }),
+
+  defineMcpTool({
+    name: "reports_my_brief",
+    title: "My brief",
+    description:
+      "Your proactive brief, the same one Home shows: stalled candidates (yours past their stage's time limit, and applications on your team's jobs nobody owns), missing feedback (overdue feedback you owe, and feedback teammates owe on your candidates), and follow-ups (your tasks due today or overdue, candidate replies waiting for you, interviews that ended without an outcome, offers expiring within 48 hours or recently expired). Each item has its facts, a link, and at most one suggestion. Suggestions are never executed by this tool: to act, use the matching write tool (tasks_create, applications_set_owner, offers_extend_deadline) or confirm it in Harly. Read-only; built from workspace data within your permissions and role scope. Returns { enabled: false } when an admin turned proactive briefs off.",
+    group: "reports",
+    scope: "reports:read",
+    permission: null,
+    annotations: READ,
+    input: z.object({}),
+    async run(_input, ctx) {
+      const mine = await getMyBrief();
+      if (!mine) return { enabled: false };
+      return serializeBrief(mine, { link: (path) => appLink(ctx.appOrigin, path), surface: "mcp" });
     },
   }),
 

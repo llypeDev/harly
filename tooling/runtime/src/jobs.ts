@@ -94,6 +94,15 @@ export const baseJobs: Job[] = [
     intervalMs: 15 * 60_000,
   },
   {
+    // The daily brief email, for members who turned it on: once per local day
+    // in their morning (08:00–11:00), only when the brief has something in it.
+    // Also forgets brief dismissals older than 60 days. Skipped in the demo.
+    name: "brief-digests",
+    path: "/api/cron/brief-digests",
+    intervalMs: 15 * 60_000,
+    timeoutMs: 120_000,
+  },
+  {
     name: "candidate-deletions",
     path: "/api/cron/candidate-deletions",
     intervalMs: 60_000,

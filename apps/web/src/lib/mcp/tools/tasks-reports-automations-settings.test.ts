@@ -25,6 +25,7 @@ const m = vi.hoisted(() => ({
   deleteWorkflowAction: vi.fn(),
   listWorkflowsAction: vi.fn(),
   getWorkspaceAuditLogs: vi.fn(),
+  getMyBrief: vi.fn(),
 }));
 
 vi.mock("@harly/db", () => ({ db: {}, jobs: {}, workspaceSettings: {} }));
@@ -82,6 +83,7 @@ vi.mock("@/features/workspaces/permissions-server", () => ({
   listWorkspaceRoles: vi.fn(),
 }));
 vi.mock("@/server/reports/scheduled", () => ({ listScheduledReports: vi.fn() }));
+vi.mock("@/features/briefs/service", () => ({ getMyBrief: m.getMyBrief }));
 
 vi.mock("@/features/automations/actions", () => ({
   approveWorkflowAction: vi.fn(),
@@ -480,6 +482,61 @@ describe("report tools", () => {
     const result = (await call("reports_funnel", { jobId, days: 90 })) as { jobId: string; applicationsReceived: number };
     expect(m.getJobFunnel).toHaveBeenCalledWith(expect.objectContaining({ workspaceId: "ws-1", jobId }));
     expect(result).toMatchObject({ jobId, applicationsReceived: 4 });
+  });
+
+  it("returns the caller's brief with links and suggestions it does not run", async () => {
+    const applicationId = "33333333-3333-4333-8333-333333333333";
+    m.getMyBrief.mockResolvedValue({
+      brief: {
+        generatedAt: "2026-12-15T10:00:00.000Z",
+        dayKey: "2026-12-15",
+        totalItems: 1,
+        factsHash: "abc",
+        sections: [
+          {
+            section: "stalled",
+            total: 1,
+            href: "/dashboard/candidates?mine=1&stalled=1",
+            items: [
+              {
+                key: `unowned:${applicationId}`,
+                kind: "unowned",
+                section: "stalled",
+                fingerprint: "unowned",
+                priority: 40,
+                href: `/dashboard/candidates/c-1?application=${applicationId}`,
+                values: { candidate: "Ana Soto", job: "Designer", stage: "Applied", days: 2 },
+                facts: { job: "Designer", stage: "Applied", daysWaiting: 2 },
+                suggestion: {
+                  action: "assignToMe",
+                  tool: "assignApplicationOwner",
+                  input: { applicationId, ownerId: "user-1" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+      summary: null,
+      aiAvailable: false,
+      digestEnabled: false,
+    });
+    const result = (await call("reports_my_brief", {})) as {
+      enabled: boolean;
+      sections: Array<{ title: string; items: Array<{ text: string; url: string; suggestion: { mcpTool: string } }> }>;
+    };
+    expect(result.enabled).toBe(true);
+    expect(result.sections[0]!.title).toBe("Stalled");
+    expect(result.sections[0]!.items[0]).toMatchObject({
+      text: "Ana Soto has no owner yet",
+      url: `https://harly.test/dashboard/candidates/c-1?application=${applicationId}`,
+      suggestion: { action: "assignToMe", mcpTool: "applications_set_owner" },
+    });
+  });
+
+  it("says so when proactive briefs are off", async () => {
+    m.getMyBrief.mockResolvedValue(null);
+    await expect(call("reports_my_brief", {})).resolves.toEqual({ enabled: false });
   });
 });
 

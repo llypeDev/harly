@@ -710,6 +710,12 @@ export const workspaceSettings = pgTable("workspace_settings", {
   aiResumeAnonymization: boolean("ai_resume_anonymization")
     .default(false)
     .notNull(),
+  // Proactive briefs on Home (stalled candidates, missing feedback, follow-ups),
+  // computed from workspace data by rules. AI only phrases the summary, and only
+  // when AI is configured. On by default; admins can turn it off.
+  proactiveBriefsEnabled: boolean("proactive_briefs_enabled")
+    .default(true)
+    .notNull(),
   // Cal.com scheduling (bring-your-own-key). Same AES-256-GCM encryption as the
   // AI key — the API key is never stored or returned in plaintext.
   calEnabled: boolean("cal_enabled").default(false).notNull(),
@@ -3866,6 +3872,81 @@ export const savedViews = pgTable(
 
 export type SavedView = typeof savedViews.$inferSelect;
 export type NewSavedView = typeof savedViews.$inferInsert;
+
+/**
+ * Per-member state of the proactive brief on Home: whether the member wants
+ * the daily brief email (off by default) and the day it was last sent, plus
+ * the cached AI summary. The summary is reused for the same local day and the
+ * same set of brief items, so Home does not call the model on every load. It
+ * is written from job titles, stage names and counts only, never candidate
+ * names or contact details.
+ */
+export const memberBriefs = pgTable(
+  "member_briefs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    digestEnabled: boolean("digest_enabled").default(false).notNull(),
+    // The member's local day ("yyyy-mm-dd") the brief email was last sent for.
+    digestLastSentOn: text("digest_last_sent_on"),
+    summaryText: text("summary_text"),
+    summaryLocale: text("summary_locale"),
+    // Local day and hash of the brief items the summary was written for.
+    summaryDayKey: text("summary_day_key"),
+    summaryFactsHash: text("summary_facts_hash"),
+    summaryGeneratedAt: timestamp("summary_generated_at", { withTimezone: true }),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("member_briefs_workspace_user_uidx").on(
+      table.workspaceId,
+      table.userId,
+    ),
+    index("member_briefs_digest_idx")
+      .on(table.workspaceId)
+      .where(sql`${table.digestEnabled} = true`),
+  ],
+);
+
+export type MemberBrief = typeof memberBriefs.$inferSelect;
+
+/**
+ * Brief items a member dismissed. An item stays hidden while its fingerprint
+ * (the facts that put it in the brief, such as the stage or the due date) is
+ * unchanged, and comes back when they change.
+ */
+export const briefDismissals = pgTable(
+  "brief_dismissals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    itemKey: text("item_key").notNull(),
+    fingerprint: text("fingerprint").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("brief_dismissals_workspace_user_item_uidx").on(
+      table.workspaceId,
+      table.userId,
+      table.itemKey,
+    ),
+    index("brief_dismissals_created_at_idx").on(table.createdAt),
+  ],
+);
+
+export type BriefDismissal = typeof briefDismissals.$inferSelect;
 
 // Versioned, recruiter-approved evaluation rubric. AI and deterministic rules
 // are both consumers of this neutral contract.

@@ -10908,6 +10908,10 @@
           "unsubscribe": {
             "title": "Abmeldelink",
             "detail": "Wird Massen- und Automations-E-Mails hinzugefügt. Wer sich abmeldet, kommt auf die Sperrliste."
+          },
+          "briefDigest": {
+            "title": "Täglicher Überblick",
+            "detail": "Wird jeden Morgen an Personen gesendet, die ihn in ihrem Konto aktivieren, nur wenn ihr Überblick etwas enthält."
           }
         },
         "relatedTitle": "Einstellungen an anderer Stelle, die deine E-Mails verändern",
@@ -10947,6 +10951,108 @@
             "off": "Aus."
           }
         }
+      }
+    },
+    "briefs": {
+      "aCandidate": "eine Kandidatin oder ein Kandidat",
+      "aTeammate": "Ein Teammitglied",
+      "aiNote": "Zusammenfassung von KI aus den Einträgen unten geschrieben.",
+      "sections": {
+        "stalled": "Stillstand",
+        "feedback": "Fehlendes Feedback",
+        "followUps": "Nachfassen"
+      },
+      "items": {
+        "noMovement": "{candidate} ist seit {days, plural, one {# Tag} other {# Tagen}} in {stage}",
+        "unowned": "{candidate} hat noch keine verantwortliche Person",
+        "feedbackIOwe": "Dein Feedback zu {candidate} ist überfällig",
+        "feedbackOwed": "{teammate} schuldet Feedback zu {candidate}",
+        "taskOverdue": "{task} ist überfällig",
+        "taskToday": "{task} ist heute fällig",
+        "needsReply": "{candidate} wartet auf eine Antwort: {subject}",
+        "needsReplyUnlinked": "Eine Antwort steht aus: {subject}",
+        "interviewUnclosed": "{interview} mit {candidate} hat kein Ergebnis",
+        "offerExpiring": "Das Angebot an {candidate} läuft in {hours, plural, one {# Stunde} other {# Stunden}} ab",
+        "offerExpired": "Das Angebot an {candidate} ist abgelaufen"
+      },
+      "context": {
+        "slaDays": "Frist {days, plural, one {# Tag} other {# Tage}}",
+        "waitingDays": "{days, plural, =0 {seit heute} one {wartet seit # Tag} other {wartet seit # Tagen}}",
+        "overdueDays": "{days, plural, =0 {heute fällig} one {# Tag überfällig} other {# Tage überfällig}}",
+        "daysAgo": "{days, plural, =0 {heute} one {vor # Tag} other {vor # Tagen}}"
+      },
+      "actions": {
+        "createFollowUp": "Nachfassen planen",
+        "assignToMe": "Mir zuweisen",
+        "remindFeedback": "Erinnern",
+        "extendOffer": "Verlängern",
+        "writeFeedback": "Feedback geben",
+        "recordOutcome": "Ergebnis erfassen",
+        "openReply": "Antworten",
+        "openTask": "Öffnen"
+      },
+      "summary": {
+        "template": "Heute: {parts}.",
+        "stalled": "{count, plural, one {# Kandidatur im Stillstand} other {# Kandidaturen im Stillstand}}",
+        "feedback": "{count, plural, one {# überfälliges Feedback} other {# überfällige Feedbacks}}",
+        "followUps": "{count, plural, one {# Mal nachfassen} other {# Mal nachfassen}}"
+      },
+      "seeAll": "Alle {count} ansehen",
+      "dismiss": "Ausblenden",
+      "dismissFailed": "Dieser Eintrag konnte nicht ausgeblendet werden.",
+      "actionFailed": "Das hat nicht geklappt. Versuche es erneut.",
+      "cancel": "Abbrechen",
+      "followUpTitle": "Bei {candidate} nachfassen",
+      "confirm": {
+        "createFollowUp": {
+          "title": "Aufgabe zum Nachfassen anlegen?",
+          "description": "Legt für dich eine heute fällige Aufgabe an, um bei {candidate} nachzufassen.",
+          "confirm": "Aufgabe anlegen",
+          "done": "Aufgabe angelegt."
+        },
+        "assignToMe": {
+          "title": "Dir zuweisen?",
+          "description": "Du wirst verantwortlich für die Bewerbung von {candidate} auf {job}.",
+          "confirm": "Mir zuweisen",
+          "done": "Die Bewerbung ist jetzt dir zugewiesen."
+        },
+        "remindFeedback": {
+          "title": "An Feedback erinnern?",
+          "description": "{teammate} wird an das überfällige Feedback zu {candidate} erinnert. Interview-Feedback wird in der App und per E-Mail erinnert, höchstens einmal täglich und dreimal; über das Profil angefragtes Feedback wird mit neuer Frist erneut angefragt.",
+          "confirm": "Erinnerung senden",
+          "done": "Erinnerung gesendet."
+        },
+        "extendOffer": {
+          "done": "Frist verlängert."
+        }
+      },
+      "digest": {
+        "subject": "{count, plural, one {Dein Überblick: # Sache braucht dich heute} other {Dein Überblick: # Sachen brauchen dich heute}}",
+        "greeting": "Guten Morgen, {name}.",
+        "greetingNoName": "Guten Morgen.",
+        "intro": "{count, plural, one {# Sache braucht dich heute:} other {# Sachen brauchen dich heute:}}",
+        "more": "Und {count} weitere",
+        "openHome": "Harly öffnen",
+        "footer": "Du erhältst diese E-Mail, weil du den täglichen Überblick aktiviert hast.",
+        "manage": "Schalte ihn in deinem Konto aus."
+      },
+      "settings": {
+        "title": "Proaktive Überblicke",
+        "description": "Die Startseite zeigt jeder Person ihre Kandidaturen im Stillstand, fehlendes Feedback und Nachfassaufgaben, mit einem vorgeschlagenen nächsten Schritt, den sie bestätigt, bevor sich etwas ändert. Man kann ihn auch jeden Morgen per E-Mail erhalten.",
+        "aiOn": "KI schreibt eine kurze Zusammenfassung aus Stellentiteln, Phasen und Zahlen, nie aus Namen von Kandidierenden.",
+        "aiOff": "Verbinde KI für eine kurze geschriebene Zusammenfassung; der Überblick funktioniert auch ohne.",
+        "enabled": "Proaktive Überblicke aktiviert",
+        "disabled": "Proaktive Überblicke deaktiviert",
+        "updateFailed": "Die Einstellung konnte nicht gespeichert werden."
+      },
+      "digestPreference": {
+        "title": "Täglicher Überblick per E-Mail",
+        "description": "Jeden Morgen eine E-Mail mit deinen Kandidaturen im Stillstand, fehlendem Feedback und Nachfassaufgaben. Nur wenn etwas ansteht.",
+        "label": "Meinen Überblick jeden Morgen per E-Mail senden",
+        "unavailable": "Proaktive Überblicke sind in diesem Workspace deaktiviert.",
+        "enabled": "Du erhältst deinen Überblick jeden Morgen.",
+        "disabled": "Überblick per E-Mail deaktiviert.",
+        "saveError": "Deine Einstellung konnte nicht gespeichert werden."
       }
     }
   },
@@ -12320,7 +12426,8 @@
         "reportScheduled": "Geplanter Bericht",
         "automationEmail": "Automatisierungs-E-Mail",
         "offerReminder": "Angebotserinnerung",
-        "candidateBulk": "Nachricht an Kandidaten"
+        "candidateBulk": "Nachricht an Kandidaten",
+        "briefDigest": "Täglicher Überblick"
       },
       "summary": {
         "applicationFallback": "Bewerbung",

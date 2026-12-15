@@ -130,6 +130,57 @@ Common uses:
 - Rejection email with a reason
 - Interview invitation with agenda
 
+### Proactive briefs
+
+**For you today** on Home lists what needs you, in three groups:
+
+- **Stalled**: your applications past their stage's time limit (see
+  [Stage time limits](/product/candidates-and-pipeline#stage-time-limits-and-no-movement)),
+  and active applications nobody owns on jobs whose hiring team you are on.
+- **Missing feedback**: feedback you owe that is past its deadline, and
+  feedback teammates owe on applications you own or on your team's jobs.
+- **Follow-ups**: your tasks that are overdue or due today, candidate
+  conversations waiting for your reply, interviews that ended without an
+  outcome, and offers that expire within 48 hours or expired in the last week.
+
+The brief is computed from workspace data by fixed rules, so it works without
+an AI provider. It only shows records you can open: each part needs the
+permission that reads it, and your role's job scope applies. Each group shows
+up to five items, most urgent first, with a link to the full list.
+
+Each item can suggest one next step. Steps that change something are confirmed
+first: Harly shows what will happen, checks your permission and scope again, and
+writes nothing until you confirm. The confirmed action is recorded in the audit
+log like the assistant's actions.
+
+| Item | Suggested step |
+| --- | --- |
+| Stalled application | Add a follow-up task for you, due today |
+| Application with no owner | Assign it to you |
+| Feedback a teammate owes | Remind them. Interview feedback gets the usual reminder in the app and by email, at most once a day and three times in all. Feedback asked for from the profile is asked again with a new deadline, at most once a day. |
+| Offer expiring or expired | Extend the respond-by date (you pick the date; the candidate is told) |
+| Feedback you owe, a waiting reply, an interview without an outcome, a task | Open the screen where you do it |
+
+The brief never suggests moving, rejecting or hiring a candidate, or deciding an
+offer. Dismiss an item with **×**: it stays hidden until its facts change, for
+example when the application moves to another stage or a new reply arrives.
+
+When AI is configured, the brief starts with a two- to four-sentence summary in
+your language. The model gets only item types, job titles, stage names and day
+or hour counts, never candidate or teammate names. Every sentence must name the
+items it is about and may only state numbers from those items. Sentences that
+fail these checks are dropped, and if none are left, Harly shows its own one-line
+summary. A summary is kept for the rest of the day while your items stay the
+same, and a changed brief is summarized again at most once an hour, so Home does
+not call the model on every visit.
+
+Admins can turn proactive briefs off in **Settings → AI**. Each person can get
+the brief by email every morning (between 08:00 and 11:00 in their time zone)
+by turning on **Daily brief email** in their account. It is off by default and
+is sent only when the brief has something in it. The
+[`reports_my_brief`](/developers/mcp) MCP tool and the REST endpoint
+`GET /api/v1/me/brief` return the same brief; neither runs a suggestion.
+
 ### Candidate anonymization
 
 Resume anonymization is a workspace setting in **Settings → AI**. When it is on:
@@ -265,7 +316,7 @@ for a feature you have not enabled or used.
 | Mailbox summary and reply | The email thread, including addresses | Paused. Nothing is sent. |
 | Scorecard comment refinement | The comment text and role title | Paused. |
 | Scorecard attribute suggestions, job description drafts, screening questions | Job details only | No change. No candidate data is sent. |
-| Pipeline headline | Aggregate counts only | No change. |
+| Proactive brief summary | For up to 15 brief items: the item type, job title, stage name and day or hour counts, plus the totals per group. No candidate or teammate names, contact details, résumés or messages. | No change. No candidate details are sent. |
 | Chat assistant | The conversation, your workspace and role, the candidate or job you have open, and the results of the tools the assistant calls. Tool results can include candidate names and contact details. | Tool results are redacted before the model sees them: candidate names become "Candidate" with a short code, and contact details, links, locations and names in free text are removed. Names you type into the conversation are still sent. |
 
 Anonymization applies to the scoring, matching, note-summary and chat-tool-result

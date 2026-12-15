@@ -476,6 +476,44 @@ export function buildWriteTools(permissions?: readonly Permission[]) {
         stepIndex: z.number().int().min(0).describe("The executable graph node index to replay."),
       }),
     }),
+
+    assignApplicationOwner: tool({
+      strict: true,
+      description:
+        "Propose setting (or clearing) the owner of one application. WRITE action — requires user confirmation. The owner must be a teammate who can see the job; use the current user's id for 'assign to me'. Resolve applicationId first.",
+      inputSchema: z.object({
+        summary,
+        applicationId: z.string().describe("The application."),
+        ownerId: z
+          .string()
+          .nullable()
+          .describe("The new owner's user id, or null to remove the owner."),
+      }),
+    }),
+
+    remindFeedback: tool({
+      strict: true,
+      description:
+        "Propose reminding a teammate of overdue feedback on an application. WRITE action — requires user confirmation. Interview feedback gets the usual reminder (in the app and by email, at most once a day and three times); feedback requested from the profile is asked again with a new deadline. Only for pending requests past their deadline.",
+      inputSchema: z.object({
+        summary,
+        requestId: z.string().describe("The overdue feedback request id."),
+        applicationId: z.string().describe("The application the feedback is about."),
+      }),
+    }),
+
+    extendOfferDeadline: tool({
+      strict: true,
+      description:
+        "Propose giving a candidate more time to answer a sent (or just expired) offer by moving its respond-by date. WRITE action — requires user confirmation. The candidate is told about the new date. Resolve offerId via listCandidateOffers. Never use this to decide an offer.",
+      inputSchema: z.object({
+        summary,
+        offerId: z.string().describe("The offer."),
+        expiresAt: z
+          .string()
+          .describe("The new respond-by moment as an ISO timestamp in UTC, e.g. the end of the chosen day."),
+      }),
+    }),
   };
 
   if (!permissions) return tools;

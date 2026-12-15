@@ -10908,6 +10908,10 @@
           "unsubscribe": {
             "title": "Link de descadastro",
             "detail": "Acrescentado aos e-mails em massa e de automações. Quem se descadastra entra na lista de supressão."
+          },
+          "briefDigest": {
+            "title": "Resumo diário",
+            "detail": "Enviado toda manhã para quem ativa na própria conta, só quando o resumo tem algo."
           }
         },
         "relatedTitle": "Configurações de outras telas que mudam seus e-mails",
@@ -10947,6 +10951,108 @@
             "off": "Desligadas."
           }
         }
+      }
+    },
+    "briefs": {
+      "aCandidate": "um candidato",
+      "aTeammate": "Um colega",
+      "aiNote": "Resumo escrito por IA a partir dos itens abaixo.",
+      "sections": {
+        "stalled": "Parados",
+        "feedback": "Feedback pendente",
+        "followUps": "Acompanhamentos"
+      },
+      "items": {
+        "noMovement": "{candidate} está em {stage} há {days, plural, one {# dia} other {# dias}}",
+        "unowned": "{candidate} ainda não tem responsável",
+        "feedbackIOwe": "Seu feedback sobre {candidate} está atrasado",
+        "feedbackOwed": "{teammate} deve feedback sobre {candidate}",
+        "taskOverdue": "{task} está atrasada",
+        "taskToday": "{task} vence hoje",
+        "needsReply": "{candidate} está esperando resposta: {subject}",
+        "needsReplyUnlinked": "Há uma resposta pendente: {subject}",
+        "interviewUnclosed": "{interview} com {candidate} está sem resultado",
+        "offerExpiring": "A proposta para {candidate} vence em {hours, plural, one {# hora} other {# horas}}",
+        "offerExpired": "A proposta para {candidate} venceu"
+      },
+      "context": {
+        "slaDays": "prazo de {days, plural, one {# dia} other {# dias}}",
+        "waitingDays": "{days, plural, =0 {desde hoje} one {esperando há # dia} other {esperando há # dias}}",
+        "overdueDays": "{days, plural, =0 {vence hoje} one {# dia de atraso} other {# dias de atraso}}",
+        "daysAgo": "{days, plural, =0 {hoje} one {há # dia} other {há # dias}}"
+      },
+      "actions": {
+        "createFollowUp": "Criar acompanhamento",
+        "assignToMe": "Assumir",
+        "remindFeedback": "Lembrar",
+        "extendOffer": "Prorrogar",
+        "writeFeedback": "Dar feedback",
+        "recordOutcome": "Registrar resultado",
+        "openReply": "Responder",
+        "openTask": "Abrir"
+      },
+      "summary": {
+        "template": "Hoje: {parts}.",
+        "stalled": "{count, plural, one {# candidato parado} other {# candidatos parados}}",
+        "feedback": "{count, plural, one {# feedback atrasado} other {# feedbacks atrasados}}",
+        "followUps": "{count, plural, one {# acompanhamento} other {# acompanhamentos}}"
+      },
+      "seeAll": "Ver todos os {count}",
+      "dismiss": "Dispensar",
+      "dismissFailed": "Não foi possível dispensar este item.",
+      "actionFailed": "Não deu certo. Tente de novo.",
+      "cancel": "Cancelar",
+      "followUpTitle": "Acompanhar {candidate}",
+      "confirm": {
+        "createFollowUp": {
+          "title": "Criar uma tarefa de acompanhamento?",
+          "description": "Cria uma tarefa para você, com vencimento hoje, para acompanhar {candidate}.",
+          "confirm": "Criar tarefa",
+          "done": "Acompanhamento criado."
+        },
+        "assignToMe": {
+          "title": "Assumir esta candidatura?",
+          "description": "Você passa a ser responsável pela candidatura de {candidate} para {job}.",
+          "confirm": "Assumir",
+          "done": "Agora você é responsável por esta candidatura."
+        },
+        "remindFeedback": {
+          "title": "Lembrar do feedback?",
+          "description": "{teammate} recebe um lembrete do feedback atrasado sobre {candidate}. Feedback de entrevista é lembrado no app e por e-mail, no máximo uma vez por dia e três vezes; feedback pedido pelo perfil é pedido de novo com um novo prazo.",
+          "confirm": "Enviar lembrete",
+          "done": "Lembrete enviado."
+        },
+        "extendOffer": {
+          "done": "Prazo prorrogado."
+        }
+      },
+      "digest": {
+        "subject": "{count, plural, one {Seu resumo: # item precisa de você hoje} other {Seu resumo: # itens precisam de você hoje}}",
+        "greeting": "Bom dia, {name}.",
+        "greetingNoName": "Bom dia.",
+        "intro": "{count, plural, one {# item precisa de você hoje:} other {# itens precisam de você hoje:}}",
+        "more": "E mais {count}",
+        "openHome": "Abrir o Harly",
+        "footer": "Você recebe este e-mail porque ativou o resumo diário.",
+        "manage": "Desative na sua conta."
+      },
+      "settings": {
+        "title": "Resumos proativos",
+        "description": "O Início mostra a cada pessoa seus candidatos parados, feedback pendente e acompanhamentos, com um próximo passo sugerido que ela confirma antes de qualquer mudança. Também dá para receber por e-mail toda manhã.",
+        "aiOn": "A IA escreve um resumo curto a partir de vagas, etapas e contagens, nunca de nomes de candidatos.",
+        "aiOff": "Conecte a IA para incluir um resumo curto escrito; o resumo funciona sem ela.",
+        "enabled": "Resumos proativos ativados",
+        "disabled": "Resumos proativos desativados",
+        "updateFailed": "Não foi possível atualizar a configuração."
+      },
+      "digestPreference": {
+        "title": "E-mail do resumo diário",
+        "description": "Toda manhã, um e-mail com seus candidatos parados, feedback pendente e acompanhamentos. Só é enviado quando há algo nele.",
+        "label": "Receber meu resumo toda manhã",
+        "unavailable": "Os resumos proativos estão desativados neste workspace.",
+        "enabled": "Você vai receber seu resumo toda manhã.",
+        "disabled": "E-mail do resumo desativado.",
+        "saveError": "Não foi possível salvar sua preferência."
       }
     }
   },
@@ -12320,7 +12426,8 @@
         "reportScheduled": "Relatório agendado",
         "automationEmail": "E-mail de automação",
         "offerReminder": "Lembrete de proposta",
-        "candidateBulk": "Mensagem ao candidato"
+        "candidateBulk": "Mensagem ao candidato",
+        "briefDigest": "Resumo diário"
       },
       "summary": {
         "applicationFallback": "Candidatura",

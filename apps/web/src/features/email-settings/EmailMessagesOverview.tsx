@@ -128,6 +128,7 @@ export async function EmailMessagesOverview({ overview }: { overview: Overview }
             control={links.portal ? <SettingLink href="/settings/portal" label={open} /> : undefined}
           />
           <SettingRow title={t("rows.privacy.title")} description={t("rows.privacy.detail")} />
+          <SettingRow title={t("rows.briefDigest.title")} description={t("rows.briefDigest.detail")} />
           <SettingRow
             title={t("rows.unsubscribe.title")}
             description={t("rows.unsubscribe.detail")}

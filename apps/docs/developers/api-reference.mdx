@@ -70,7 +70,10 @@ and needs the `interviews:feedback` permission.
 
 The legacy `webhooks:manage` scope is still accepted on existing keys and covers
 every webhook operation. `GET /api/v1/me` needs no scope and introspects the
-presented key. Every `/automations` path returns `410 Gone`, even when
+presented key. `GET /api/v1/me/brief` returns the
+[proactive brief](/product/ai-features#proactive-briefs) of the key's creator; it
+needs a secret key with `candidates:read`, and each part of the brief is
+included only when the key also holds the scope that reads it. Every `/automations` path returns `410 Gone`, even when
 Automations is enabled in the dashboard; use the dashboard or see
 [Automations](/developers/automations).
 

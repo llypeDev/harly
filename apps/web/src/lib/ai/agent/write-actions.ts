@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import {
   aiEvaluations,
   applications,
@@ -12,6 +12,7 @@ import {
   jobs,
   offers,
   tasks,
+  user,
 } from "@harly/db";
 
 import { getWorkspaceContextOrNull } from "@/features/workspaces/context";
@@ -41,7 +42,14 @@ import {
   bulkGenerateAiEvaluationsForJobAction,
   generateAiEvaluationAction,
 } from "@/features/candidates/ai-actions";
-import { createOffer, sendOffer, decideOffer } from "@/features/offers/actions";
+import { createOffer, sendOffer, decideOffer, extendDeadline } from "@/features/offers/actions";
+import { setApplicationOwnerAction } from "@/features/applications/ownership-actions";
+import {
+  loadFeedbackReminderTarget,
+  remindOverdueFeedback,
+} from "@/features/review/feedback-reminder";
+import { canRemindFeedback } from "@/features/briefs/rules";
+import { ApiError } from "@harly/api";
 import {
   scheduleInterview,
   setInterviewStatus,
@@ -640,6 +648,133 @@ async function resolveAgentWritePreview(
     };
   }
 
+  if (tool === "assignApplicationOwner") {
+    const applicationId = typeof input.applicationId === "string" ? input.applicationId : "";
+    const ownerId = typeof input.ownerId === "string" ? input.ownerId : null;
+    const [application] = await db
+      .select({
+        candidateFirstName: candidates.firstName,
+        candidateLastName: candidates.lastName,
+        jobTitle: jobs.title,
+        ownerId: applications.ownerId,
+      })
+      .from(applications)
+      .innerJoin(
+        candidates,
+        and(eq(candidates.id, applications.candidateId), eq(candidates.workspaceId, workspaceId), isNull(candidates.deletedAt)),
+      )
+      .innerJoin(jobs, and(eq(jobs.id, applications.jobId), eq(jobs.workspaceId, workspaceId), isNull(jobs.deletedAt)))
+      .where(and(eq(applications.id, applicationId), eq(applications.workspaceId, workspaceId)))
+      .limit(1);
+    if (!application) {
+      return { ok: false, title: "Action unavailable", details: [], error: "The selected application is no longer available." };
+    }
+    const ids = [application.ownerId, ownerId].filter((value): value is string => Boolean(value));
+    const names = ids.length
+      ? await db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, ids))
+      : [];
+    const nameOf = (id: string | null) => (id ? names.find((row) => row.id === id)?.name ?? null : null);
+    return {
+      ok: true,
+      canonical: true,
+      title: ownerId ? "Assign owner" : "Remove owner",
+      details: [
+        ...detail("Candidate", `${application.candidateFirstName} ${application.candidateLastName}`),
+        ...detail("Role", application.jobTitle),
+        ...detail("Current owner", nameOf(application.ownerId) ?? "Nobody"),
+        ...detail("New owner", nameOf(ownerId) ?? "Nobody"),
+      ],
+    };
+  }
+
+  if (tool === "remindFeedback") {
+    try {
+      const target = await loadFeedbackReminderTarget({
+        workspaceId,
+        actorUserId: actorId,
+        requestId: typeof input.requestId === "string" ? input.requestId : "",
+        applicationId: typeof input.applicationId === "string" ? input.applicationId : "",
+      });
+      const eligible = canRemindFeedback(
+        {
+          interviewId: target.interviewId,
+          remindedAt: target.remindedAt?.toISOString() ?? null,
+          reminderCount: target.reminderCount,
+          updatedAt: target.updatedAt.toISOString(),
+        },
+        new Date(),
+      );
+      if (!eligible) {
+        return {
+          ok: false,
+          title: "Remind about feedback",
+          details: [],
+          error: "A reminder was sent recently, or the limit of reminders was reached.",
+        };
+      }
+      return {
+        ok: true,
+        canonical: true,
+        title: "Remind about feedback",
+        details: [
+          ...detail("Teammate", target.reviewerName),
+          ...detail("Candidate", target.candidateName),
+          ...detail("Role", target.jobTitle),
+          ...detail("Was due", target.dueAt.toISOString().slice(0, 10)),
+          {
+            label: "Reminder",
+            value: target.interviewId
+              ? `In the app and by email (${target.reminderCount + 1} of 3)`
+              : "Asks again with a new deadline",
+          },
+        ],
+      };
+    } catch (error) {
+      if (error instanceof ApiError && error.status < 500) {
+        return { ok: false, title: "Action unavailable", details: [], error: error.message };
+      }
+      throw error;
+    }
+  }
+
+  if (tool === "extendOfferDeadline") {
+    const offerId = typeof input.offerId === "string" ? input.offerId : "";
+    const [offer] = await db
+      .select({
+        candidateFirstName: candidates.firstName,
+        candidateLastName: candidates.lastName,
+        jobTitle: jobs.title,
+        status: offers.status,
+        expiresAt: offers.expiresAt,
+      })
+      .from(offers)
+      .innerJoin(
+        candidates,
+        and(eq(candidates.id, offers.candidateId), eq(candidates.workspaceId, workspaceId), isNull(candidates.deletedAt)),
+      )
+      .innerJoin(jobs, and(eq(jobs.id, offers.jobId), eq(jobs.workspaceId, workspaceId), isNull(jobs.deletedAt)))
+      .where(and(eq(offers.id, offerId), eq(offers.workspaceId, workspaceId)))
+      .limit(1);
+    if (!offer) {
+      return { ok: false, title: "Action unavailable", details: [], error: "The selected offer is no longer available." };
+    }
+    if (offer.status !== "sent" && offer.status !== "expired") {
+      return { ok: false, title: "Extend offer deadline", details: [], error: "Only a sent or expired offer can be extended." };
+    }
+    return {
+      ok: true,
+      canonical: true,
+      title: "Extend offer deadline",
+      details: [
+        ...detail("Candidate", `${offer.candidateFirstName} ${offer.candidateLastName}`),
+        ...detail("Role", offer.jobTitle),
+        ...detail("Current respond-by", offer.expiresAt ? offer.expiresAt.toISOString().slice(0, 10) : "None"),
+        ...detail("New respond-by", typeof input.expiresAt === "string" ? input.expiresAt.slice(0, 10) : ""),
+        { label: "Candidate email", value: "The candidate is told about the new date" },
+      ],
+    };
+  }
+
   return { ok: true, canonical: false, title: "Review action", details: [] };
 }
 
@@ -1085,6 +1220,21 @@ const sendEmailSchema = z.object({
 
 const undoAgentActionSchema = z.object({
   receiptId: z.string().trim().min(1),
+});
+
+const assignApplicationOwnerSchema = z.object({
+  applicationId: z.uuid(),
+  ownerId: z.string().trim().min(1).max(200).nullable(),
+});
+
+const remindFeedbackSchema = z.object({
+  requestId: z.uuid(),
+  applicationId: z.uuid(),
+});
+
+const extendOfferDeadlineSchema = z.object({
+  offerId: z.uuid(),
+  expiresAt: z.iso.datetime(),
 });
 
 const generateCandidateScoreSchema = z.object({
@@ -1825,6 +1975,71 @@ const HANDLERS = {
         runId: run.id,
         replayOfRunId: input.runId,
         stepIndex: input.stepIndex,
+      };
+    },
+  },
+
+  assignApplicationOwner: {
+    schema: assignApplicationOwnerSchema,
+    run: async (
+      input: z.infer<typeof assignApplicationOwnerSchema>,
+    ): Promise<WriteResult> => {
+      const res = await setApplicationOwnerAction({
+        applicationIds: [input.applicationId],
+        ownerId: input.ownerId,
+      });
+      return {
+        success: res.success,
+        error: res.success ? undefined : res.error,
+        message: input.ownerId ? "Owner assigned." : "Owner removed.",
+        targets: recordTargets({ applicationId: input.applicationId }),
+      };
+    },
+  },
+
+  remindFeedback: {
+    schema: remindFeedbackSchema,
+    run: async (
+      input: z.infer<typeof remindFeedbackSchema>,
+      ctx: { workspaceId: string; userId: string },
+    ): Promise<WriteResult> => {
+      try {
+        const result = await remindOverdueFeedback({
+          workspaceId: ctx.workspaceId,
+          actorUserId: ctx.userId,
+          requestId: input.requestId,
+          applicationId: input.applicationId,
+        });
+        revalidatePath("/dashboard");
+        return {
+          success: true,
+          message:
+            result.kind === "reminded"
+              ? `Reminded ${result.reviewerName}.`
+              : `Asked ${result.reviewerName} again with a new deadline.`,
+          targets: recordTargets({ applicationId: input.applicationId }),
+        };
+      } catch (error) {
+        if (error instanceof ApiError && error.status < 500) {
+          return { success: false, error: error.message };
+        }
+        throw error;
+      }
+    },
+  },
+
+  extendOfferDeadline: {
+    schema: extendOfferDeadlineSchema,
+    run: async (
+      input: z.infer<typeof extendOfferDeadlineSchema>,
+    ): Promise<WriteResult> => {
+      const res = await extendDeadline({ offerId: input.offerId, expiresAt: input.expiresAt });
+      revalidatePath("/dashboard");
+      return {
+        success: res.success,
+        error: res.success ? undefined : res.error,
+        message: "Offer deadline extended.",
+        targets: recordTargets({ offerId: input.offerId }),
       };
     },
   },

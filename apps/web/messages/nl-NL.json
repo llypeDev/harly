@@ -10908,6 +10908,10 @@
           "unsubscribe": {
             "title": "Afmeldlink",
             "detail": "Toegevoegd aan bulk- en automatiseringsmails. Wie zich afmeldt, komt op de blokkeerlijst."
+          },
+          "briefDigest": {
+            "title": "Dagelijks overzicht",
+            "detail": "Wordt elke ochtend verstuurd naar wie het in het eigen account aanzet, alleen als er iets in het overzicht staat."
           }
         },
         "relatedTitle": "Instellingen elders die je e-mails veranderen",
@@ -10947,6 +10951,108 @@
             "off": "Uit."
           }
         }
+      }
+    },
+    "briefs": {
+      "aCandidate": "een kandidaat",
+      "aTeammate": "Een teamlid",
+      "aiNote": "Samenvatting door AI geschreven op basis van de items hieronder.",
+      "sections": {
+        "stalled": "Stilgevallen",
+        "feedback": "Ontbrekende feedback",
+        "followUps": "Opvolgen"
+      },
+      "items": {
+        "noMovement": "{candidate} staat al {days, plural, one {# dag} other {# dagen}} in {stage}",
+        "unowned": "{candidate} heeft nog geen eigenaar",
+        "feedbackIOwe": "Je feedback over {candidate} is te laat",
+        "feedbackOwed": "{teammate} moet nog feedback geven over {candidate}",
+        "taskOverdue": "{task} is te laat",
+        "taskToday": "{task} moet vandaag af",
+        "needsReply": "{candidate} wacht op een antwoord: {subject}",
+        "needsReplyUnlinked": "Er wacht een antwoord: {subject}",
+        "interviewUnclosed": "{interview} met {candidate} heeft geen uitkomst",
+        "offerExpiring": "Het aanbod aan {candidate} verloopt over {hours, plural, one {# uur} other {# uur}}",
+        "offerExpired": "Het aanbod aan {candidate} is verlopen"
+      },
+      "context": {
+        "slaDays": "termijn {days, plural, one {# dag} other {# dagen}}",
+        "waitingDays": "{days, plural, =0 {sinds vandaag} one {wacht # dag} other {wacht # dagen}}",
+        "overdueDays": "{days, plural, =0 {vandaag af} one {# dag te laat} other {# dagen te laat}}",
+        "daysAgo": "{days, plural, =0 {vandaag} one {# dag geleden} other {# dagen geleden}}"
+      },
+      "actions": {
+        "createFollowUp": "Opvolgtaak toevoegen",
+        "assignToMe": "Aan mij toewijzen",
+        "remindFeedback": "Herinneren",
+        "extendOffer": "Verlengen",
+        "writeFeedback": "Feedback geven",
+        "recordOutcome": "Uitkomst vastleggen",
+        "openReply": "Beantwoorden",
+        "openTask": "Openen"
+      },
+      "summary": {
+        "template": "Vandaag: {parts}.",
+        "stalled": "{count, plural, one {# stilgevallen kandidaat} other {# stilgevallen kandidaten}}",
+        "feedback": "{count, plural, one {# keer feedback te laat} other {# keer feedback te laat}}",
+        "followUps": "{count, plural, one {# keer opvolgen} other {# keer opvolgen}}"
+      },
+      "seeAll": "Alle {count} bekijken",
+      "dismiss": "Verbergen",
+      "dismissFailed": "Dit item kon niet worden verborgen.",
+      "actionFailed": "Dat lukte niet. Probeer het opnieuw.",
+      "cancel": "Annuleren",
+      "followUpTitle": "{candidate} opvolgen",
+      "confirm": {
+        "createFollowUp": {
+          "title": "Opvolgtaak toevoegen?",
+          "description": "Maakt een taak voor je aan, vandaag af, om {candidate} op te volgen.",
+          "confirm": "Taak toevoegen",
+          "done": "Opvolgtaak toegevoegd."
+        },
+        "assignToMe": {
+          "title": "Aan jou toewijzen?",
+          "description": "Je wordt eigenaar van de sollicitatie van {candidate} voor {job}.",
+          "confirm": "Aan mij toewijzen",
+          "done": "Je bent nu eigenaar van deze sollicitatie."
+        },
+        "remindFeedback": {
+          "title": "Herinneren aan feedback?",
+          "description": "{teammate} krijgt een herinnering over de te late feedback over {candidate}. Interviewfeedback wordt in de app en per e-mail herinnerd, hoogstens één keer per dag en drie keer; feedback die via het profiel is gevraagd, wordt opnieuw gevraagd met een nieuwe termijn.",
+          "confirm": "Herinnering sturen",
+          "done": "Herinnering verstuurd."
+        },
+        "extendOffer": {
+          "done": "Termijn verlengd."
+        }
+      },
+      "digest": {
+        "subject": "{count, plural, one {Je overzicht: # ding heeft je vandaag nodig} other {Je overzicht: # dingen hebben je vandaag nodig}}",
+        "greeting": "Goedemorgen {name},",
+        "greetingNoName": "Goedemorgen,",
+        "intro": "{count, plural, one {# ding heeft je vandaag nodig:} other {# dingen hebben je vandaag nodig:}}",
+        "more": "En nog {count}",
+        "openHome": "Harly openen",
+        "footer": "Je krijgt deze e-mail omdat je het dagelijkse overzicht hebt aangezet.",
+        "manage": "Zet het uit in je account."
+      },
+      "settings": {
+        "title": "Proactieve overzichten",
+        "description": "Home toont iedereen de eigen stilgevallen kandidaten, ontbrekende feedback en opvolgtaken, met een voorgestelde volgende stap die je bevestigt voordat er iets verandert. Je kunt het ook elke ochtend per e-mail krijgen.",
+        "aiOn": "AI schrijft een korte samenvatting op basis van functietitels, fases en aantallen, nooit van namen van kandidaten.",
+        "aiOff": "Koppel AI voor een korte geschreven samenvatting; het overzicht werkt ook zonder.",
+        "enabled": "Proactieve overzichten aangezet",
+        "disabled": "Proactieve overzichten uitgezet",
+        "updateFailed": "De instelling kon niet worden bijgewerkt."
+      },
+      "digestPreference": {
+        "title": "Dagelijks overzicht per e-mail",
+        "description": "Elke ochtend een e-mail met je stilgevallen kandidaten, ontbrekende feedback en opvolgtaken. Alleen als er iets in staat.",
+        "label": "Stuur me elke ochtend mijn overzicht",
+        "unavailable": "Proactieve overzichten staan uit in deze workspace.",
+        "enabled": "Je krijgt elke ochtend je overzicht.",
+        "disabled": "Overzicht per e-mail uitgezet.",
+        "saveError": "Je voorkeur kon niet worden opgeslagen."
       }
     }
   },
@@ -12320,7 +12426,8 @@
         "reportScheduled": "Ingepland rapport",
         "automationEmail": "E-mail uit automatisering",
         "offerReminder": "Herinnering voor aanbod",
-        "candidateBulk": "Bericht aan kandidaat"
+        "candidateBulk": "Bericht aan kandidaat",
+        "briefDigest": "Dagelijks overzicht"
       },
       "summary": {
         "applicationFallback": "Sollicitatie",

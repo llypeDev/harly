@@ -216,6 +216,8 @@ export type OverdueFeedbackRequest = {
 export async function listOverdueFeedbackRequests(
   now: Date = new Date(),
   limit = 100,
+  /** Narrow to these requests in one workspace (a manual reminder from the brief). */
+  only?: { workspaceId: string; requestIds: string[] },
 ): Promise<OverdueFeedbackRequest[]> {
   const nudgeBefore = new Date(now.getTime() - FEEDBACK_NUDGE_EVERY_HOURS * HOUR_MS);
   return db
@@ -252,6 +254,8 @@ export async function listOverdueFeedbackRequests(
     .innerJoin(authUsers, eq(authUsers.id, interviewFeedbackRequests.userId))
     .where(
       and(
+        only ? eq(interviewFeedbackRequests.workspaceId, only.workspaceId) : undefined,
+        only ? inArray(interviewFeedbackRequests.id, only.requestIds) : undefined,
         eq(interviewFeedbackRequests.status, "pending"),
         lte(interviewFeedbackRequests.dueAt, now),
         sql`${interviewFeedbackRequests.reminderCount} < ${FEEDBACK_MAX_NUDGES}`,

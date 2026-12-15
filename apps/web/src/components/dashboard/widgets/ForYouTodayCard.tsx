@@ -4,6 +4,8 @@ import type { Route } from "next";
 import { ListTodo, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { BriefList } from "@/features/briefs/BriefList";
+import type { MyBrief } from "@/features/briefs/service";
 import { Tile, TileHeader, EmptyHint } from "./primitives";
 
 export type ForYouItem = {
@@ -15,18 +17,24 @@ export type ForYouItem = {
 };
 
 /**
- * "For you today": one row per kind of work waiting on the viewer. Rows with
- * nothing pending are left out, so the list is the to-do and nothing else.
+ * "For you today": one row per kind of work waiting on the viewer, then the
+ * proactive brief (stalled candidates, missing feedback, follow-ups) with a
+ * suggested next step per item. Rows with nothing pending are left out, so the
+ * card is the to-do and nothing else.
  */
 export function ForYouTodayCard({
   items,
+  brief,
   className,
 }: {
   items: ForYouItem[];
+  /** The member's brief, or null when proactive briefs are off. */
+  brief?: MyBrief | null;
   className?: string;
 }) {
   const t = useTranslations("shell.forYouToday");
   const pending = items.filter((item) => item.count > 0);
+  const hasBrief = Boolean(brief && brief.brief.totalItems > 0);
   return (
     <Tile className={className}>
       <TileHeader icon={ListTodo} title={t("title")} />
@@ -55,9 +63,13 @@ export function ForYouTodayCard({
             );
           })}
         </ul>
-      ) : (
-        <EmptyHint icon={ListTodo} text={t("empty")} />
-      )}
+      ) : null}
+      {brief && hasBrief ? (
+        <div className={pending.length > 0 ? "border-t border-hairline pt-2" : "pt-3"}>
+          <BriefList brief={brief.brief} initialSummary={brief.summary} aiAvailable={brief.aiAvailable} />
+        </div>
+      ) : null}
+      {pending.length === 0 && !hasBrief ? <EmptyHint icon={ListTodo} text={t("empty")} /> : null}
     </Tile>
   );
 }

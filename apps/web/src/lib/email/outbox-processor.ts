@@ -591,6 +591,7 @@ async function failSuppressed(
  */
 const SILENT_FAILURE_KINDS: ReadonlySet<string> = new Set([
   "report.scheduled",
+  "brief.digest",
   "application.received.recruiter",
   "native.signature.otp",
 ]);
@@ -694,6 +695,8 @@ async function deliverRowOnce(
       case "native.signature.otp":
         return await deliverNativeSignatureOtp(row, database);
       case "report.scheduled":
+      // The daily brief email has the same shape: to, subject and a built body.
+      case "brief.digest":
         return await deliverScheduledReport(row, database);
       case "automation.email":
         return await deliverAutomationEmail(row, database);
@@ -922,7 +925,11 @@ async function deliverScheduledReport(row: OutboxRow, database: typeof db = db):
     companyName?: string;
   };
   if (!payload.to || !payload.subject || !payload.bodyHtml) {
-    await markFailed(row.id, "Scheduled report payload is incomplete.", database);
+    await markFailed(
+      row.id,
+      row.kind === "brief.digest" ? "Brief email payload is incomplete." : "Scheduled report payload is incomplete.",
+      database,
+    );
     return false;
   }
   const delivered = await sendRecorded(row, database, {

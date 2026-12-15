@@ -10908,6 +10908,10 @@
           "unsubscribe": {
             "title": "Lien de désabonnement",
             "detail": "Ajouté aux e-mails groupés et d’automatisation. Toute personne qui se désabonne rejoint la liste de suppression."
+          },
+          "briefDigest": {
+            "title": "Point du jour",
+            "detail": "Envoyé chaque matin aux personnes qui l'activent dans leur compte, seulement quand leur point contient quelque chose."
           }
         },
         "relatedTitle": "Réglages ailleurs qui modifient vos e-mails",
@@ -10947,6 +10951,108 @@
             "off": "Désactivées."
           }
         }
+      }
+    },
+    "briefs": {
+      "aCandidate": "une personne candidate",
+      "aTeammate": "Un membre de l'équipe",
+      "aiNote": "Résumé rédigé par l'IA à partir des éléments ci-dessous.",
+      "sections": {
+        "stalled": "En attente",
+        "feedback": "Retours manquants",
+        "followUps": "Relances"
+      },
+      "items": {
+        "noMovement": "{candidate} est à l'étape {stage} depuis {days, plural, one {# jour} other {# jours}}",
+        "unowned": "{candidate} n'a pas encore de responsable",
+        "feedbackIOwe": "Votre retour sur {candidate} est en retard",
+        "feedbackOwed": "{teammate} doit un retour sur {candidate}",
+        "taskOverdue": "{task} est en retard",
+        "taskToday": "{task} est à faire aujourd'hui",
+        "needsReply": "{candidate} attend une réponse : {subject}",
+        "needsReplyUnlinked": "Une réponse est en attente : {subject}",
+        "interviewUnclosed": "{interview} avec {candidate} n'a pas de résultat",
+        "offerExpiring": "L'offre faite à {candidate} expire dans {hours, plural, one {# heure} other {# heures}}",
+        "offerExpired": "L'offre faite à {candidate} a expiré"
+      },
+      "context": {
+        "slaDays": "délai {days, plural, one {# jour} other {# jours}}",
+        "waitingDays": "{days, plural, =0 {depuis aujourd'hui} one {en attente depuis # jour} other {en attente depuis # jours}}",
+        "overdueDays": "{days, plural, =0 {à rendre aujourd'hui} one {# jour de retard} other {# jours de retard}}",
+        "daysAgo": "{days, plural, =0 {aujourd'hui} one {il y a # jour} other {il y a # jours}}"
+      },
+      "actions": {
+        "createFollowUp": "Ajouter une relance",
+        "assignToMe": "M'assigner",
+        "remindFeedback": "Relancer",
+        "extendOffer": "Prolonger",
+        "writeFeedback": "Donner un retour",
+        "recordOutcome": "Saisir le résultat",
+        "openReply": "Répondre",
+        "openTask": "Ouvrir"
+      },
+      "summary": {
+        "template": "Aujourd'hui : {parts}.",
+        "stalled": "{count, plural, one {# candidature en attente} other {# candidatures en attente}}",
+        "feedback": "{count, plural, one {# retour en retard} other {# retours en retard}}",
+        "followUps": "{count, plural, one {# relance} other {# relances}}"
+      },
+      "seeAll": "Voir les {count}",
+      "dismiss": "Masquer",
+      "dismissFailed": "Impossible de masquer cet élément.",
+      "actionFailed": "Cela n'a pas fonctionné. Réessayez.",
+      "cancel": "Annuler",
+      "followUpTitle": "Relancer {candidate}",
+      "confirm": {
+        "createFollowUp": {
+          "title": "Ajouter une tâche de relance ?",
+          "description": "Crée une tâche pour vous, à faire aujourd'hui, pour relancer {candidate}.",
+          "confirm": "Ajouter la tâche",
+          "done": "Relance ajoutée."
+        },
+        "assignToMe": {
+          "title": "Vous l'assigner ?",
+          "description": "Vous devenez responsable de la candidature de {candidate} pour {job}.",
+          "confirm": "M'assigner",
+          "done": "Vous êtes maintenant responsable de cette candidature."
+        },
+        "remindFeedback": {
+          "title": "Relancer pour le retour ?",
+          "description": "{teammate} reçoit un rappel pour le retour en retard sur {candidate}. Les retours d'entretien sont rappelés dans l'application et par e-mail, au plus une fois par jour et trois fois ; un retour demandé depuis le profil est redemandé avec un nouveau délai.",
+          "confirm": "Envoyer le rappel",
+          "done": "Rappel envoyé."
+        },
+        "extendOffer": {
+          "done": "Délai prolongé."
+        }
+      },
+      "digest": {
+        "subject": "{count, plural, one {Votre point du jour : # élément vous attend} other {Votre point du jour : # éléments vous attendent}}",
+        "greeting": "Bonjour {name},",
+        "greetingNoName": "Bonjour,",
+        "intro": "{count, plural, one {# élément vous attend aujourd'hui :} other {# éléments vous attendent aujourd'hui :}}",
+        "more": "Et {count} de plus",
+        "openHome": "Ouvrir Harly",
+        "footer": "Vous recevez cet e-mail parce que vous avez activé le point du jour.",
+        "manage": "Désactivez-le dans votre compte."
+      },
+      "settings": {
+        "title": "Points proactifs",
+        "description": "L'accueil montre à chaque personne ses candidatures en attente, ses retours manquants et ses relances, avec une prochaine étape suggérée à confirmer avant tout changement. On peut aussi le recevoir par e-mail chaque matin.",
+        "aiOn": "L'IA rédige un court résumé à partir des intitulés de poste, des étapes et des nombres, jamais des noms des personnes candidates.",
+        "aiOff": "Connectez l'IA pour ajouter un court résumé rédigé ; le point fonctionne sans elle.",
+        "enabled": "Points proactifs activés",
+        "disabled": "Points proactifs désactivés",
+        "updateFailed": "Impossible de mettre à jour le réglage."
+      },
+      "digestPreference": {
+        "title": "Point du jour par e-mail",
+        "description": "Chaque matin, un e-mail avec vos candidatures en attente, vos retours manquants et vos relances. Envoyé seulement s'il y a quelque chose.",
+        "label": "M'envoyer mon point chaque matin",
+        "unavailable": "Les points proactifs sont désactivés dans cet espace de travail.",
+        "enabled": "Vous recevrez votre point chaque matin.",
+        "disabled": "Point par e-mail désactivé.",
+        "saveError": "Impossible d'enregistrer votre préférence."
       }
     }
   },
@@ -12320,7 +12426,8 @@
         "reportScheduled": "Rapport planifié",
         "automationEmail": "E-mail d’automatisation",
         "offerReminder": "Rappel d’offre",
-        "candidateBulk": "Message au candidat"
+        "candidateBulk": "Message au candidat",
+        "briefDigest": "Point du jour"
       },
       "summary": {
         "applicationFallback": "Candidature",

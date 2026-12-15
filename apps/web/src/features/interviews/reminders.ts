@@ -24,6 +24,7 @@ import {
   createDueFeedbackRequests,
   listOverdueFeedbackRequests,
   nudgeOverdueFeedback,
+  type OverdueFeedbackRequest,
 } from "./feedback-requests";
 import { loadInterviewPeople } from "./participants";
 import { interviewModeTitle, interviewTypeTitle } from "./shared";
@@ -205,37 +206,49 @@ export async function chaseInterviewFeedback(
   let nudged = 0;
   for (const request of overdue) {
     try {
-      await nudgeOverdueFeedback(request, now);
-      // Feedback a teammate asked for from the profile is nudged in the app only;
-      // the reminder email is written around an interview.
-      if (request.userEmail && request.interviewId && request.interviewType && request.scheduledAt) {
-        const tl = await getTranslations("labels.interviews");
-        const outboxId = await enqueueEmailOutbox(
-          request.workspaceId,
-          "interview.interviewer",
-          {
-            recipientEmail: request.userEmail,
-            recipientName: request.userName ?? undefined,
-            action: "feedback_due",
-            candidateName: request.candidateName,
-            companyName: await companyName(request.workspaceId),
-            jobTitle: request.jobTitle,
-            interviewType: interviewTypeTitle(tl, request.interviewType),
-            interviewTypeId: request.interviewType,
-            scheduledAt: request.scheduledAt.toISOString(),
-            interviewId: request.interviewId,
-            candidateUrl: `${getHarlyPublicOrigin()}/dashboard/candidates/${request.candidateId}?application=${request.applicationId}`,
-          },
-          `interview:${request.interviewId}:feedback-due:${request.userId}:${request.reminderCount + 1}`,
-        );
-        await processEmailOutbox({ ids: [outboxId], workspaceId: request.workspaceId });
-      }
+      await deliverFeedbackNudge(request, now);
       nudged += 1;
     } catch (error) {
       log.error(error, "feedback nudge failed");
     }
   }
   return { feedbackRequests, nudged };
+}
+
+/**
+ * Nudge one overdue request: in the app, and by email when it is about an
+ * interview. Used by the scheduler and by a manual reminder from the brief, so
+ * both share the 24-hour spacing and the cap on reminders.
+ */
+export async function deliverFeedbackNudge(
+  request: OverdueFeedbackRequest,
+  now: Date = new Date(),
+): Promise<void> {
+  await nudgeOverdueFeedback(request, now);
+  // Feedback a teammate asked for from the profile is nudged in the app only;
+  // the reminder email is written around an interview.
+  if (request.userEmail && request.interviewId && request.interviewType && request.scheduledAt) {
+    const tl = await getTranslations("labels.interviews");
+    const outboxId = await enqueueEmailOutbox(
+      request.workspaceId,
+      "interview.interviewer",
+      {
+        recipientEmail: request.userEmail,
+        recipientName: request.userName ?? undefined,
+        action: "feedback_due",
+        candidateName: request.candidateName,
+        companyName: await companyName(request.workspaceId),
+        jobTitle: request.jobTitle,
+        interviewType: interviewTypeTitle(tl, request.interviewType),
+        interviewTypeId: request.interviewType,
+        scheduledAt: request.scheduledAt.toISOString(),
+        interviewId: request.interviewId,
+        candidateUrl: `${getHarlyPublicOrigin()}/dashboard/candidates/${request.candidateId}?application=${request.applicationId}`,
+      },
+      `interview:${request.interviewId}:feedback-due:${request.userId}:${request.reminderCount + 1}`,
+    );
+    await processEmailOutbox({ ids: [outboxId], workspaceId: request.workspaceId });
+  }
 }
 
 async function companyName(workspaceId: string): Promise<string> {

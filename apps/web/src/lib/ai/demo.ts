@@ -27,7 +27,8 @@ export const DEMO_CHAT_MAX_OUTPUT_TOKENS = 1_536;
  *   mutate real workflows and enqueue durable simulation jobs;
  * - sendCandidateEmail: outbound email is suppressed anyway, keep the model
  *   from promising it;
- * - bulkScoreJob: fans out one LLM call per applicant.
+ * - bulkScoreJob: fans out one LLM call per applicant;
+ * - remindFeedback, extendOfferDeadline: they email a teammate or the candidate.
  */
 export const DEMO_BLOCKED_AGENT_TOOLS: ReadonlySet<string> = new Set([
   "listAutomationTools",
@@ -50,6 +51,9 @@ export const DEMO_BLOCKED_AGENT_TOOLS: ReadonlySet<string> = new Set([
   "replayAutomationRun",
   "sendCandidateEmail",
   "bulkScoreJob",
+  // Both email people (a teammate's reminder, the candidate's new deadline).
+  "remindFeedback",
+  "extendOfferDeadline",
 ]);
 
 export function isDemoBlockedAgentTool(name: string, demo = isDemoMode()): boolean {

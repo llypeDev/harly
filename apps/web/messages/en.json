@@ -10908,6 +10908,10 @@
           "unsubscribe": {
             "title": "Unsubscribe link",
             "detail": "Added to bulk and automation emails. Anyone who unsubscribes joins the suppression list."
+          },
+          "briefDigest": {
+            "title": "Daily brief",
+            "detail": "Sent each morning to people who turn it on in their account, only when their brief has something in it."
           }
         },
         "relatedTitle": "Settings elsewhere that change your emails",
@@ -10947,6 +10951,108 @@
             "off": "Off."
           }
         }
+      }
+    },
+    "briefs": {
+      "aCandidate": "a candidate",
+      "aTeammate": "A teammate",
+      "aiNote": "Summary written by AI from the items below.",
+      "sections": {
+        "stalled": "Stalled",
+        "feedback": "Missing feedback",
+        "followUps": "Follow-ups"
+      },
+      "items": {
+        "noMovement": "{candidate} has been in {stage} for {days, plural, one {# day} other {# days}}",
+        "unowned": "{candidate} has no owner yet",
+        "feedbackIOwe": "Your feedback on {candidate} is overdue",
+        "feedbackOwed": "{teammate} owes feedback on {candidate}",
+        "taskOverdue": "{task} is overdue",
+        "taskToday": "{task} is due today",
+        "needsReply": "{candidate} is waiting for a reply: {subject}",
+        "needsReplyUnlinked": "A reply is waiting: {subject}",
+        "interviewUnclosed": "{interview} with {candidate} has no outcome",
+        "offerExpiring": "The offer to {candidate} expires in {hours, plural, one {# hour} other {# hours}}",
+        "offerExpired": "The offer to {candidate} expired"
+      },
+      "context": {
+        "slaDays": "time limit {days, plural, one {# day} other {# days}}",
+        "waitingDays": "{days, plural, =0 {since today} one {waiting # day} other {waiting # days}}",
+        "overdueDays": "{days, plural, =0 {due today} one {# day overdue} other {# days overdue}}",
+        "daysAgo": "{days, plural, =0 {today} one {# day ago} other {# days ago}}"
+      },
+      "actions": {
+        "createFollowUp": "Add follow-up",
+        "assignToMe": "Assign to me",
+        "remindFeedback": "Remind",
+        "extendOffer": "Extend",
+        "writeFeedback": "Give feedback",
+        "recordOutcome": "Record outcome",
+        "openReply": "Reply",
+        "openTask": "Open"
+      },
+      "summary": {
+        "template": "Today: {parts}.",
+        "stalled": "{count, plural, one {# stalled candidate} other {# stalled candidates}}",
+        "feedback": "{count, plural, one {# piece of feedback overdue} other {# pieces of feedback overdue}}",
+        "followUps": "{count, plural, one {# follow-up} other {# follow-ups}}"
+      },
+      "seeAll": "See all {count}",
+      "dismiss": "Dismiss",
+      "dismissFailed": "Could not dismiss this item.",
+      "actionFailed": "That didn't work. Try again.",
+      "cancel": "Cancel",
+      "followUpTitle": "Follow up with {candidate}",
+      "confirm": {
+        "createFollowUp": {
+          "title": "Add a follow-up task?",
+          "description": "Creates a task for you, due today, to follow up with {candidate}.",
+          "confirm": "Add task",
+          "done": "Follow-up added."
+        },
+        "assignToMe": {
+          "title": "Assign to you?",
+          "description": "You become the owner of {candidate}'s application for {job}.",
+          "confirm": "Assign to me",
+          "done": "You own this application now."
+        },
+        "remindFeedback": {
+          "title": "Remind about feedback?",
+          "description": "{teammate} gets a reminder about the overdue feedback on {candidate}. Interview feedback is reminded in the app and by email, at most once a day and three times; feedback asked for from the profile is asked again with a new deadline.",
+          "confirm": "Send reminder",
+          "done": "Reminder sent."
+        },
+        "extendOffer": {
+          "done": "Deadline extended."
+        }
+      },
+      "digest": {
+        "subject": "{count, plural, one {Your brief: # thing needs you today} other {Your brief: # things need you today}}",
+        "greeting": "Good morning, {name}.",
+        "greetingNoName": "Good morning.",
+        "intro": "{count, plural, one {# thing needs you today:} other {# things need you today:}}",
+        "more": "And {count} more",
+        "openHome": "Open Harly",
+        "footer": "You get this email because you turned on the daily brief.",
+        "manage": "Turn it off in your account."
+      },
+      "settings": {
+        "title": "Proactive briefs",
+        "description": "Home lists each person's stalled candidates, missing feedback and follow-ups, with a suggested next step they confirm before anything changes. People can also get it by email each morning.",
+        "aiOn": "AI writes a short summary from job titles, stages and counts, never from candidate names.",
+        "aiOff": "Connect AI to add a short written summary; the brief works without it.",
+        "enabled": "Proactive briefs turned on",
+        "disabled": "Proactive briefs turned off",
+        "updateFailed": "Could not update the setting."
+      },
+      "digestPreference": {
+        "title": "Daily brief email",
+        "description": "Each morning, an email with your stalled candidates, missing feedback and follow-ups. Sent only when there is something in it.",
+        "label": "Email me my brief each morning",
+        "unavailable": "Proactive briefs are turned off for this workspace.",
+        "enabled": "You'll get your brief each morning.",
+        "disabled": "Brief email turned off.",
+        "saveError": "Could not save your preference."
       }
     }
   },
@@ -12320,7 +12426,8 @@
         "reportScheduled": "Scheduled report",
         "automationEmail": "Automation email",
         "offerReminder": "Offer reminder",
-        "candidateBulk": "Message to candidate"
+        "candidateBulk": "Message to candidate",
+        "briefDigest": "Daily brief"
       },
       "summary": {
         "applicationFallback": "Application",

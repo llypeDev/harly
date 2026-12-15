@@ -24,6 +24,9 @@ export type NoMovementItem = {
   avatarFallbackSrcs: string[];
   job: string;
   stage: string;
+  stageId: string;
+  /** ISO time the application entered its current stage. */
+  stageEnteredAt: string;
   daysInStage: number;
   slaDays: number;
 };
@@ -89,6 +92,7 @@ export async function getNoMovement(
         githubUrl: candidates.githubUrl,
         job: jobs.title,
         stage: jobStages.name,
+        stageId: jobStages.id,
         slaDays: jobStages.slaDays,
         enteredAt: stageEnteredAtSql(),
       })
@@ -138,6 +142,8 @@ export async function getNoMovement(
       avatarFallbackSrcs: candidateAvatarFallbackSrcs(row.email, row.githubUrl, { gravatarEnabled }),
       job: row.job,
       stage: row.stage,
+      stageId: row.stageId,
+      stageEnteredAt: new Date(row.enteredAt).toISOString(),
       daysInStage: daysSince(row.enteredAt),
       slaDays: effectiveSlaDays(row.slaDays),
     })),
