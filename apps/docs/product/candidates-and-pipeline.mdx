@@ -366,14 +366,56 @@ the retention period recorded in your [privacy settings](/security/privacy).
 
 ## Import candidates
 
-Owners and administrators can import candidates from a CSV file or a supported
-ATS from **Candidates → Import candidates**. Select the destination job before
-starting the import.
+Anyone who can edit candidates on a job (the `candidates:edit` permission, with
+the job inside their role's scope) can import candidates into it from
+**Candidates → Import candidates**, from a CSV file or a supported ATS. Select
+the destination job, which must be open for applications, then the source.
 
-For an ATS import, create the provider credential first, then choose the ATS,
-paste the credential, and select its import action. The credential is used for
-that import and is not saved by Harly. Profiles missing a first name, last name,
-or email are skipped. See the detailed guides for [JOIN.com](/integrations/join),
+An import has three steps, and nothing is written until you confirm:
+
+1. **Read the rows.** For a CSV file, map its columns and choose **Review**.
+   Files hold up to 500 rows. For an ATS, create the provider credential first,
+   then choose the ATS, paste the credential and select its import action. The
+   credential is used for that request and is never saved by Harly; only the
+   fetched profiles are kept for the review. Profiles missing a first name,
+   last name or email are skipped by the provider importers, and an ATS import
+   holds up to 5,000 candidates.
+2. **Review.** Harly checks every row and compares it with the candidates you
+   can see, using the same rule as the duplicate alert on a profile:
+   - A **strong match** shares an email, phone number, LinkedIn or GitHub
+     profile with an existing candidate. It's **merged** into that candidate by
+     default instead of creating a second profile. A candidate with exactly the
+     same email can only be merged or skipped.
+   - A **possible duplicate** has only the same full name. It's added as a new
+     candidate by default, flagged so you can merge or skip it instead.
+   - **Problems** are skipped: a missing name, an invalid email, the same email
+     as an earlier row, a candidate with that email in the trash (restore them
+     first), or a candidate with that email outside the jobs you can access.
+     Harly reveals nothing else about that candidate.
+
+   Change the action of any row, or of all strong matches or possible
+   duplicates at once. A merge fills in what the existing profile is missing
+   and combines skills, and leaves the rest of the profile as it is. Turn on
+   **Update existing profiles** to let imported values replace the profile's
+   own instead; the email never changes. A matched candidate already in the job
+   keeps their application and is counted as **already in this job**.
+3. **Import.** Choose **Import** to write the rows. Each row is written once
+   and on its own, so one bad row never stops the others. You can close the
+   panel: the import continues in the background, and you get a notification
+   when it ends. If the server restarts, the import resumes where it stopped.
+   **Candidates → Import candidates** lists your unfinished imports, to review
+   one you left or follow one that is running, and to discard or stop it.
+
+Imported applications record their origin as the source, for example **CSV
+import** or **Greenhouse import**. Each import's start and end are in the
+audit log with its counts, never the imported data. An import stops, keeping
+the rows already written, if the job is deleted or stops taking applications,
+or if you lose permission to add candidates to it.
+
+The rows of an import are kept only while it's in progress. They're deleted
+when the import ends; a few row numbers and reasons stay so you can see which
+rows were skipped. An import you never start is discarded after 7 days. See the
+detailed guides for [JOIN.com](/integrations/join),
 [Greenhouse](/integrations/greenhouse), [Workable](/integrations/workable),
 [Ashby](/integrations/ashby), and [Lever](/integrations/lever) for provider
 permissions, field mapping, limits, and document limitations.

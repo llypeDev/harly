@@ -1,6 +1,6 @@
 ---
 title: "Greenhouse candidate import"
-description: "Import Greenhouse candidates and application data into a Harly job using a read-only Harvest API key, with stage mapping and re-import controls."
+description: "Import Greenhouse candidates into a Harly job with a read-only Harvest API key, and review them and merge duplicates before anything is written."
 ---
 
 Harly imports Greenhouse candidates through the [Harvest API](https://developers.greenhouse.io/harvest.html). This is a one-time migration into a selected Harly job, not a live sync.
@@ -50,6 +50,14 @@ and maps:
 
 The importer reads at most **5,000 candidates** per run. Records without a
 first name, last name, or email are skipped and included in the summary.
+
+Before anything is written, Harly shows the fetched profiles for review and
+matches them with your existing candidates: a profile with the same email,
+phone number, or LinkedIn or GitHub profile is merged into the existing
+candidate instead of creating a duplicate. Imported applications record
+**Greenhouse import** as their source. See
+[Import candidates](/product/candidates-and-pipeline#import-candidates) for
+the review, the import in the background, and what Harly keeps.
 
 <Warning>
   Harly currently imports profile data only from Greenhouse. Resumes,

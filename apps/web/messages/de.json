@@ -5199,9 +5199,7 @@
         "sourceLabel": "Quelle",
         "importSourceAria": "Importquelle",
         "sources": {
-          "csv": "CSV-Datei",
-          "genericCandidate": "Kandidat",
-          "genericSource": "Quelle"
+          "csv": "CSV-Datei"
         },
         "sourceHints": {
           "csv": "Tabelle hochladen",
@@ -5218,6 +5216,9 @@
         "close": "Schließen",
         "cancel": "Abbrechen",
         "importing": "Wird importiert…",
+        "analyzing": "Zeilen werden geprüft…",
+        "fetching": "Profile werden abgerufen…",
+        "reviewCount": "{count, plural, one {# Zeile prüfen} other {# Zeilen prüfen}}",
         "importCount": "{count, plural, one {# Kandidat importieren} other {# Kandidaten importieren}}",
         "greenhouseKeyLabel": "Greenhouse-API-Schlüssel",
         "greenhouseKeyPlaceholder": "Harvest-API-Schlüssel",
@@ -5249,15 +5250,10 @@
         "notProvided": "Nicht angegeben",
         "previewSummary": "{total, plural, one {# Zeile} other {# Zeilen}} gefunden, {ready} bereit zum Import.",
         "previewSummaryTruncated": "{total, plural, one {# Zeile} other {# Zeilen}} gefunden, {ready} bereit zum Import. Angezeigt werden die ersten {shown}.",
-        "importedCsv": "{count, plural, one {# Kandidat} other {# Kandidaten}} importiert.",
-        "importedFromSource": "{count, plural, one {# {source}-Kandidat} other {# {source}-Kandidaten}} importiert.",
-        "noneImported": "Es wurden keine Kandidaten importiert.",
-        "importedSummary": "<strong>{count}</strong> {count, plural, one {Kandidat} other {Kandidaten}} importiert.",
         "alreadyInPipeline": "{count} bereits in der Pipeline dieser Stelle.",
         "skippedSummary": "{count} unvollständige {source}-{count, plural, one {Profil wurde} other {Profile wurden}} übersprungen.",
         "skippedRows": "{count, plural, one {# Zeile} other {# Zeilen}} übersprungen:",
         "rowError": "Zeile {row}: {reason}",
-        "rowErrorWithEmail": "Zeile {row} ({email}): {reason}",
         "fileErrors": {
           "needsHeaderAndRow": "Die Datei braucht eine Kopfzeile und mindestens einen Kandidaten.",
           "noCandidateRows": "Die Datei enthält keine Kandidatenzeilen.",
@@ -5267,6 +5263,117 @@
           "duplicateColumn": "Jede Quellspalte kann nur einmal zugeordnet werden.",
           "nameRequired": "Ordne {fullName} zu oder beide Felder {firstName} und {lastName}.",
           "emailRequired": "Ordne die Spalte {email} zu."
+        },
+        "matchedOn": "Gleich: {reasons}",
+        "unfinished": {
+          "title": "Nicht abgeschlossene Importe",
+          "description": "Mach dort weiter, wo du aufgehört hast. Ein Import, der nicht innerhalb von 7 Tagen gestartet wird, wird verworfen.",
+          "row": "{source} in {job}",
+          "rows": "{count, plural, one {# Zeile} other {# Zeilen}}",
+          "review": "Prüfen",
+          "showProgress": "Fortschritt anzeigen",
+          "discard": "Verwerfen",
+          "discarded": "Import verworfen. Bereits importierte Kandidaten bleiben erhalten."
+        },
+        "statuses": {
+          "ready": "Wartet auf Prüfung",
+          "running": "Wird importiert",
+          "completed": "Abgeschlossen",
+          "failed": "Abgebrochen",
+          "cancelled": "Verworfen",
+          "expired": "Abgelaufen"
+        },
+        "review": {
+          "summary": "{total, plural, one {# Zeile} other {# Zeilen}} aus {source}: {create} neu hinzufügen, {merge} mit vorhandenen Kandidaten zusammenführen, {skip} überspringen.",
+          "strongCount": "{count, plural, one {# sicherer Treffer} other {# sichere Treffer}}",
+          "possibleCount": "{count, plural, one {# mögliches Duplikat} other {# mögliche Duplikate}}",
+          "problemCount": "{count, plural, one {# Problem} other {# Probleme}}",
+          "inJobCount": "{count} bereits in dieser Stelle",
+          "updateExisting": "Vorhandene Profile aktualisieren",
+          "updateExistingHelp": "Aus: Beim Zusammenführen wird nur ergänzt, was einem vorhandenen Profil fehlt. An: Importierte Werte ersetzen die des Profils. Die E-Mail-Adresse ändert sich nie.",
+          "groupLabel": {
+            "strong": "Sichere Treffer ({count})",
+            "possible": "Mögliche Duplikate ({count})"
+          },
+          "applyToAll": "Für alle übernehmen…",
+          "filterAria": "Angezeigte Zeilen",
+          "empty": "Hier gibt es keine Zeilen.",
+          "columns": {
+            "row": "Zeile",
+            "imported": "Importiert",
+            "match": "Vorhandener Kandidat",
+            "decision": "Aktion"
+          },
+          "noMatch": "Neuer Kandidat",
+          "inJobBadge": "Bereits in dieser Stelle",
+          "decisionAria": "Aktion für Zeile {row}",
+          "showing": "{shown} von {total} werden angezeigt.",
+          "showMore": "Mehr anzeigen",
+          "discard": "Import verwerfen"
+        },
+        "filters": {
+          "attention": "Zu prüfen",
+          "strong": "Sicherer Treffer",
+          "possible": "Mögliches Duplikat",
+          "new": "Neu",
+          "problems": "Probleme",
+          "all": "Alle Zeilen"
+        },
+        "decisions": {
+          "create": "Neu anlegen",
+          "merge": "Zusammenführen",
+          "skip": "Überspringen"
+        },
+        "reasons": {
+          "email": "E-Mail-Adresse",
+          "phone": "Telefonnummer",
+          "linkedin": "LinkedIn-Profil",
+          "github": "GitHub-Profil",
+          "name": "Name",
+          "location": "Standort",
+          "headline": "Überschrift"
+        },
+        "issues": {
+          "firstNameRequired": "Der Vorname fehlt.",
+          "lastNameRequired": "Der Nachname fehlt.",
+          "invalidEmailAddress": "Die E-Mail-Adresse ist ungültig.",
+          "invalidRow": "Diese Zeile konnte nicht gelesen werden.",
+          "duplicateInFile": "Gleiche E-Mail-Adresse wie eine frühere Zeile.",
+          "candidateInTrash": "Ein Kandidat mit dieser E-Mail-Adresse ist im Papierkorb. Stelle ihn zuerst wieder her.",
+          "existsOutsideScope": "Ein Kandidat mit dieser E-Mail-Adresse existiert außerhalb der Stellen, auf die du Zugriff hast."
+        },
+        "rowErrors": {
+          "matchUnavailable": "Der passende Kandidat wurde gelöscht oder zusammengeführt, oder du kannst ihn nicht mehr sehen.",
+          "candidateBeingDeleted": "Für den passenden Kandidaten läuft eine Datenschutzanfrage.",
+          "candidateInTrash": "Ein Kandidat mit dieser E-Mail-Adresse ist im Papierkorb. Stelle ihn zuerst wieder her.",
+          "existsOutsideScope": "Ein Kandidat mit dieser E-Mail-Adresse existiert außerhalb der Stellen, auf die du Zugriff hast.",
+          "importRowFailed": "Diese Zeile konnte nicht importiert werden."
+        },
+        "failures": {
+          "jobNotFound": "Die Stelle wurde gelöscht.",
+          "jobNotOpen": "Die Stelle nimmt keine Bewerbungen mehr an.",
+          "noOpenPipelineStage": "Die Stelle hat keine offene Pipeline-Phase für Bewerbungen.",
+          "creatorLostAccess": "Du kannst dieser Stelle keine Kandidaten mehr hinzufügen.",
+          "processingFailed": "Der Import ist wiederholt fehlgeschlagen und wurde abgebrochen."
+        },
+        "progress": {
+          "count": "{processed} von {total} Zeilen erledigt",
+          "background": "Du kannst dieses Fenster schließen. Der Import läuft im Hintergrund weiter, und du wirst benachrichtigt, sobald er fertig ist.",
+          "cancel": "Import abbrechen"
+        },
+        "result": {
+          "title": {
+            "completed": "Import abgeschlossen",
+            "failed": "Import abgebrochen",
+            "cancelled": "Import verworfen",
+            "expired": "Import abgelaufen"
+          },
+          "created": "{count, plural, one {# Kandidat hinzugefügt} other {# Kandidaten hinzugefügt}}",
+          "merged": "{count, plural, one {# mit einem vorhandenen Kandidaten zusammengeführt} other {# mit vorhandenen Kandidaten zusammengeführt}}",
+          "skipped": "{count, plural, one {# Zeile übersprungen} other {# Zeilen übersprungen}}",
+          "failed": "{count, plural, one {# Zeile fehlgeschlagen} other {# Zeilen fehlgeschlagen}}",
+          "kept": "Kandidaten, die vor dem Abbruch importiert wurden, bleiben erhalten.",
+          "importMore": "Weitere importieren"
         }
       },
       "candidateReferrals": {
@@ -11805,6 +11912,7 @@
       "activity": {
         "aJob": "eine Stelle",
         "addedViaCsvImport": "Über CSV-Import zu {job} hinzugefügt",
+        "addedViaProviderImport": "Über {source}-Import zu {job} hinzugefügt",
         "appliedToJob": "Bewerbung auf {job}",
         "movedToStage": "In {stage} verschoben",
         "anotherStage": "eine andere Phase",
@@ -12742,6 +12850,14 @@
       "interviewRescheduleRequested": {
         "title": "{candidateName} bat um einen neuen Termin",
         "body": "Er oder sie kann nicht am Interview für {job} teilnehmen."
+      },
+      "candidateImportCompleted": {
+        "title": "Import abgeschlossen: {job}",
+        "body": "{created} hinzugefügt, {merged} zusammengeführt, {failed} fehlgeschlagen."
+      },
+      "candidateImportFailed": {
+        "title": "Import abgebrochen: {job}",
+        "body": "{created} hinzugefügt, {merged} zusammengeführt, {failed} fehlgeschlagen, bevor er abgebrochen wurde."
       }
     },
     "onboarding": {
@@ -12885,6 +13001,11 @@
         "api": "API",
         "sourced": "Aktiv gesucht",
         "csv_import": "CSV-Import",
+        "greenhouse_import": "Greenhouse-Import",
+        "workable_import": "Workable-Import",
+        "ashby_import": "Ashby-Import",
+        "lever_import": "Lever-Import",
+        "join_import": "JOIN-Import",
         "manual": "Manuell hinzugefügt",
         "referral": "Empfehlung",
         "linkedin": "LinkedIn",
@@ -13727,7 +13848,12 @@
         "importRowFailed": "Diese Zeile konnte nicht importiert werden.",
         "invalidRow": "Ungültige Zeile.",
         "jobNotOpen": "Diese Stelle nimmt keine Bewerbungen an. Veröffentliche sie, bevor du Kandidaten importierst.",
-        "candidateInTrash": "Dieser Kandidat liegt im Papierkorb. Stelle ihn zuerst wieder her."
+        "candidateInTrash": "Dieser Kandidat liegt im Papierkorb. Stelle ihn zuerst wieder her.",
+        "importNotFound": "Dieser Import existiert nicht mehr.",
+        "importNotEditable": "Dieser Import kann nicht mehr geändert werden.",
+        "tooManyRows": "Ein Import kann bis zu 5.000 Kandidaten enthalten.",
+        "importStageFailed": "Der Import konnte nicht vorbereitet werden. Versuche es erneut.",
+        "nothingToImportFromSource": "Keine vollständigen Kandidatenprofile zum Importieren ({skipped} übersprungen)."
       },
       "referrals": {
         "workspaceAccessDenied": "Zugriff auf den Arbeitsbereich verweigert.",

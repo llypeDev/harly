@@ -1750,6 +1750,134 @@ export const candidateDeletionJobs = pgTable(
 export type CandidateDeletionJob = typeof candidateDeletionJobs.$inferSelect;
 export type NewCandidateDeletionJob = typeof candidateDeletionJobs.$inferInsert;
 
+/**
+ * One candidate import (a CSV file or an export fetched from another ATS) into
+ * one job. Rows are staged first and previewed, nothing touches candidates
+ * until the importer confirms, and processing keeps a checkpoint so a closed
+ * browser or a restarted server never loses an import: the `candidate-imports`
+ * worker continues it. Provider credentials are never stored, only the rows.
+ *
+ * Status: `ready` (rows staged and matched against existing candidates; the
+ * preview, with decisions still editable) → `running` → `completed`, or
+ * `failed`, `cancelled`, `expired` (left unconfirmed for 7 days). Staged
+ * personal data is deleted when a run ends (`purgedAt`); the run keeps its
+ * counts.
+ */
+export const candidateImports = pgTable(
+  "candidate_imports",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    // The importer. Processing re-checks their access on every batch, so a
+    // removed or demoted member's unfinished import fails instead of running on.
+    createdById: text("created_by_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    // csv, greenhouse, workable, ashby, lever or join.
+    source: text("source").notNull(),
+    fileName: text("file_name"),
+    status: text("status").default("ready").notNull(),
+    // Overwrite existing profile values with imported ones when merging.
+    // Off: a merge only fills fields the existing profile leaves empty.
+    updateExisting: boolean("update_existing").default(false).notNull(),
+    totalRows: integer("total_rows").default(0).notNull(),
+    // Profiles the provider returned too incomplete to stage (no name/email).
+    skippedAtSource: integer("skipped_at_source").default(0).notNull(),
+    processedRows: integer("processed_rows").default(0).notNull(),
+    createdCount: integer("created_count").default(0).notNull(),
+    mergedCount: integer("merged_count").default(0).notNull(),
+    alreadyInJobCount: integer("already_in_job_count").default(0).notNull(),
+    skippedCount: integer("skipped_count").default(0).notNull(),
+    failedCount: integer("failed_count").default(0).notNull(),
+    failureCode: text("failure_code"),
+    // Consecutive batches that failed outright; the run fails after a few.
+    attempts: integer("attempts").default(0).notNull(),
+    lastError: text("last_error"),
+    lockedAt: timestamp("locked_at", { withTimezone: true }),
+    lockedBy: text("locked_by"),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    purgedAt: timestamp("purged_at", { withTimezone: true }),
+    ...timestamps(),
+  },
+  (table) => [
+    index("candidate_imports_workspace_creator_status_idx").on(
+      table.workspaceId,
+      table.createdById,
+      table.status,
+    ),
+    index("candidate_imports_status_updated_idx").on(
+      table.status,
+      table.updatedAt,
+    ),
+  ],
+);
+
+export type CandidateImport = typeof candidateImports.$inferSelect;
+export type NewCandidateImport = typeof candidateImports.$inferInsert;
+
+/**
+ * A staged row of a candidate import. `payload` holds the row's mapped values
+ * as text, exactly as they will be validated when processed; it and the match
+ * are cleared when the run ends, and rows that were written are deleted.
+ * Decision: `create` a new profile, `merge` into `matchCandidateId`, or `skip`.
+ * Status: `pending` until processed, then `imported`, `merged`,
+ * `already_in_job`, `skipped` or `failed` (`errorCode`).
+ */
+export const candidateImportRows = pgTable(
+  "candidate_import_rows",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    importId: uuid("import_id")
+      .notNull()
+      .references(() => candidateImports.id, { onDelete: "cascade" }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    rowNumber: integer("row_number").notNull(),
+    payload: jsonb("payload").$type<Record<string, string>>(),
+    // Why the row cannot be imported as it stands, e.g. an invalid email, a
+    // repeat of an earlier row, or a trashed profile with the same email.
+    issue: text("issue"),
+    matchCandidateId: uuid("match_candidate_id").references(
+      () => candidates.id,
+      { onDelete: "set null" },
+    ),
+    // high: same email, phone or profile link. medium: same full name only.
+    matchConfidence: text("match_confidence"),
+    matchReasons: jsonb("match_reasons").$type<string[]>(),
+    // The match has exactly this email, so a new profile cannot be created.
+    matchExactEmail: boolean("match_exact_email").default(false).notNull(),
+    // The matched candidate already has a live application on the job.
+    matchInJob: boolean("match_in_job").default(false).notNull(),
+    decision: text("decision").default("create").notNull(),
+    status: text("status").default("pending").notNull(),
+    errorCode: text("error_code"),
+    candidateId: uuid("candidate_id").references(() => candidates.id, {
+      onDelete: "set null",
+    }),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("candidate_import_rows_import_row_idx").on(
+      table.importId,
+      table.rowNumber,
+    ),
+    index("candidate_import_rows_import_status_idx").on(
+      table.importId,
+      table.status,
+    ),
+  ],
+);
+
+export type CandidateImportRow = typeof candidateImportRows.$inferSelect;
+export type NewCandidateImportRow = typeof candidateImportRows.$inferInsert;
+
 export const applications = pgTable(
   "applications",
   {

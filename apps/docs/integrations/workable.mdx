@@ -1,6 +1,6 @@
 ---
 title: "Workable candidate import"
-description: "Import Workable candidate profiles and application data into a Harly job using the Workable SPI API, with field mapping and re-import safeguards."
+description: "Import Workable candidate profiles into a Harly job with a Workable API token, and review them and merge duplicates before anything is written."
 ---
 
 Harly imports Workable candidates through the Workable SPI v3 API. This is a
@@ -50,6 +50,14 @@ and never persisted by Harly.
 
 The importer reads at most **5,000 candidates** per run. Profiles without a
 first name, last name, or email are skipped and included in the summary.
+
+Before anything is written, Harly shows the fetched profiles for review and
+matches them with your existing candidates: a profile with the same email,
+phone number, or LinkedIn or GitHub profile is merged into the existing
+candidate instead of creating a duplicate. Imported applications record
+**Workable import** as their source. See
+[Import candidates](/product/candidates-and-pipeline#import-candidates) for
+the review, the import in the background, and what Harly keeps.
 
 <Warning>
   CVs, attachments, application answers, custom fields, and Workable files are

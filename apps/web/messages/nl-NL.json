@@ -5199,9 +5199,7 @@
         "sourceLabel": "Bron",
         "importSourceAria": "Importbron",
         "sources": {
-          "csv": "CSV-bestand",
-          "genericCandidate": "kandidaat",
-          "genericSource": "bron"
+          "csv": "CSV-bestand"
         },
         "sourceHints": {
           "csv": "Upload een spreadsheet",
@@ -5218,6 +5216,9 @@
         "close": "Sluiten",
         "cancel": "Annuleren",
         "importing": "Importeren…",
+        "analyzing": "Rijen controleren…",
+        "fetching": "Profielen ophalen…",
+        "reviewCount": "Controleer {count, plural, one {# rij} other {# rijen}}",
         "importCount": "Importeer {count, plural, one {# kandidaat} other {# kandidaten}}",
         "greenhouseKeyLabel": "Greenhouse-API-sleutel",
         "greenhouseKeyPlaceholder": "Harvest-API-sleutel",
@@ -5249,15 +5250,10 @@
         "notProvided": "Niet opgegeven",
         "previewSummary": "{total, plural, one {# rij} other {# rijen}} gevonden, {ready} klaar om te importeren.",
         "previewSummaryTruncated": "{total, plural, one {# rij} other {# rijen}} gevonden, {ready} klaar om te importeren. Eerste {shown} getoond.",
-        "importedCsv": "{count, plural, one {# kandidaat} other {# kandidaten}} geïmporteerd.",
-        "importedFromSource": "{count, plural, one {# {source}-kandidaat} other {# {source}-kandidaten}} geïmporteerd.",
-        "noneImported": "Er zijn geen kandidaten geïmporteerd.",
-        "importedSummary": "<strong>{count}</strong> {count, plural, one {kandidaat} other {kandidaten}} geïmporteerd.",
         "alreadyInPipeline": "{count} al in de pipeline van deze vacature.",
         "skippedSummary": "{count} {count, plural, one {onvolledig {source}-profiel overgeslagen} other {onvolledige {source}-profielen overgeslagen}}.",
         "skippedRows": "{count, plural, one {# rij} other {# rijen}} overgeslagen:",
         "rowError": "Rij {row}: {reason}",
-        "rowErrorWithEmail": "Rij {row} ({email}): {reason}",
         "fileErrors": {
           "needsHeaderAndRow": "Het bestand heeft een kopregel en minstens één kandidaat nodig.",
           "noCandidateRows": "Het bestand bevat geen kandidaatrijen.",
@@ -5267,6 +5263,117 @@
           "duplicateColumn": "Elke bronkolom kan maar één keer worden gekoppeld.",
           "nameRequired": "Koppel {fullName}, of {firstName} en {lastName}.",
           "emailRequired": "Koppel de kolom {email}."
+        },
+        "matchedOn": "Zelfde {reasons}",
+        "unfinished": {
+          "title": "Onvoltooide imports",
+          "description": "Ga verder waar je gebleven was. Een import die niet binnen 7 dagen wordt gestart, wordt verwijderd.",
+          "row": "{source} naar {job}",
+          "rows": "{count, plural, one {# rij} other {# rijen}}",
+          "review": "Controleren",
+          "showProgress": "Voortgang tonen",
+          "discard": "Verwijderen",
+          "discarded": "Import verwijderd. Al geïmporteerde kandidaten blijven bewaard."
+        },
+        "statuses": {
+          "ready": "Wacht op controle",
+          "running": "Bezig met importeren",
+          "completed": "Voltooid",
+          "failed": "Gestopt",
+          "cancelled": "Verwijderd",
+          "expired": "Verlopen"
+        },
+        "review": {
+          "summary": "{total, plural, one {# rij} other {# rijen}} uit {source}: {create} toevoegen, {merge} samenvoegen met bestaande kandidaten, {skip} overslaan.",
+          "strongCount": "{count, plural, one {# sterke overeenkomst} other {# sterke overeenkomsten}}",
+          "possibleCount": "{count, plural, one {# mogelijk duplicaat} other {# mogelijke duplicaten}}",
+          "problemCount": "{count, plural, one {# probleem} other {# problemen}}",
+          "inJobCount": "{count} al in deze vacature",
+          "updateExisting": "Bestaande profielen bijwerken",
+          "updateExistingHelp": "Uit: bij samenvoegen wordt alleen aangevuld wat een bestaand profiel mist. Aan: geïmporteerde waarden vervangen die van het profiel. Het e-mailadres verandert nooit.",
+          "groupLabel": {
+            "strong": "Sterke overeenkomsten ({count})",
+            "possible": "Mogelijke duplicaten ({count})"
+          },
+          "applyToAll": "Op alle toepassen…",
+          "filterAria": "Getoonde rijen",
+          "empty": "Hier zijn geen rijen.",
+          "columns": {
+            "row": "Rij",
+            "imported": "Geïmporteerd",
+            "match": "Bestaande kandidaat",
+            "decision": "Actie"
+          },
+          "noMatch": "Nieuwe kandidaat",
+          "inJobBadge": "Al in deze vacature",
+          "decisionAria": "Actie voor rij {row}",
+          "showing": "{shown} van {total} getoond.",
+          "showMore": "Meer tonen",
+          "discard": "Import verwijderen"
+        },
+        "filters": {
+          "attention": "Te controleren",
+          "strong": "Sterke overeenkomst",
+          "possible": "Mogelijk duplicaat",
+          "new": "Nieuw",
+          "problems": "Problemen",
+          "all": "Alle rijen"
+        },
+        "decisions": {
+          "create": "Als nieuw toevoegen",
+          "merge": "Samenvoegen",
+          "skip": "Overslaan"
+        },
+        "reasons": {
+          "email": "e-mailadres",
+          "phone": "telefoonnummer",
+          "linkedin": "LinkedIn-profiel",
+          "github": "GitHub-profiel",
+          "name": "naam",
+          "location": "locatie",
+          "headline": "kopregel"
+        },
+        "issues": {
+          "firstNameRequired": "De voornaam ontbreekt.",
+          "lastNameRequired": "De achternaam ontbreekt.",
+          "invalidEmailAddress": "Het e-mailadres is ongeldig.",
+          "invalidRow": "Deze rij kon niet worden gelezen.",
+          "duplicateInFile": "Zelfde e-mailadres als een eerdere rij.",
+          "candidateInTrash": "Een kandidaat met dit e-mailadres staat in de prullenbak. Zet die eerst terug.",
+          "existsOutsideScope": "Er bestaat een kandidaat met dit e-mailadres buiten de vacatures waartoe je toegang hebt."
+        },
+        "rowErrors": {
+          "matchUnavailable": "De overeenkomende kandidaat is verwijderd of samengevoegd, of je kunt die niet meer zien.",
+          "candidateBeingDeleted": "Voor de overeenkomende kandidaat loopt een privacyverzoek.",
+          "candidateInTrash": "Een kandidaat met dit e-mailadres staat in de prullenbak. Zet die eerst terug.",
+          "existsOutsideScope": "Er bestaat een kandidaat met dit e-mailadres buiten de vacatures waartoe je toegang hebt.",
+          "importRowFailed": "Deze rij kon niet worden geïmporteerd."
+        },
+        "failures": {
+          "jobNotFound": "De vacature is verwijderd.",
+          "jobNotOpen": "De vacature neemt geen sollicitaties meer aan.",
+          "noOpenPipelineStage": "De vacature heeft geen open pipelinefase om sollicitaties te ontvangen.",
+          "creatorLostAccess": "Je kunt geen kandidaten meer aan deze vacature toevoegen.",
+          "processingFailed": "De import is herhaaldelijk mislukt en gestopt."
+        },
+        "progress": {
+          "count": "{processed} van {total} rijen klaar",
+          "background": "Je kunt dit paneel sluiten. De import gaat op de achtergrond verder en je krijgt een melding als hij klaar is.",
+          "cancel": "Import stoppen"
+        },
+        "result": {
+          "title": {
+            "completed": "Import voltooid",
+            "failed": "Import gestopt",
+            "cancelled": "Import verwijderd",
+            "expired": "Import verlopen"
+          },
+          "created": "{count, plural, one {# kandidaat toegevoegd} other {# kandidaten toegevoegd}}",
+          "merged": "{count, plural, one {# samengevoegd met een bestaande kandidaat} other {# samengevoegd met bestaande kandidaten}}",
+          "skipped": "{count, plural, one {# rij overgeslagen} other {# rijen overgeslagen}}",
+          "failed": "{count, plural, one {# rij mislukt} other {# rijen mislukt}}",
+          "kept": "Kandidaten die vóór het stoppen zijn geïmporteerd, blijven bewaard.",
+          "importMore": "Meer importeren"
         }
       },
       "candidateReferrals": {
@@ -11805,6 +11912,7 @@
       "activity": {
         "aJob": "een vacature",
         "addedViaCsvImport": "Toegevoegd aan {job} via CSV-import",
+        "addedViaProviderImport": "Toegevoegd aan {job} via {source}-import",
         "appliedToJob": "Gesolliciteerd op {job}",
         "movedToStage": "Verplaatst naar {stage}",
         "anotherStage": "een andere fase",
@@ -12742,6 +12850,14 @@
       "interviewRescheduleRequested": {
         "title": "{candidateName} heeft gevraagd om te verzetten",
         "body": "Die kan niet naar het gesprek voor {job}."
+      },
+      "candidateImportCompleted": {
+        "title": "Import voltooid: {job}",
+        "body": "{created} toegevoegd, {merged} samengevoegd, {failed} mislukt."
+      },
+      "candidateImportFailed": {
+        "title": "Import gestopt: {job}",
+        "body": "{created} toegevoegd, {merged} samengevoegd, {failed} mislukt voordat hij stopte."
       }
     },
     "onboarding": {
@@ -12885,6 +13001,11 @@
         "api": "API",
         "sourced": "Actief gezocht",
         "csv_import": "CSV-import",
+        "greenhouse_import": "Greenhouse-import",
+        "workable_import": "Workable-import",
+        "ashby_import": "Ashby-import",
+        "lever_import": "Lever-import",
+        "join_import": "JOIN-import",
         "manual": "Handmatig toegevoegd",
         "referral": "Doorverwijzing",
         "linkedin": "LinkedIn",
@@ -13727,7 +13848,12 @@
         "importRowFailed": "Deze rij kon niet worden geïmporteerd.",
         "invalidRow": "Ongeldige rij.",
         "jobNotOpen": "Deze vacature staat niet open voor sollicitaties. Publiceer haar voordat je kandidaten importeert.",
-        "candidateInTrash": "Deze kandidaat zit in de prullenbak. Herstel die eerst."
+        "candidateInTrash": "Deze kandidaat zit in de prullenbak. Herstel die eerst.",
+        "importNotFound": "Deze import bestaat niet meer.",
+        "importNotEditable": "Deze import kan niet meer worden gewijzigd.",
+        "tooManyRows": "Een import kan maximaal 5.000 kandidaten bevatten.",
+        "importStageFailed": "De import kon niet worden voorbereid. Probeer het opnieuw.",
+        "nothingToImportFromSource": "Geen volledige kandidaatprofielen om te importeren ({skipped} overgeslagen)."
       },
       "referrals": {
         "workspaceAccessDenied": "Geen toegang tot de werkruimte.",

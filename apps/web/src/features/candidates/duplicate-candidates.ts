@@ -59,11 +59,11 @@ export type DuplicateSuspect = {
   assessment: DuplicateAssessment;
 };
 
-const folded = (column: AnyColumn | SQL) =>
+export const folded = (column: AnyColumn | SQL) =>
   sql`translate(lower(${column}), ${ACCENT_FROM}, ${ACCENT_TO})`;
 
 /** SQL twin of `normalizeEmail`, so identical mailboxes are found by the database. */
-function emailKeySql(column: AnyColumn) {
+export function emailKeySql(column: AnyColumn) {
   const lowered = sql`lower(${column})`;
   const domain = sql`split_part(${lowered}, '@', 2)`;
   const local = sql`split_part(split_part(${lowered}, '@', 1), '+', 1)`;

@@ -1,20 +1,42 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Download, FileSpreadsheet, Upload } from "lucide-react";
 import { toast } from "@/lib/notification-island/toast";
 
 import {
-  importAshbyCandidatesAction,
-  importCandidatesAction,
-  importGreenhouseCandidatesAction,
-  importJoinCandidatesAction,
-  importLeverCandidatesAction,
-  importWorkableCandidatesAction,
+  cancelCandidateImportAction,
+  continueCandidateImportAction,
+  getCandidateImportAction,
+  listCandidateImportsAction,
+  setCandidateImportDecisionAction,
+  setCandidateImportUpdateExistingAction,
+  stageAshbyImportAction,
+  stageCsvImportAction,
+  stageGreenhouseImportAction,
+  stageJoinImportAction,
+  stageLeverImportAction,
+  stageWorkableImportAction,
+  startCandidateImportAction,
+  type StageImportActionResult,
 } from "@/features/candidates/import/actions";
+import {
+  ImportProgress,
+  ImportResult,
+  ImportReview,
+  UnfinishedImports,
+} from "@/features/candidates/import/ImportRunPanel";
+import type {
+  ImportDecision,
+  ImportDecisionGroup,
+  ImportRowFilter,
+  ImportRunSummary,
+  ImportRunView,
+  ImportSource,
+} from "@/features/candidates/import/import-types";
 import {
   autoMapColumns,
   IMPORT_FIELDS,
@@ -58,13 +80,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export type ImportJobOption = { id: string; title: string };
-export type ImportSource =
-  | "csv"
-  | "greenhouse"
-  | "workable"
-  | "ashby"
-  | "lever"
-  | "join";
+export type { ImportSource };
 
 type SourceOption = {
   value: ImportSource;
@@ -117,12 +133,7 @@ type ParsedFile = {
   mapping: ImportMapping;
 };
 
-type ImportSummary = {
-  imported: number;
-  alreadyInPipeline: number;
-  skipped?: number;
-  errors: { row: number; email: string; reason: string }[];
-};
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function ImportCandidatesDrawer({
   jobs,
@@ -138,7 +149,8 @@ export function ImportCandidatesDrawer({
   const [jobId, setJobId] = useState<string>(jobs[0]?.id ?? "");
   const [source, setSource] = useState<ImportSource>(initialSource ?? "csv");
   const [file, setFile] = useState<ParsedFile | null>(null);
-  const [summary, setSummary] = useState<ImportSummary | null>(null);
+  const [view, setView] = useState<ImportRunView | null>(null);
+  const [unfinished, setUnfinished] = useState<ImportRunSummary[]>([]);
   const [greenhouseApiKey, setGreenhouseApiKey] = useState("");
   const [workableSubdomain, setWorkableSubdomain] = useState("");
   const [workableApiToken, setWorkableApiToken] = useState("");
@@ -146,11 +158,26 @@ export function ImportCandidatesDrawer({
   const [leverApiKey, setLeverApiKey] = useState("");
   const [joinApiToken, setJoinApiToken] = useState("");
   const [isPending, startTransition] = useTransition();
+  // The running import this drawer is writing, batch after batch, while open.
+  const openRef = useRef(open);
+  const drivingRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    openRef.current = open;
+    if (!open) return;
+    let cancelled = false;
+    void listCandidateImportsAction().then((runs) => {
+      if (!cancelled) setUnfinished(runs);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   function reset() {
     setSource(initialSource ?? "csv");
     setFile(null);
-    setSummary(null);
+    setView(null);
     setGreenhouseApiKey("");
     setWorkableSubdomain("");
     setWorkableApiToken("");
@@ -175,7 +202,6 @@ export function ImportCandidatesDrawer({
       );
       return;
     }
-    setSummary(null);
     setFile({
       fileName: selected.name,
       headers: prepared.headers,
@@ -219,139 +245,187 @@ export function ImportCandidatesDrawer({
     (row) => row.values.firstName && row.values.lastName && row.values.email,
   ).length;
 
-  // The active source option drives both the header logo and the skipped
-  // summary wording. `source` is cleared alongside `summary` when the source
-  // changes, so this always matches the import that produced the current view.
   const activeSourceOption = IMPORT_SOURCE_OPTIONS.find(
-    (option) => option.value === source,
+    (option) => option.value === (view?.run.source ?? source),
   );
   const ActiveSourceLogo = activeSourceOption?.logo;
-  // ATS imports report `skipped` when a profile is too sparse to import; CSV
-  // never sets it, so fall back to a generic "candidate" wording there.
-  const skippedSourceLabel =
-    source === "csv"
-      ? t("sources.genericCandidate")
-      : (activeSourceOption?.label ?? t("sources.genericSource"));
 
   function sourceLabel(option: SourceOption) {
     return option.label ?? t("sources.csv");
   }
 
-  function importRows() {
+  /** Opens an import; a running one is driven from here while the drawer is open. */
+  async function openImport(importId: string, filter: ImportRowFilter = "attention") {
+    const result = await getCandidateImportAction({ importId, filter });
+    if (!result.success) {
+      toast.error(result.error);
+      return;
+    }
+    let next = result.view;
+    // Nothing needs a look: show every row instead of an empty table.
+    if (next.run.status === "ready" && filter === "attention" && next.filterTotal === 0) {
+      const all = await getCandidateImportAction({ importId, filter: "all" });
+      if (all.success) next = all.view;
+    }
+    if (next.run.status !== "ready" && next.run.status !== "running") {
+      const problems = await getCandidateImportAction({ importId, filter: "problems" });
+      if (problems.success) next = problems.view;
+    }
+    setView(next);
+    if (next.run.status === "running") void drive(importId);
+  }
+
+  async function drive(importId: string) {
+    if (drivingRef.current === importId) return;
+    drivingRef.current = importId;
+    try {
+      while (openRef.current && drivingRef.current === importId) {
+        const result = await continueCandidateImportAction({ importId });
+        if (!result.success) {
+          toast.error(result.error);
+          break;
+        }
+        if (drivingRef.current !== importId) break;
+        setView(result.view);
+        const { run } = result.view;
+        if (run.status !== "running") {
+          router.refresh();
+          if (run.status === "completed") {
+            toast.success(t("result.title.completed"));
+          } else if (run.failureCode) {
+            toast.error(t(`failures.${run.failureCode}`));
+          }
+          break;
+        }
+        // Another process holds the import for now: check back shortly.
+        if (result.busy) await sleep(3_000);
+      }
+    } finally {
+      if (drivingRef.current === importId) drivingRef.current = null;
+    }
+  }
+
+  function afterStage(result: StageImportActionResult) {
+    if (!result.success) {
+      toast.error(result.error);
+      return;
+    }
+    return openImport(result.importId);
+  }
+
+  function stageCsv() {
     if (!file || !jobId) return;
     startTransition(async () => {
-      const result = await importCandidatesAction({
-        jobId,
-        rows: rowsToImport,
+      await afterStage(
+        await stageCsvImportAction({
+          jobId,
+          fileName: file.fileName,
+          rows: rowsToImport,
+        }),
+      );
+    });
+  }
+
+  function stageProvider(run: () => Promise<StageImportActionResult>) {
+    if (!jobId) return;
+    startTransition(async () => {
+      await afterStage(await run());
+    });
+  }
+
+  function changeFilter(filter: ImportRowFilter) {
+    if (!view) return;
+    startTransition(async () => {
+      const result = await getCandidateImportAction({ importId: view.run.id, filter });
+      if (result.success) setView(result.view);
+      else toast.error(result.error);
+    });
+  }
+
+  function showMore() {
+    if (!view) return;
+    startTransition(async () => {
+      const result = await getCandidateImportAction({
+        importId: view.run.id,
+        filter: view.filter,
+        offset: view.rows.length,
       });
       if (!result.success) {
         toast.error(result.error);
         return;
       }
-      setSummary(result);
-      if (result.imported > 0) {
-        toast.success(t("importedCsv", { count: result.imported }));
+      setView({ ...result.view, rows: [...view.rows, ...result.view.rows] });
+    });
+  }
+
+  function decide(target: { rowIds?: string[]; group?: ImportDecisionGroup }, decision: ImportDecision) {
+    if (!view) return;
+    startTransition(async () => {
+      const result = await setCandidateImportDecisionAction({
+        importId: view.run.id,
+        decision,
+        ...target,
+      });
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+      const refreshed = await getCandidateImportAction({ importId: view.run.id, filter: view.filter });
+      if (refreshed.success) setView(refreshed.view);
+    });
+  }
+
+  function setUpdateExisting(updateExisting: boolean) {
+    if (!view) return;
+    startTransition(async () => {
+      const result = await setCandidateImportUpdateExistingAction({
+        importId: view.run.id,
+        updateExisting,
+      });
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+      setView({ ...view, run: { ...view.run, updateExisting } });
+    });
+  }
+
+  function startImport() {
+    if (!view) return;
+    const importId = view.run.id;
+    startTransition(async () => {
+      const result = await startCandidateImportAction({ importId });
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+      setView({ ...view, run: { ...view.run, status: "running" } });
+      void drive(importId);
+    });
+  }
+
+  function discard(importId: string) {
+    startTransition(async () => {
+      const result = await cancelCandidateImportAction({ importId });
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+      if (drivingRef.current === importId) drivingRef.current = null;
+      toast.success(t("unfinished.discarded"));
+      setUnfinished((runs) => runs.filter((run) => run.id !== importId));
+      if (view?.run.id === importId) {
+        setView(null);
         router.refresh();
-      } else {
-        toast.error(t("noneImported"));
       }
     });
   }
 
-  function importGreenhouse() {
-    if (!jobId || !greenhouseApiKey.trim()) return;
-    startTransition(async () => {
-      const result = await importGreenhouseCandidatesAction({
-        jobId,
-        apiKey: greenhouseApiKey,
-      });
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
-      setSummary(result);
-      toast.success(
-        t("importedFromSource", { count: result.imported, source: "Greenhouse" }),
-      );
-      router.refresh();
-    });
-  }
-
-  function importWorkable() {
-    if (!jobId || !workableSubdomain.trim() || !workableApiToken.trim()) return;
-    startTransition(async () => {
-      const result = await importWorkableCandidatesAction({
-        jobId,
-        subdomain: workableSubdomain,
-        apiToken: workableApiToken,
-      });
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
-      setSummary(result);
-      toast.success(
-        t("importedFromSource", { count: result.imported, source: "Workable" }),
-      );
-      router.refresh();
-    });
-  }
-
-  function importAshby() {
-    if (!jobId || !ashbyApiKey.trim()) return;
-    startTransition(async () => {
-      const result = await importAshbyCandidatesAction({
-        jobId,
-        apiKey: ashbyApiKey,
-      });
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
-      setSummary(result);
-      toast.success(
-        t("importedFromSource", { count: result.imported, source: "Ashby" }),
-      );
-      router.refresh();
-    });
-  }
-
-  function importLever() {
-    if (!jobId || !leverApiKey.trim()) return;
-    startTransition(async () => {
-      const result = await importLeverCandidatesAction({
-        jobId,
-        apiKey: leverApiKey,
-      });
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
-      setSummary(result);
-      toast.success(
-        t("importedFromSource", { count: result.imported, source: "Lever" }),
-      );
-      router.refresh();
-    });
-  }
-
-  function importJoin() {
-    if (!jobId || !joinApiToken.trim()) return;
-    startTransition(async () => {
-      const result = await importJoinCandidatesAction({
-        jobId,
-        apiToken: joinApiToken,
-      });
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
-      setSummary(result);
-      toast.success(
-        t("importedFromSource", { count: result.imported, source: "JOIN" }),
-      );
-      router.refresh();
-    });
+  function importMore() {
+    drivingRef.current = null;
+    setView(null);
+    setFile(null);
+    void listCandidateImportsAction().then(setUnfinished);
   }
 
   function downloadTemplate() {
@@ -395,36 +469,98 @@ export function ImportCandidatesDrawer({
         className="sm:max-w-2xl"
         footer={
           <>
-            <SheetClose asChild>
-              <Button variant="outline" disabled={isPending}>
-                {summary ? t("close") : t("cancel")}
-              </Button>
-            </SheetClose>
-            {!summary && source === "csv" ? (
-              <Button
-                onClick={importRows}
-                disabled={
-                  !file ||
-                  !jobId ||
-                  validRowCount === 0 ||
-                  Boolean(mappingError) ||
-                  isPending
-                }
-              >
-                {isPending
-                  ? t("importing")
-                  : t("importCount", { count: validRowCount })}
-              </Button>
-            ) : null}
+            {view?.run.status === "ready" ? (
+              <>
+                <Button
+                  variant="outline"
+                  disabled={isPending}
+                  onClick={() => discard(view.run.id)}
+                >
+                  {t("review.discard")}
+                </Button>
+                <Button
+                  onClick={startImport}
+                  disabled={isPending || view.run.plan.create + view.run.plan.merge === 0}
+                >
+                  {t("importCount", { count: view.run.plan.create + view.run.plan.merge })}
+                </Button>
+              </>
+            ) : view?.run.status === "running" ? (
+              <>
+                <Button
+                  variant="outline"
+                  disabled={isPending}
+                  onClick={() => discard(view.run.id)}
+                >
+                  {t("progress.cancel")}
+                </Button>
+                <SheetClose asChild>
+                  <Button>{t("close")}</Button>
+                </SheetClose>
+              </>
+            ) : view ? (
+              <>
+                <Button variant="outline" onClick={importMore}>
+                  {t("result.importMore")}
+                </Button>
+                <SheetClose asChild>
+                  <Button>{t("close")}</Button>
+                </SheetClose>
+              </>
+            ) : (
+              <>
+                <SheetClose asChild>
+                  <Button variant="outline" disabled={isPending}>
+                    {t("cancel")}
+                  </Button>
+                </SheetClose>
+                {source === "csv" ? (
+                  <Button
+                    onClick={stageCsv}
+                    disabled={
+                      !file ||
+                      !jobId ||
+                      validRowCount === 0 ||
+                      Boolean(mappingError) ||
+                      isPending
+                    }
+                  >
+                    {isPending ? t("analyzing") : t("reviewCount", { count: rowsToImport.length })}
+                  </Button>
+                ) : null}
+              </>
+            )}
           </>
         }
       >
-        {jobs.length === 0 ? (
+        {view ? (
+          view.run.status === "ready" ? (
+            <ImportReview
+              view={view}
+              pending={isPending}
+              onFilter={changeFilter}
+              onMore={showMore}
+              onDecision={decide}
+              onUpdateExisting={setUpdateExisting}
+            />
+          ) : view.run.status === "running" ? (
+            <ImportProgress run={view.run} />
+          ) : (
+            <ImportResult view={view} />
+          )
+        ) : jobs.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t("noJobs")}
           </p>
         ) : (
           <div className="space-y-5">
+            <UnfinishedImports
+              runs={unfinished}
+              pending={isPending}
+              onOpen={(importId) => startTransition(() => openImport(importId))}
+              onDiscard={discard}
+            />
+
             <div className="space-y-2">
               <Label htmlFor="import-job">{t("jobLabel")}</Label>
               <Select value={jobId} onValueChange={setJobId}>
@@ -460,7 +596,6 @@ export function ImportCandidatesDrawer({
                       onClick={() => {
                         setSource(option.value);
                         setFile(null);
-                        setSummary(null);
                       }}
                       className={cn(
                         "group flex flex-col items-start gap-2 rounded-lg border p-3 text-left transition-colors",
@@ -520,7 +655,7 @@ export function ImportCandidatesDrawer({
               </div>
             ) : null}
 
-            {!summary && source === "greenhouse" ? (
+            {source === "greenhouse" ? (
               <div className="space-y-3 rounded-lg border bg-muted/20 p-4">
                 <div className="flex items-center gap-2">
                   <GreenhouseLogo className="size-5" />
@@ -543,15 +678,19 @@ export function ImportCandidatesDrawer({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={importGreenhouse}
+                  onClick={() =>
+                    stageProvider(() =>
+                      stageGreenhouseImportAction({ jobId, apiKey: greenhouseApiKey }),
+                    )
+                  }
                   disabled={!jobId || !greenhouseApiKey.trim() || isPending}
                 >
-                  {isPending ? t("importing") : t("importGreenhouse")}
+                  {isPending ? t("fetching") : t("importGreenhouse")}
                 </Button>
               </div>
             ) : null}
 
-            {!summary && source === "workable" ? (
+            {source === "workable" ? (
               <div className="space-y-3 rounded-lg border bg-muted/20 p-4">
                 <div className="flex items-center gap-2">
                   <WorkableLogo className="size-5" />
@@ -600,7 +739,15 @@ export function ImportCandidatesDrawer({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={importWorkable}
+                  onClick={() =>
+                    stageProvider(() =>
+                      stageWorkableImportAction({
+                        jobId,
+                        subdomain: workableSubdomain,
+                        apiToken: workableApiToken,
+                      }),
+                    )
+                  }
                   disabled={
                     !jobId ||
                     !workableSubdomain.trim() ||
@@ -608,12 +755,12 @@ export function ImportCandidatesDrawer({
                     isPending
                   }
                 >
-                  {isPending ? t("importing") : t("importWorkable")}
+                  {isPending ? t("fetching") : t("importWorkable")}
                 </Button>
               </div>
             ) : null}
 
-            {!summary && source === "ashby" ? (
+            {source === "ashby" ? (
               <div className="space-y-3 rounded-lg border bg-muted/20 p-4">
                 <div className="flex items-center gap-2">
                   <AshbyLogo className="size-5" />
@@ -638,15 +785,17 @@ export function ImportCandidatesDrawer({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={importAshby}
+                  onClick={() =>
+                    stageProvider(() => stageAshbyImportAction({ jobId, apiKey: ashbyApiKey }))
+                  }
                   disabled={!jobId || !ashbyApiKey.trim() || isPending}
                 >
-                  {isPending ? t("importing") : t("importAshby")}
+                  {isPending ? t("fetching") : t("importAshby")}
                 </Button>
               </div>
             ) : null}
 
-            {!summary && source === "lever" ? (
+            {source === "lever" ? (
               <div className="space-y-3 rounded-lg border bg-muted/20 p-4">
                 <div className="flex items-center gap-2">
                   <LeverLogo className="size-5" />
@@ -669,15 +818,17 @@ export function ImportCandidatesDrawer({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={importLever}
+                  onClick={() =>
+                    stageProvider(() => stageLeverImportAction({ jobId, apiKey: leverApiKey }))
+                  }
                   disabled={!jobId || !leverApiKey.trim() || isPending}
                 >
-                  {isPending ? t("importing") : t("importLever")}
+                  {isPending ? t("fetching") : t("importLever")}
                 </Button>
               </div>
             ) : null}
 
-            {!summary && source === "join" ? (
+            {source === "join" ? (
               <div className="space-y-3 rounded-lg border bg-muted/20 p-4">
                 <div className="flex items-center gap-2">
                   <JoinLogo className="size-5" />
@@ -700,15 +851,17 @@ export function ImportCandidatesDrawer({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={importJoin}
+                  onClick={() =>
+                    stageProvider(() => stageJoinImportAction({ jobId, apiToken: joinApiToken }))
+                  }
                   disabled={!jobId || !joinApiToken.trim() || isPending}
                 >
-                  {isPending ? t("importing") : t("importJoin")}
+                  {isPending ? t("fetching") : t("importJoin")}
                 </Button>
               </div>
             ) : null}
 
-            {file && !summary ? (
+            {file ? (
               <>
                 <div className="space-y-2">
                   <Label>{t("mapColumns")}</Label>
@@ -805,50 +958,6 @@ export function ImportCandidatesDrawer({
                   </p>
                 </div>
               </>
-            ) : null}
-
-            {summary ? (
-              <div className="space-y-3 rounded-lg border bg-muted/30 p-4 text-sm">
-                <p>
-                  {t.rich("importedSummary", {
-                    count: summary.imported,
-                    strong: (chunks) => (
-                      <span className="font-semibold text-foreground">
-                        {chunks}
-                      </span>
-                    ),
-                  })}
-                  {summary.alreadyInPipeline > 0
-                    ? ` ${t("alreadyInPipeline", { count: summary.alreadyInPipeline })}`
-                    : ""}
-                  {summary.skipped
-                    ? ` ${t("skippedSummary", { count: summary.skipped, source: skippedSourceLabel })}`
-                    : ""}
-                </p>
-                {summary.errors.length > 0 ? (
-                  <div className="space-y-1.5">
-                    <p className="font-medium text-foreground">
-                      {t("skippedRows", { count: summary.errors.length })}
-                    </p>
-                    <ul className="max-h-40 space-y-1 overflow-auto text-xs text-muted-foreground">
-                      {summary.errors.map((error) => (
-                        <li key={error.row}>
-                          {error.email
-                            ? t("rowErrorWithEmail", {
-                                row: error.row,
-                                email: error.email,
-                                reason: error.reason,
-                              })
-                            : t("rowError", {
-                                row: error.row,
-                                reason: error.reason,
-                              })}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </div>
             ) : null}
           </div>
         )}

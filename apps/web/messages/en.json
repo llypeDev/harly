@@ -5199,9 +5199,7 @@
         "sourceLabel": "Source",
         "importSourceAria": "Import source",
         "sources": {
-          "csv": "CSV file",
-          "genericCandidate": "candidate",
-          "genericSource": "source"
+          "csv": "CSV file"
         },
         "sourceHints": {
           "csv": "Upload a spreadsheet",
@@ -5218,6 +5216,9 @@
         "close": "Close",
         "cancel": "Cancel",
         "importing": "Importing…",
+        "analyzing": "Checking rows…",
+        "fetching": "Fetching profiles…",
+        "reviewCount": "Review {count, plural, one {# row} other {# rows}}",
         "importCount": "Import {count, plural, one {# candidate} other {# candidates}}",
         "greenhouseKeyLabel": "Greenhouse API key",
         "greenhouseKeyPlaceholder": "Harvest API key",
@@ -5249,15 +5250,10 @@
         "notProvided": "Not provided",
         "previewSummary": "{total, plural, one {# row} other {# rows}} found, {ready} ready to import.",
         "previewSummaryTruncated": "{total, plural, one {# row} other {# rows}} found, {ready} ready to import, showing the first {shown}.",
-        "importedCsv": "Imported {count, plural, one {# candidate} other {# candidates}}.",
-        "importedFromSource": "Imported {count, plural, one {# {source} candidate} other {# {source} candidates}}.",
-        "noneImported": "No candidates were imported.",
-        "importedSummary": "<strong>{count}</strong> {count, plural, one {candidate} other {candidates}} imported.",
         "alreadyInPipeline": "{count} already in this job's pipeline.",
         "skippedSummary": "{count} incomplete {source} {count, plural, one {profile was} other {profiles were}} skipped.",
         "skippedRows": "{count, plural, one {# row} other {# rows}} skipped:",
         "rowError": "Row {row}: {reason}",
-        "rowErrorWithEmail": "Row {row} ({email}): {reason}",
         "fileErrors": {
           "needsHeaderAndRow": "The file needs a header row and at least one candidate.",
           "noCandidateRows": "The file does not contain any candidate rows.",
@@ -5267,6 +5263,117 @@
           "duplicateColumn": "Each source column can only be mapped once.",
           "nameRequired": "Map {fullName}, or both {firstName} and {lastName}.",
           "emailRequired": "Map the {email} column."
+        },
+        "matchedOn": "Same {reasons}",
+        "unfinished": {
+          "title": "Unfinished imports",
+          "description": "Pick up where you left off. An import not started within 7 days is discarded.",
+          "row": "{source} into {job}",
+          "rows": "{count, plural, one {# row} other {# rows}}",
+          "review": "Review",
+          "showProgress": "Show progress",
+          "discard": "Discard",
+          "discarded": "Import discarded. Candidates already imported are kept."
+        },
+        "statuses": {
+          "ready": "Waiting for review",
+          "running": "Importing",
+          "completed": "Finished",
+          "failed": "Stopped",
+          "cancelled": "Discarded",
+          "expired": "Expired"
+        },
+        "review": {
+          "summary": "{total, plural, one {# row} other {# rows}} from {source}: {create} to add, {merge} to merge into existing candidates, {skip} to skip.",
+          "strongCount": "{count, plural, one {# strong match} other {# strong matches}}",
+          "possibleCount": "{count, plural, one {# possible duplicate} other {# possible duplicates}}",
+          "problemCount": "{count, plural, one {# problem} other {# problems}}",
+          "inJobCount": "{count} already in this job",
+          "updateExisting": "Update existing profiles",
+          "updateExistingHelp": "Off: merging only fills in what an existing profile is missing. On: imported values replace the profile's own. The email never changes.",
+          "groupLabel": {
+            "strong": "Strong matches ({count})",
+            "possible": "Possible duplicates ({count})"
+          },
+          "applyToAll": "Apply to all…",
+          "filterAria": "Rows to show",
+          "empty": "No rows here.",
+          "columns": {
+            "row": "Row",
+            "imported": "Imported",
+            "match": "Existing candidate",
+            "decision": "Action"
+          },
+          "noMatch": "New candidate",
+          "inJobBadge": "Already in this job",
+          "decisionAria": "Action for row {row}",
+          "showing": "Showing {shown} of {total}.",
+          "showMore": "Show more",
+          "discard": "Discard import"
+        },
+        "filters": {
+          "attention": "Needs a look",
+          "strong": "Strong match",
+          "possible": "Possible duplicate",
+          "new": "New",
+          "problems": "Problems",
+          "all": "All rows"
+        },
+        "decisions": {
+          "create": "Add as new",
+          "merge": "Merge",
+          "skip": "Skip"
+        },
+        "reasons": {
+          "email": "email",
+          "phone": "phone number",
+          "linkedin": "LinkedIn profile",
+          "github": "GitHub profile",
+          "name": "name",
+          "location": "location",
+          "headline": "headline"
+        },
+        "issues": {
+          "firstNameRequired": "First name is missing.",
+          "lastNameRequired": "Last name is missing.",
+          "invalidEmailAddress": "The email address is not valid.",
+          "invalidRow": "This row could not be read.",
+          "duplicateInFile": "Same email as an earlier row.",
+          "candidateInTrash": "A candidate with this email is in the trash. Restore them first.",
+          "existsOutsideScope": "A candidate with this email exists outside the jobs you can access."
+        },
+        "rowErrors": {
+          "matchUnavailable": "The matching candidate was deleted or merged, or you can no longer see them.",
+          "candidateBeingDeleted": "The matching candidate has a privacy request in progress.",
+          "candidateInTrash": "A candidate with this email is in the trash. Restore them first.",
+          "existsOutsideScope": "A candidate with this email exists outside the jobs you can access.",
+          "importRowFailed": "Could not import this row."
+        },
+        "failures": {
+          "jobNotFound": "The job was deleted.",
+          "jobNotOpen": "The job stopped taking applications.",
+          "noOpenPipelineStage": "The job has no open pipeline stage to receive applications.",
+          "creatorLostAccess": "You can no longer add candidates to this job.",
+          "processingFailed": "The import kept failing and was stopped."
+        },
+        "progress": {
+          "count": "{processed} of {total} rows done",
+          "background": "You can close this panel. The import continues in the background, and you'll get a notification when it's done.",
+          "cancel": "Stop import"
+        },
+        "result": {
+          "title": {
+            "completed": "Import finished",
+            "failed": "Import stopped",
+            "cancelled": "Import discarded",
+            "expired": "Import expired"
+          },
+          "created": "{count, plural, one {# candidate added} other {# candidates added}}",
+          "merged": "{count, plural, one {# merged into an existing candidate} other {# merged into existing candidates}}",
+          "skipped": "{count, plural, one {# row skipped} other {# rows skipped}}",
+          "failed": "{count, plural, one {# row failed} other {# rows failed}}",
+          "kept": "Candidates imported before it stopped are kept.",
+          "importMore": "Import more"
         }
       },
       "candidateReferrals": {
@@ -11805,6 +11912,7 @@
       "activity": {
         "aJob": "a job",
         "addedViaCsvImport": "Added to {job} via CSV import",
+        "addedViaProviderImport": "Added to {job} via {source} import",
         "appliedToJob": "Applied to {job}",
         "movedToStage": "Moved to {stage}",
         "anotherStage": "another stage",
@@ -12742,6 +12850,14 @@
       "interviewRescheduleRequested": {
         "title": "{candidateName} asked to reschedule",
         "body": "They can't make the {job} interview."
+      },
+      "candidateImportCompleted": {
+        "title": "Import finished: {job}",
+        "body": "{created} added, {merged} merged, {failed} failed."
+      },
+      "candidateImportFailed": {
+        "title": "Import stopped: {job}",
+        "body": "{created} added, {merged} merged, {failed} failed before it stopped."
       }
     },
     "onboarding": {
@@ -12885,6 +13001,11 @@
         "api": "API",
         "sourced": "Sourced",
         "csv_import": "CSV import",
+        "greenhouse_import": "Greenhouse import",
+        "workable_import": "Workable import",
+        "ashby_import": "Ashby import",
+        "lever_import": "Lever import",
+        "join_import": "JOIN import",
         "manual": "Added manually",
         "referral": "Referral",
         "linkedin": "LinkedIn",
@@ -13727,7 +13848,12 @@
         "importRowFailed": "Could not import this row.",
         "invalidRow": "Invalid row.",
         "jobNotOpen": "This job is not open for applications. Publish it before importing candidates.",
-        "candidateInTrash": "This candidate is in the trash. Restore them first."
+        "candidateInTrash": "This candidate is in the trash. Restore them first.",
+        "importNotFound": "This import no longer exists.",
+        "importNotEditable": "This import can no longer be changed.",
+        "tooManyRows": "An import can hold up to 5,000 candidates.",
+        "importStageFailed": "Could not prepare the import. Try again.",
+        "nothingToImportFromSource": "No complete candidate profiles to import ({skipped} skipped)."
       },
       "referrals": {
         "workspaceAccessDenied": "Workspace access denied.",

@@ -185,6 +185,23 @@ resume as their avatar. This is on by default.
   Use the photo in the resume**. Photos already taken from resumes stay until
   they are removed or replaced.
 
+## Candidate imports
+
+When you [import candidates](/product/candidates-and-pipeline#import-candidates),
+Harly keeps the rows of the file or of the ATS export in the database while the
+import is reviewed and written, so it can show the review and resume after a
+restart. These staged rows are not candidates yet: they don't appear in search,
+exports or data-subject requests.
+
+- They're deleted when the import finishes, is stopped or is discarded. Only the
+  row numbers and reasons of skipped or failed rows stay, without any imported
+  value, so the result screen can list them.
+- An import that is never started is discarded, with its rows, 7 days after it
+  was last changed. The scheduler's `candidate-imports` job does this.
+- ATS credentials are never stored, only the profiles fetched with them.
+- The audit log records each import's start and end with its counts, never the
+  imported data.
+
 ## Search recents in the browser
 
 The search palette (⌘K) remembers the last eight results you opened, so you can

@@ -16,6 +16,7 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 ### Added
 
 - **Saved report views and task queues.** **Reports** and **Tasks** now have the same **Views** menu as Candidates and the pipeline. On Reports, a view keeps the period and the sort of the source table, which is now also part of the page address. On Tasks, a view is a task queue: assignee, priority, status and due date. Views are private to each person, up to 25 per screen, and need the same permission as the page (`reports:read` or `tasks:read`). No database migration is needed.
+- **Candidate imports: review, merge duplicates, resume.** Every import, from a CSV file or from Greenhouse, Workable, Ashby, Lever or JOIN, is now staged and shown for review before anything is written. The review compares each row with your existing candidates using the same rule as the duplicate alert: a row with the same email, phone number, LinkedIn or GitHub profile as a candidate is **merged** into that candidate (filling in what the profile is missing and combining skills) instead of creating a duplicate, a row with only the same name is flagged as a possible duplicate, and rows with problems (missing name, invalid email, repeated email, a candidate in the trash or outside your access) are skipped. You can change the action for any row or group, and choose **Update existing profiles** to let imported values replace a profile's own. After you confirm, rows are written in batches with a checkpoint: you can close the panel, the import continues in the background and resumes after a server restart, and you get a notification when it ends. **Import candidates** lists your unfinished imports to review, follow, stop or discard. The staged rows are deleted when an import ends, imports never started are discarded after 7 days, and ATS credentials are still never stored. Anyone with `candidates:edit` on the job can import, as before; the docs said owners and admins only. This adds the `candidate_imports` and `candidate_import_rows` tables (migration `0172`, run automatically on start) and a scheduler job, `candidate-imports`, every minute; operators with a custom scheduler should add `POST /api/cron/candidate-imports` (it works for up to 60 seconds).
 
 ### Changed
 
@@ -33,6 +34,11 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 - A resume or document that cannot be previewed shows a translated message instead of the internal PDF error.
 - Tooltips, command palette items and menu shortcuts are back to their intended text size and colour.
 - The Workable and Lever import limit message uses the same number format on every server.
+- Candidate imports from Greenhouse, Workable, Ashby, Lever and JOIN record the provider as the application source (for example **Greenhouse import**) instead of "CSV import". Applications imported before this release keep "CSV import".
+- An imported row whose email belongs to both a live and a trashed candidate is added to the live candidate instead of being reported as "in the trash".
+- An ATS import that failed part way no longer reports only the error and hides the candidates it had already imported: every import now keeps its counts as it goes.
+- A restricted role importing a row whose email belongs to a candidate outside its scope no longer adds an application to that candidate; the row is reported instead.
+- Candidate imports are recorded in the audit log when they start and end, with their counts.
 
 ## [0.6.2] - 2026-12-10
 

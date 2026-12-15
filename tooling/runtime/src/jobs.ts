@@ -99,6 +99,15 @@ export const baseJobs: Job[] = [
     intervalMs: 60_000,
   },
   {
+    // Continues confirmed candidate imports nobody is driving, expires
+    // unconfirmed ones after 7 days and purges staged rows of ended imports.
+    // The route works for up to 60 s.
+    name: "candidate-imports",
+    path: "/api/cron/candidate-imports",
+    intervalMs: 60_000,
+    timeoutMs: 120_000,
+  },
+  {
     name: "candidate-reconciliation",
     path: "/api/cron/candidate-reconciliation",
     intervalMs: 24 * 60 * 60_000,

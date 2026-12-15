@@ -290,6 +290,15 @@ export type CandidatePrivacyRequestItem = {
   completedAt: Date | null;
 };
 
+/** Sources recorded by imports from other ATSs, with the provider's name. */
+const PROVIDER_IMPORT_NAMES: Record<string, string> = {
+  greenhouse_import: "Greenhouse",
+  workable_import: "Workable",
+  ashby_import: "Ashby",
+  lever_import: "Lever",
+  join_import: "JOIN",
+};
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -1478,7 +1487,9 @@ export async function getCandidateProfile(candidateId: string) {
         label:
           source === "csv_import"
             ? tl("addedViaCsvImport", { job: jobTitle })
-            : tl("appliedToJob", { job: jobTitle }),
+            : source && PROVIDER_IMPORT_NAMES[source]
+              ? tl("addedViaProviderImport", { job: jobTitle, source: PROVIDER_IMPORT_NAMES[source] })
+              : tl("appliedToJob", { job: jobTitle }),
         actorName: event.actorName,
         createdAt: event.createdAt,
       };

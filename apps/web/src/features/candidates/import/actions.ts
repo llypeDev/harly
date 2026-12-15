@@ -1,34 +1,56 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { getTranslations } from "@/i18n/server";
 
-import { candidates, db, jobs } from "@harly/db";
-import {
-  createApplicationInTx,
-  type ApplicationCreatedEffects,
-} from "@/features/applications/create-application";
-import { isJobOpenForApplications } from "@/features/jobs/visibility";
+import { candidateImports, db } from "@harly/db";
 import { isDemoMode } from "@harly/config";
 
-import { requireJobPermission } from "@/features/workspaces/permissions-server";
+import { getTranslations } from "@/i18n/server";
+import {
+  requireJobPermission,
+  requirePermission,
+} from "@/features/workspaces/permissions-server";
 import { createLogger } from "@/lib/logger";
+
+import { fetchAshbyCandidateImportRows, AshbyImportError } from "./ashby";
 import {
   fetchGreenhouseCandidateImportRows,
   GreenhouseImportError,
 } from "./greenhouse";
 import {
+  IMPORT_DECISION_GROUPS,
+  IMPORT_DECISIONS,
+  IMPORT_ROW_FILTERS,
+  type ImportRunSummary,
+  type ImportRunView,
+  type ImportSource,
+} from "./import-types";
+import { fetchJoinCandidateImportRows, JoinImportError } from "./join";
+import { fetchLeverCandidateImportRows, LeverImportError } from "./lever";
+import { providerErrorMessage } from "./provider-messages";
+import {
+  cancelImport,
+  getImportView,
+  listUnfinishedImports,
+  processImportBatch,
+  resolveImportActor,
+  setImportDecisions,
+  setImportUpdateExisting,
+  stageCandidateImport,
+  startImport,
+  type StageImportResult,
+} from "./service";
+import {
   fetchWorkableCandidateImportRows,
   WorkableImportError,
 } from "./workable";
-import { fetchAshbyCandidateImportRows, AshbyImportError } from "./ashby";
-import { fetchLeverCandidateImportRows, LeverImportError } from "./lever";
-import { fetchJoinCandidateImportRows, JoinImportError } from "./join";
-import { providerErrorMessage } from "./provider-messages";
 
 const log = createLogger("candidate-import");
+
+type Failure = { success: false; error: string };
+export type StageImportActionResult = { success: true; importId: string } | Failure;
 
 /** Zod messages are i18n ids; anything else passes through unchanged. */
 async function issueMessage(message: string | undefined, fallbackId: string) {
@@ -37,134 +59,43 @@ async function issueMessage(message: string | undefined, fallbackId: string) {
   return t.has(message) ? t(message) : message;
 }
 
-const optionalText = z
-  .string()
-  .trim()
-  .transform((value) => (value.length > 0 ? value : null));
+/** The session user as an importer into `jobId`, or a translated error. */
+async function importer(jobId: string) {
+  const t = await getTranslations("server.candidates.import");
+  try {
+    const context = await requireJobPermission("candidates:edit", jobId);
+    const actor = await resolveImportActor(context.organization.id, context.user.id, jobId);
+    if (!actor) return { ok: false, error: t("noPermissionToAddCandidates") } as const;
+    return { ok: true, actor } as const;
+  } catch (error) {
+    log.warn({ err: error }, "candidate import permission failed");
+    return { ok: false, error: t("noPermissionToAddCandidates") } as const;
+  }
+}
 
-const optionalImportedText = z
-  .string()
-  .optional()
-  .transform((value) => {
-    const trimmed = value?.trim() ?? "";
-    return trimmed.length > 0 ? trimmed : null;
-  });
+async function stageResult(result: StageImportResult): Promise<StageImportActionResult> {
+  if (result.ok) return { success: true, importId: result.importId };
+  const t = await getTranslations("server.candidates.import");
+  const tv = await getTranslations("server.candidates.validation");
+  switch (result.code) {
+    case "jobNotFound":
+      return { success: false, error: t("jobNotFound") };
+    case "jobNotOpen":
+      return { success: false, error: t("jobNotOpen") };
+    case "noRows":
+      return { success: false, error: tv("noRowsToImport") };
+    case "tooManyRows":
+      return { success: false, error: t("tooManyRows") };
+  }
+}
 
-const importedStringList = z
-  .string()
-  .optional()
-  .transform((value) => {
-    try {
-      const parsed: unknown = JSON.parse(value ?? "[]");
-      return Array.isArray(parsed)
-        ? parsed
-            .filter((item): item is string => typeof item === "string")
-            .map((item) => item.trim())
-            .filter(Boolean)
-            .slice(0, 100)
-        : [];
-    } catch {
-      return [];
-    }
-  });
-
-const importedEducationEntries = z
-  .string()
-  .optional()
-  .transform((value) => {
-    try {
-      const parsed: unknown = JSON.parse(value ?? "[]");
-      return Array.isArray(parsed)
-        ? parsed.filter(
-            (
-              entry,
-            ): entry is {
-              id: string;
-              school: string;
-              degree: string | null;
-              field: string | null;
-              startDate: string | null;
-              endDate: string | null;
-              description: string | null;
-            } =>
-              typeof entry === "object" &&
-              entry !== null &&
-              typeof (entry as { id?: unknown }).id === "string" &&
-              typeof (entry as { school?: unknown }).school === "string",
-          )
-        : [];
-    } catch {
-      return [];
-    }
-  });
-
-const importedExperienceEntries = z
-  .string()
-  .optional()
-  .transform((value) => {
-    try {
-      const parsed: unknown = JSON.parse(value ?? "[]");
-      return Array.isArray(parsed)
-        ? parsed.filter(
-            (
-              entry,
-            ): entry is {
-              id: string;
-              company: string;
-              title: string;
-              startDate: string | null;
-              endDate: string | null;
-              current: boolean | null;
-              location: string | null;
-              description: string | null;
-            } =>
-              typeof entry === "object" &&
-              entry !== null &&
-              typeof (entry as { id?: unknown }).id === "string" &&
-              typeof (entry as { company?: unknown }).company === "string" &&
-              typeof (entry as { title?: unknown }).title === "string",
-          )
-        : [];
-    } catch {
-      return [];
-    }
-  });
-
-const optionalProfileUrl = z.string().transform((value) => {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const withProtocol = /^https?:\/\//i.test(trimmed)
-    ? trimmed
-    : `https://${trimmed}`;
-  return URL.canParse(withProtocol) ? withProtocol : null;
-});
-
-const importRowSchema = z.object({
-  firstName: z.string().trim().min(1, "firstNameRequired"),
-  lastName: z.string().trim().min(1, "lastNameRequired"),
-  email: z
-    .string()
-    .trim()
-    .email("invalidEmailAddress")
-    .transform((value) => value.toLowerCase()),
-  phone: optionalText,
-  location: optionalText,
-  linkedinUrl: optionalProfileUrl,
-  githubUrl: optionalProfileUrl,
-  websiteUrl: optionalProfileUrl,
-  headline: optionalText,
-  summary: optionalImportedText,
-  skills: importedStringList,
-  educationEntries: importedEducationEntries,
-  experienceEntries: importedExperienceEntries,
-});
-
-const importSchema = z.object({
+const csvSchema = z.object({
   jobId: z.uuid(),
+  fileName: z.string().max(255).optional().nullable(),
   rows: z
     .array(
       z.object({
-        rowNumber: z.number().int().min(2),
+        rowNumber: z.number().int().min(1),
         values: z.record(z.string(), z.string()),
       }),
     )
@@ -172,425 +103,332 @@ const importSchema = z.object({
     .max(500, "maxRowsPerImport"),
 });
 
-export type ImportCandidatesResult =
-  | {
-      success: true;
-      imported: number;
-      alreadyInPipeline: number;
-      errors: { row: number; email: string; reason: string }[];
-    }
-  | { success: false; error: string };
-
-/** External ATS importers call third-party APIs with visitor-supplied keys;
- * the public demo has no reason to make those outbound requests. */
-
-/** Imports a full Greenhouse candidate export into one existing Harly pipeline.
- * The credential is used only for this request and is never written to the DB or logs. */
-export async function importGreenhouseCandidatesAction(input: {
+/**
+ * Stages a mapped CSV file for review. Nothing is written to candidates until
+ * the importer confirms the preview with `startCandidateImportAction`.
+ */
+export async function stageCsvImportAction(input: {
   jobId: string;
-  apiKey: string;
-}): Promise<ImportCandidatesResult & { skipped?: number }> {
-  const t = await getTranslations("server.candidates.import");
-  if (isDemoMode()) return { success: false as const, error: t("importDisabledInDemo") };
-  if (
-    !z.uuid().safeParse(input.jobId).success ||
-    typeof input.apiKey !== "string"
-  ) {
-    return { success: false, error: t("invalidGreenhouseRequest") };
-  }
-  try {
-    await requireJobPermission("candidates:edit", input.jobId);
-  } catch (error) {
-    log.error(error, "Greenhouse import permission failed");
-    return {
-      success: false,
-      error: t("noPermissionToAddCandidates"),
-    };
-  }
-  const apiKey = input.apiKey.trim();
-  try {
-    const exportRows = await fetchGreenhouseCandidateImportRows(apiKey);
-    if (exportRows.rows.length === 0)
-      return {
-        success: true,
-        imported: 0,
-        alreadyInPipeline: 0,
-        errors: [],
-        skipped: exportRows.skipped,
-      };
-    const totals = {
-      imported: 0,
-      alreadyInPipeline: 0,
-      errors: [] as { row: number; email: string; reason: string }[],
-    };
-    for (let start = 0; start < exportRows.rows.length; start += 500) {
-      const result = await importCandidatesAction({
-        jobId: input.jobId,
-        rows: exportRows.rows.slice(start, start + 500),
-      });
-      if (!result.success) return result;
-      totals.imported += result.imported;
-      totals.alreadyInPipeline += result.alreadyInPipeline;
-      totals.errors.push(...result.errors);
-    }
-    return { success: true, ...totals, skipped: exportRows.skipped };
-  } catch (error) {
-    if (error instanceof GreenhouseImportError)
-      return { success: false, error: await providerErrorMessage(error.message) };
-    log.error(error, "Greenhouse candidate import failed");
-    return {
-      success: false,
-      error: t("importFailedGreenhouse"),
-    };
-  }
-}
-
-export async function importWorkableCandidatesAction(input: {
-  jobId: string;
-  subdomain: string;
-  apiToken: string;
-}): Promise<ImportCandidatesResult & { skipped?: number }> {
-  const t = await getTranslations("server.candidates.import");
-  if (isDemoMode()) return { success: false as const, error: t("importDisabledInDemo") };
-  if (
-    !z.uuid().safeParse(input.jobId).success ||
-    typeof input.subdomain !== "string" ||
-    typeof input.apiToken !== "string"
-  )
-    return { success: false, error: t("invalidWorkableRequest") };
-  try {
-    await requireJobPermission("candidates:edit", input.jobId);
-    const exportRows = await fetchWorkableCandidateImportRows(input);
-    if (exportRows.rows.length === 0)
-      return {
-        success: true,
-        imported: 0,
-        alreadyInPipeline: 0,
-        errors: [],
-        skipped: exportRows.skipped,
-      };
-    const totals = {
-      imported: 0,
-      alreadyInPipeline: 0,
-      errors: [] as { row: number; email: string; reason: string }[],
-    };
-    for (let start = 0; start < exportRows.rows.length; start += 500) {
-      const result = await importCandidatesAction({
-        jobId: input.jobId,
-        rows: exportRows.rows.slice(start, start + 500),
-      });
-      if (!result.success) return result;
-      totals.imported += result.imported;
-      totals.alreadyInPipeline += result.alreadyInPipeline;
-      totals.errors.push(...result.errors);
-    }
-    return { success: true, ...totals, skipped: exportRows.skipped };
-  } catch (error) {
-    if (error instanceof WorkableImportError)
-      return { success: false, error: await providerErrorMessage(error.message) };
-    log.error(error, "Workable candidate import failed");
-    return {
-      success: false,
-      error: t("importFailedWorkable"),
-    };
-  }
-}
-
-export async function importAshbyCandidatesAction(input: {
-  jobId: string;
-  apiKey: string;
-}): Promise<ImportCandidatesResult & { skipped?: number }> {
-  const t = await getTranslations("server.candidates.import");
-  if (isDemoMode()) return { success: false as const, error: t("importDisabledInDemo") };
-  if (
-    !z.uuid().safeParse(input.jobId).success ||
-    typeof input.apiKey !== "string"
-  )
-    return { success: false, error: t("invalidAshbyRequest") };
-  try {
-    await requireJobPermission("candidates:edit", input.jobId);
-    const exportRows = await fetchAshbyCandidateImportRows(input.apiKey);
-    if (exportRows.rows.length === 0)
-      return {
-        success: true,
-        imported: 0,
-        alreadyInPipeline: 0,
-        errors: [],
-        skipped: exportRows.skipped,
-      };
-    const totals = {
-      imported: 0,
-      alreadyInPipeline: 0,
-      errors: [] as { row: number; email: string; reason: string }[],
-    };
-    for (let start = 0; start < exportRows.rows.length; start += 500) {
-      const result = await importCandidatesAction({
-        jobId: input.jobId,
-        rows: exportRows.rows.slice(start, start + 500),
-      });
-      if (!result.success) return result;
-      totals.imported += result.imported;
-      totals.alreadyInPipeline += result.alreadyInPipeline;
-      totals.errors.push(...result.errors);
-    }
-    return { success: true, ...totals, skipped: exportRows.skipped };
-  } catch (error) {
-    if (error instanceof AshbyImportError)
-      return { success: false, error: await providerErrorMessage(error.message) };
-    log.error(error, "Ashby candidate import failed");
-    return { success: false, error: t("importFailedAshby") };
-  }
-}
-
-export async function importLeverCandidatesAction(input: {
-  jobId: string;
-  apiKey: string;
-}): Promise<ImportCandidatesResult & { skipped?: number }> {
-  const t = await getTranslations("server.candidates.import");
-  if (isDemoMode()) return { success: false as const, error: t("importDisabledInDemo") };
-  if (
-    !z.uuid().safeParse(input.jobId).success ||
-    typeof input.apiKey !== "string"
-  )
-    return { success: false, error: t("invalidLeverRequest") };
-  try {
-    await requireJobPermission("candidates:edit", input.jobId);
-    const exportRows = await fetchLeverCandidateImportRows(input.apiKey);
-    if (exportRows.rows.length === 0)
-      return {
-        success: true,
-        imported: 0,
-        alreadyInPipeline: 0,
-        errors: [],
-        skipped: exportRows.skipped,
-      };
-    const totals = {
-      imported: 0,
-      alreadyInPipeline: 0,
-      errors: [] as { row: number; email: string; reason: string }[],
-    };
-    for (let start = 0; start < exportRows.rows.length; start += 500) {
-      const result = await importCandidatesAction({
-        jobId: input.jobId,
-        rows: exportRows.rows.slice(start, start + 500),
-      });
-      if (!result.success) return result;
-      totals.imported += result.imported;
-      totals.alreadyInPipeline += result.alreadyInPipeline;
-      totals.errors.push(...result.errors);
-    }
-    return { success: true, ...totals, skipped: exportRows.skipped };
-  } catch (error) {
-    if (error instanceof LeverImportError)
-      return { success: false, error: await providerErrorMessage(error.message) };
-    log.error(error, "Lever candidate import failed");
-    return { success: false, error: t("importFailedLever") };
-  }
-}
-
-/** Imports JOIN applications into one existing Harly pipeline. The API token is
- * used only for this request and is never persisted or written to logs. */
-export async function importJoinCandidatesAction(input: {
-  jobId: string;
-  apiToken: string;
-}): Promise<ImportCandidatesResult & { skipped?: number }> {
-  const t = await getTranslations("server.candidates.import");
-  if (isDemoMode()) return { success: false as const, error: t("importDisabledInDemo") };
-  if (
-    !z.uuid().safeParse(input.jobId).success ||
-    typeof input.apiToken !== "string"
-  ) {
-    return { success: false, error: t("invalidJoinRequest") };
-  }
-  try {
-    await requireJobPermission("candidates:edit", input.jobId);
-    const exportRows = await fetchJoinCandidateImportRows(input.apiToken);
-    if (exportRows.rows.length === 0) {
-      return {
-        success: true,
-        imported: 0,
-        alreadyInPipeline: 0,
-        errors: [],
-        skipped: exportRows.skipped,
-      };
-    }
-    const totals = {
-      imported: 0,
-      alreadyInPipeline: 0,
-      errors: [] as { row: number; email: string; reason: string }[],
-    };
-    for (let start = 0; start < exportRows.rows.length; start += 500) {
-      const result = await importCandidatesAction({
-        jobId: input.jobId,
-        rows: exportRows.rows.slice(start, start + 500),
-      });
-      if (!result.success) return result;
-      totals.imported += result.imported;
-      totals.alreadyInPipeline += result.alreadyInPipeline;
-      totals.errors.push(...result.errors);
-    }
-    return { success: true, ...totals, skipped: exportRows.skipped };
-  } catch (error) {
-    if (error instanceof JoinImportError)
-      return { success: false, error: await providerErrorMessage(error.message) };
-    log.error(error, "JOIN candidate import failed");
-    return { success: false, error: t("importFailedJoin") };
-  }
-}
-
-export async function importCandidatesAction(input: {
-  jobId: string;
+  fileName?: string | null;
   rows: { rowNumber: number; values: Record<string, string> }[];
-}): Promise<ImportCandidatesResult> {
-  const t = await getTranslations("server.candidates.import");
-  const parsed = importSchema.safeParse(input);
+}): Promise<StageImportActionResult> {
+  const parsed = csvSchema.safeParse(input);
   if (!parsed.success) {
     return {
       success: false,
       error: await issueMessage(parsed.error.issues[0]?.message, "invalidImportData"),
     };
   }
+  const access = await importer(parsed.data.jobId);
+  if (!access.ok) return { success: false, error: access.error };
+  try {
+    return stageResult(
+      await stageCandidateImport({
+        actor: access.actor,
+        jobId: parsed.data.jobId,
+        source: "csv",
+        fileName: parsed.data.fileName ?? null,
+        rows: parsed.data.rows,
+      }),
+    );
+  } catch (error) {
+    log.error(error, "CSV import staging failed");
+    const t = await getTranslations("server.candidates.import");
+    return { success: false, error: t("importStageFailed") };
+  }
+}
 
+type ProviderFetch = () => Promise<{
+  rows: { rowNumber: number; values: Record<string, string> }[];
+  skipped: number;
+}>;
+
+const PROVIDER_ERRORS = {
+  greenhouse: { invalid: "invalidGreenhouseRequest", failed: "importFailedGreenhouse", error: GreenhouseImportError },
+  workable: { invalid: "invalidWorkableRequest", failed: "importFailedWorkable", error: WorkableImportError },
+  ashby: { invalid: "invalidAshbyRequest", failed: "importFailedAshby", error: AshbyImportError },
+  lever: { invalid: "invalidLeverRequest", failed: "importFailedLever", error: LeverImportError },
+  join: { invalid: "invalidJoinRequest", failed: "importFailedJoin", error: JoinImportError },
+} as const;
+
+/**
+ * Fetches a provider's export and stages it for review. The credential is
+ * used for this request only and is never written to the database or logs;
+ * only the fetched rows are staged.
+ */
+async function stageProviderImport(
+  source: Exclude<ImportSource, "csv">,
+  jobId: unknown,
+  credentialsValid: boolean,
+  fetchRows: ProviderFetch,
+): Promise<StageImportActionResult> {
+  const t = await getTranslations("server.candidates.import");
+  // The public demo makes no outbound calls with visitor-supplied keys.
+  if (isDemoMode()) return { success: false, error: t("importDisabledInDemo") };
+  const errors = PROVIDER_ERRORS[source];
+  if (typeof jobId !== "string" || !z.uuid().safeParse(jobId).success || !credentialsValid) {
+    return { success: false, error: t(errors.invalid) };
+  }
+  const access = await importer(jobId);
+  if (!access.ok) return { success: false, error: access.error };
+  try {
+    const exported = await fetchRows();
+    if (exported.rows.length === 0) {
+      return {
+        success: false,
+        error: t("nothingToImportFromSource", { skipped: exported.skipped }),
+      };
+    }
+    return stageResult(
+      await stageCandidateImport({
+        actor: access.actor,
+        jobId,
+        source,
+        rows: exported.rows,
+        skippedAtSource: exported.skipped,
+      }),
+    );
+  } catch (error) {
+    if (error instanceof errors.error) {
+      return { success: false, error: await providerErrorMessage(error.message) };
+    }
+    log.error(error, `${source} candidate import failed`);
+    return { success: false, error: t(errors.failed) };
+  }
+}
+
+export async function stageGreenhouseImportAction(input: {
+  jobId: string;
+  apiKey: string;
+}): Promise<StageImportActionResult> {
+  return stageProviderImport("greenhouse", input.jobId, typeof input.apiKey === "string", () =>
+    fetchGreenhouseCandidateImportRows(input.apiKey.trim()),
+  );
+}
+
+export async function stageWorkableImportAction(input: {
+  jobId: string;
+  subdomain: string;
+  apiToken: string;
+}): Promise<StageImportActionResult> {
+  return stageProviderImport(
+    "workable",
+    input.jobId,
+    typeof input.subdomain === "string" && typeof input.apiToken === "string",
+    () => fetchWorkableCandidateImportRows(input),
+  );
+}
+
+export async function stageAshbyImportAction(input: {
+  jobId: string;
+  apiKey: string;
+}): Promise<StageImportActionResult> {
+  return stageProviderImport("ashby", input.jobId, typeof input.apiKey === "string", () =>
+    fetchAshbyCandidateImportRows(input.apiKey),
+  );
+}
+
+export async function stageLeverImportAction(input: {
+  jobId: string;
+  apiKey: string;
+}): Promise<StageImportActionResult> {
+  return stageProviderImport("lever", input.jobId, typeof input.apiKey === "string", () =>
+    fetchLeverCandidateImportRows(input.apiKey),
+  );
+}
+
+export async function stageJoinImportAction(input: {
+  jobId: string;
+  apiToken: string;
+}): Promise<StageImportActionResult> {
+  return stageProviderImport("join", input.jobId, typeof input.apiToken === "string", () =>
+    fetchJoinCandidateImportRows(input.apiToken),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// One import: review, start, continue, cancel
+// ---------------------------------------------------------------------------
+
+const importIdSchema = z.uuid();
+
+/**
+ * The session user's own import, with `candidates:edit` on its job checked
+ * again on every call: an importer who lost access cannot keep going.
+ */
+async function ownImport(importId: unknown) {
+  const t = await getTranslations("server.candidates.import");
+  if (!importIdSchema.safeParse(importId).success) {
+    return { ok: false, error: t("importNotFound") } as const;
+  }
   let context;
   try {
-    context = await requireJobPermission("candidates:edit", parsed.data.jobId);
-  } catch (error) {
-    log.error(error, "importCandidatesAction permission failed");
-    return {
-      success: false,
-      error: t("noPermissionToAddCandidates"),
-    };
+    context = await requirePermission("candidates:edit");
+  } catch {
+    return { ok: false, error: t("noPermissionToAddCandidates") } as const;
   }
-  const workspaceId = context.organization.id;
-
-  const [job] = await db
-    .select({
-      id: jobs.id,
-      status: jobs.status,
-      publishedAt: jobs.publishedAt,
-      validThrough: jobs.validThrough,
-      deletedAt: jobs.deletedAt,
-    })
-    .from(jobs)
+  const [run] = await db
+    .select({ id: candidateImports.id, jobId: candidateImports.jobId })
+    .from(candidateImports)
     .where(
-      and(eq(jobs.workspaceId, workspaceId), eq(jobs.id, parsed.data.jobId)),
+      and(
+        eq(candidateImports.id, importId as string),
+        eq(candidateImports.workspaceId, context.organization.id),
+        eq(candidateImports.createdById, context.user.id),
+      ),
     )
     .limit(1);
-
-  if (!job || job.deletedAt) {
-    return { success: false, error: t("jobNotFound") };
+  if (!run) return { ok: false, error: t("importNotFound") } as const;
+  try {
+    await requireJobPermission("candidates:edit", run.jobId);
+  } catch {
+    return { ok: false, error: t("noPermissionToAddCandidates") } as const;
   }
-  // Drafts, closed and expired jobs take no applications, imported or not.
-  if (!isJobOpenForApplications(job)) {
-    return { success: false, error: t("jobNotOpen") };
+  return {
+    ok: true,
+    workspaceId: context.organization.id,
+    userId: context.user.id,
+    importId: run.id,
+  } as const;
+}
+
+function runRef(access: { workspaceId: string; userId: string; importId: string }) {
+  return { workspaceId: access.workspaceId, userId: access.userId, importId: access.importId };
+}
+
+/** The session user's imports that still wait for review or are running. */
+export async function listCandidateImportsAction(): Promise<ImportRunSummary[]> {
+  try {
+    const context = await requirePermission("candidates:edit");
+    return await listUnfinishedImports(context.organization.id, context.user.id);
+  } catch {
+    return [];
   }
+}
 
-  let imported = 0;
-  let alreadyInPipeline = 0;
-  const errors: { row: number; email: string; reason: string }[] = [];
-  const deliveries: ApplicationCreatedEffects[] = [];
+const viewSchema = z.object({
+  importId: z.uuid(),
+  filter: z.enum(IMPORT_ROW_FILTERS).optional(),
+  offset: z.number().int().min(0).max(10_000).optional(),
+});
 
-  for (const importedRow of parsed.data.rows) {
-    const raw = importedRow.values;
-    const row = importRowSchema.safeParse(raw);
-    if (!row.success) {
-      errors.push({
-        row: importedRow.rowNumber,
-        email: raw.email ?? "",
-        reason: await issueMessage(row.error.issues[0]?.message, "invalidRow"),
-      });
-      continue;
-    }
-    const values = row.data;
+export async function getCandidateImportAction(input: {
+  importId: string;
+  filter?: (typeof IMPORT_ROW_FILTERS)[number];
+  offset?: number;
+}): Promise<{ success: true; view: ImportRunView } | Failure> {
+  const t = await getTranslations("server.candidates.import");
+  const parsed = viewSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: t("importNotFound") };
+  const access = await ownImport(parsed.data.importId);
+  if (!access.ok) return { success: false, error: access.error };
+  const view = await getImportView({ ...runRef(access), filter: parsed.data.filter, offset: parsed.data.offset });
+  return view ? { success: true, view } : { success: false, error: t("importNotFound") };
+}
 
-    try {
-      // Every row is its own transaction: one bad row never rolls back the rest.
-      const outcome = await db.transaction(async (tx) => {
-        const [existingCandidate] = await tx
-          .select({ id: candidates.id, deletedAt: candidates.deletedAt })
-          .from(candidates)
-          .where(
-            and(
-              eq(candidates.workspaceId, workspaceId),
-              sql`lower(${candidates.email}) = ${values.email}`,
-            ),
-          )
-          .limit(1);
-        if (existingCandidate?.deletedAt) return { kind: "trashed" as const };
+const decisionSchema = z.object({
+  importId: z.uuid(),
+  decision: z.enum(IMPORT_DECISIONS),
+  rowIds: z.array(z.uuid()).max(500).optional(),
+  group: z.enum(IMPORT_DECISION_GROUPS).optional(),
+});
 
-        const candidateId =
-          existingCandidate?.id ??
-          (
-            await tx
-              .insert(candidates)
-              .values({
-                workspaceId,
-                firstName: values.firstName,
-                lastName: values.lastName,
-                email: values.email,
-                phone: values.phone,
-                location: values.location,
-                linkedinUrl: values.linkedinUrl,
-                githubUrl: values.githubUrl,
-                websiteUrl: values.websiteUrl,
-                headline: values.headline,
-                summary: values.summary,
-                skills: values.skills,
-                educationEntries: values.educationEntries,
-                experienceEntries: values.experienceEntries,
-              })
-              .returning({ id: candidates.id })
-          )[0]?.id;
-        if (!candidateId) throw new Error("Candidate could not be created.");
-
-        const created = await createApplicationInTx(tx, {
-          workspaceId,
-          jobId: job.id,
-          channel: "csv_import",
-          candidate: { kind: "existing", candidateId },
-          actorUserId: context.user.id,
-        });
-        return { kind: "application" as const, created };
-      });
-
-      if (outcome.kind === "trashed") {
-        errors.push({
-          row: importedRow.rowNumber,
-          email: values.email,
-          reason: t("candidateInTrash"),
-        });
-      } else if (outcome.created.ok) {
-        imported += 1;
-        deliveries.push(outcome.created.effects);
-      } else if (outcome.created.code === "alreadyApplied") {
-        alreadyInPipeline += 1;
-      } else if (outcome.created.code === "notAccepting") {
-        errors.push({
-          row: importedRow.rowNumber,
-          email: values.email,
-          reason: t("noOpenPipelineStage"),
-        });
-      } else {
-        errors.push({
-          row: importedRow.rowNumber,
-          email: values.email,
-          reason: t("importRowFailed"),
-        });
-      }
-    } catch (error) {
-      log.error(error, "importCandidatesAction row import failed");
-      errors.push({
-        row: importedRow.rowNumber,
-        email: values.email,
-        reason: t("importRowFailed"),
-      });
-    }
+export async function setCandidateImportDecisionAction(input: {
+  importId: string;
+  decision: (typeof IMPORT_DECISIONS)[number];
+  rowIds?: string[];
+  group?: (typeof IMPORT_DECISION_GROUPS)[number];
+}): Promise<{ success: true; updated: number } | Failure> {
+  const t = await getTranslations("server.candidates.import");
+  const parsed = decisionSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: t("importNotFound") };
+  const access = await ownImport(parsed.data.importId);
+  if (!access.ok) return { success: false, error: access.error };
+  const result = await setImportDecisions({ ...runRef(access), ...parsed.data });
+  if (!result.ok) {
+    return {
+      success: false,
+      error: t(result.code === "notFound" ? "importNotFound" : "importNotEditable"),
+    };
   }
+  return { success: true, updated: result.updated };
+}
 
+export async function setCandidateImportUpdateExistingAction(input: {
+  importId: string;
+  updateExisting: boolean;
+}): Promise<{ success: true } | Failure> {
+  const t = await getTranslations("server.candidates.import");
+  const access = await ownImport(input.importId);
+  if (!access.ok) return { success: false, error: access.error };
+  const result = await setImportUpdateExisting({
+    ...runRef(access),
+    updateExisting: input.updateExisting === true,
+  });
+  if (!result.ok) {
+    return {
+      success: false,
+      error: t(result.code === "notFound" ? "importNotFound" : "importNotEditable"),
+    };
+  }
+  return { success: true };
+}
+
+export async function startCandidateImportAction(input: {
+  importId: string;
+}): Promise<{ success: true } | Failure> {
+  const t = await getTranslations("server.candidates.import");
+  const access = await ownImport(input.importId);
+  if (!access.ok) return { success: false, error: access.error };
+  const result = await startImport(runRef(access));
+  if (result.ok) return { success: true };
+  const key =
+    result.code === "notFound"
+      ? "importNotFound"
+      : result.code === "notEditable"
+        ? "importNotEditable"
+        : result.code;
+  return { success: false, error: t(key) };
+}
+
+/**
+ * Writes the next batch of a running import and returns its progress. The
+ * drawer calls this in a loop while it is open; when it closes, the
+ * `candidate-imports` worker continues.
+ */
+export async function continueCandidateImportAction(input: {
+  importId: string;
+}): Promise<{ success: true; busy: boolean; view: ImportRunView } | Failure> {
+  const t = await getTranslations("server.candidates.import");
+  const access = await ownImport(input.importId);
+  if (!access.ok) return { success: false, error: access.error };
+  const batch = await processImportBatch({
+    importId: access.importId,
+    maxRows: 25,
+    timeBudgetMs: 8_000,
+  });
+  if (batch.processedNow > 0 || (batch.status && batch.status !== "running")) {
+    revalidatePath("/dashboard/candidates");
+    revalidatePath("/dashboard/pipeline");
+  }
+  const view = await getImportView({ ...runRef(access), filter: "problems" });
+  if (!view) return { success: false, error: t("importNotFound") };
+  return { success: true, busy: !batch.claimed && view.run.status === "running", view };
+}
+
+export async function cancelCandidateImportAction(input: {
+  importId: string;
+}): Promise<{ success: true } | Failure> {
+  const t = await getTranslations("server.candidates.import");
+  const access = await ownImport(input.importId);
+  if (!access.ok) return { success: false, error: access.error };
+  const result = await cancelImport(runRef(access));
+  if (!result.ok) {
+    return {
+      success: false,
+      error: t(result.code === "notFound" ? "importNotFound" : "importNotEditable"),
+    };
+  }
   revalidatePath("/dashboard/candidates");
-  revalidatePath("/dashboard/pipeline");
-  // Events, webhooks and the usual follow-up work, now that the rows are stored.
-  for (const delivery of deliveries) await delivery.run();
-
-  return { success: true, imported, alreadyInPipeline, errors };
+  return { success: true };
 }

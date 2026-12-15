@@ -1,6 +1,6 @@
 ---
 title: "Ashby candidate import"
-description: "Import candidate profiles from Ashby into a Harly job using an Ashby API key, with field mapping, incremental sync, and duplicate handling controls."
+description: "Import candidate profiles from Ashby into a Harly job with an Ashby API key, and review them and merge duplicates before anything is written."
 ---
 
 Harly imports Ashby candidates with Ashby's read-only API endpoints. This is a
@@ -49,6 +49,14 @@ Ashby's cursor pagination, and then retrieves full profiles with
 
 The importer reads at most **5,000 candidates** per run. Profiles without a
 first name, last name, or email are skipped and included in the summary.
+
+Before anything is written, Harly shows the fetched profiles for review and
+matches them with your existing candidates: a profile with the same email,
+phone number, or LinkedIn or GitHub profile is merged into the existing
+candidate instead of creating a duplicate. Imported applications record
+**Ashby import** as their source. See
+[Import candidates](/product/candidates-and-pipeline#import-candidates) for
+the review, the import in the background, and what Harly keeps.
 
 <Warning>
   Resumes, attachments, application answers, and other Ashby files are not

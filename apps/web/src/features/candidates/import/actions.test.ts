@@ -1,286 +1,148 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Tests for importCandidatesAction. The DB layer is mocked with a result queue
-// and the application itself is created by the shared service (covered against
-// a real database in applications/create-application.integration.test.ts), so
-// these assert the import's own rules: row validation, candidate reuse, the
-// trash, an open job, and what is counted. The ATS fetchers have their own
-// unit tests.
+// The import actions are thin: they check the session's permission on the
+// job, then hand over to the import service (covered against a real database
+// in service.integration.test.ts). These tests pin the checks themselves.
 
-const mocks = vi.hoisted(() => {
-  const selectQueue: unknown[][] = [];
-  const transactionImpl = vi.fn();
+const mocks = vi.hoisted(() => ({
+  requirePermission: vi.fn(),
+  requireJobPermission: vi.fn(),
+  resolveImportActor: vi.fn(),
+  stageCandidateImport: vi.fn(),
+  processImportBatch: vi.fn(),
+  getImportView: vi.fn(),
+  fetchGreenhouse: vi.fn(),
+  demo: false,
+  ownRun: [] as unknown[],
+}));
+
+vi.mock("next-intl/server", async () => (await import("@/test-support/intl-server-mock")).intlServerMock);
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@harly/config", () => ({ isDemoMode: () => mocks.demo }));
+vi.mock("@harly/db", () => {
+  const query: Record<string, unknown> = {};
+  query.from = () => query;
+  query.where = () => query;
+  query.limit = async () => mocks.ownRun;
   return {
-    selectQueue,
-    transactionImpl,
-    requirePermission: vi.fn(),
-    requireJobPermission: vi.fn(),
-    insertResults: [] as unknown[][],
-    createApplicationInTx: vi.fn(),
-    runEffects: vi.fn(async () => undefined),
+    db: { select: () => query },
+    candidateImports: { id: "id", jobId: "jobId", workspaceId: "workspaceId", createdById: "createdById" },
   };
 });
-
-vi.mock("@harly/db", async () => {
-  // A query builder whose `then` resolves to the next queued result, mirroring
-  // drizzle's awaitable builder. Both `db.select` and `tx.select` share the
-  // same queue so the order in importCandidatesAction is preserved.
-  const makeQuery = () => {
-    const q: Record<string, unknown> = {};
-    q.then = (resolve: (v: unknown) => void) =>
-      Promise.resolve(mocks.selectQueue.shift() ?? []).then(resolve);
-    q.from = () => q;
-    q.where = () => q;
-    q.orderBy = () => q;
-    q.limit = () => q;
-    return q;
-  };
-  return {
-    // Pure stage-kind helpers are real: they pick the entry stage by kind.
-    ...(await vi.importActual<typeof import("@harly/db/stage-kind")>(
-      "@harly/db/stage-kind",
-    )),
-    db: {
-      select: vi.fn(makeQuery),
-      insert: vi.fn(() => ({
-        values: () => ({
-          returning: async () =>
-            mocks.insertResults.shift() ?? [{ id: "app-1" }],
-        }),
-      })),
-      transaction: (fn: (tx: unknown) => Promise<unknown>) =>
-        mocks.transactionImpl(fn),
-    },
-    candidates: {},
-    jobs: {},
-    jobStages: {
-      id: "jobStages.id",
-      name: "jobStages.name",
-      kind: "jobStages.kind",
-      archivedAt: "jobStages.archivedAt",
-      workspaceId: "jobStages.workspaceId",
-      jobId: "jobStages.jobId",
-      order: "jobStages.order",
-    },
-    applications: {},
-    applicationStageHistory: {},
-    activityEvents: {},
-  };
-});
-
 vi.mock("@/features/workspaces/permissions-server", () => ({
   requirePermission: mocks.requirePermission,
   requireJobPermission: mocks.requireJobPermission,
 }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/features/applications/create-application", () => ({
-  createApplicationInTx: mocks.createApplicationInTx,
+vi.mock("./service", () => ({
+  resolveImportActor: mocks.resolveImportActor,
+  stageCandidateImport: mocks.stageCandidateImport,
+  processImportBatch: mocks.processImportBatch,
+  getImportView: mocks.getImportView,
+  listUnfinishedImports: vi.fn(async () => []),
+  setImportDecisions: vi.fn(),
+  setImportUpdateExisting: vi.fn(),
+  startImport: vi.fn(),
+  cancelImport: vi.fn(),
+}));
+vi.mock("./greenhouse", () => ({
+  fetchGreenhouseCandidateImportRows: mocks.fetchGreenhouse,
+  GreenhouseImportError: class extends Error {},
 }));
 
-import { importCandidatesAction } from "./actions";
-
-vi.mock("next-intl/server", async () => (await import("@/test-support/intl-server-mock")).intlServerMock);
+import {
+  continueCandidateImportAction,
+  stageCsvImportAction,
+  stageGreenhouseImportAction,
+} from "./actions";
 
 const JOB_ID = "11111111-1111-4111-8111-111111111111";
-const WORKSPACE_ID = "ws-1";
+const IMPORT_ID = "22222222-2222-4222-8222-222222222222";
+const CONTEXT = { user: { id: "user-1" }, organization: { id: "ws-1" } };
+const ACTOR = { workspaceId: "ws-1", userId: "user-1", permissions: ["candidates:edit"], scope: {} };
+const ROW = { rowNumber: 2, values: { firstName: "Ada", lastName: "Lovelace", email: "ada@example.test" } };
 
-function row(
-  overrides: Partial<{
-    firstName: string;
-    lastName: string;
-    email: string;
-  }> = {},
-  rowNumber = 2,
-) {
-  return {
-    rowNumber,
-    values: {
-      firstName: overrides.firstName ?? "Ada",
-      lastName: overrides.lastName ?? "Lovelace",
-      email: overrides.email ?? "ada@example.com",
-      phone: "",
-      location: "",
-      linkedinUrl: "",
-      githubUrl: "",
-      websiteUrl: "",
-      headline: "",
-      summary: "",
-      skills: "[]",
-      educationEntries: "[]",
-      experienceEntries: "[]",
-    },
-  };
-}
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.demo = false;
+  mocks.ownRun = [];
+  mocks.requirePermission.mockResolvedValue(CONTEXT);
+  mocks.requireJobPermission.mockResolvedValue(CONTEXT);
+  mocks.resolveImportActor.mockResolvedValue(ACTOR);
+  mocks.stageCandidateImport.mockResolvedValue({ ok: true, importId: IMPORT_ID });
+});
 
-describe("importCandidatesAction", () => {
-  const OPEN_JOB = {
-    id: JOB_ID,
-    status: "open",
-    publishedAt: new Date("2026-01-01T00:00:00Z"),
-    validThrough: null,
-    deletedAt: null,
-  };
-
-  beforeEach(() => {
-    mocks.selectQueue.length = 0;
-    mocks.insertResults.length = 0;
-    mocks.transactionImpl.mockReset();
-    mocks.createApplicationInTx.mockReset();
-    mocks.runEffects.mockClear();
-    mocks.requirePermission.mockResolvedValue({
-      user: { id: "user-1" },
-      organization: { id: WORKSPACE_ID },
-    });
-    mocks.requireJobPermission.mockResolvedValue({
-      user: { id: "user-1" },
-      organization: { id: WORKSPACE_ID },
-    });
-    mocks.createApplicationInTx.mockResolvedValue({
-      ok: true,
-      effects: { run: mocks.runEffects },
-    });
-
-    // db.select(jobs) is the only query outside the per-row transaction.
-    mocks.selectQueue.push([OPEN_JOB]);
-
-    mocks.transactionImpl.mockImplementation(
-      async (fn: (tx: unknown) => Promise<unknown>) => {
-        const tx = {
-          select: () => {
-            const q: Record<string, unknown> = {};
-            q.then = (resolve: (v: unknown) => void) =>
-              Promise.resolve(mocks.selectQueue.shift() ?? []).then(resolve);
-            q.from = () => q;
-            q.where = () => q;
-            q.limit = () => q;
-            return q;
-          },
-          insert: () => ({
-            values: () => ({
-              returning: async () =>
-                mocks.insertResults.shift() ?? [{ id: "cand-new" }],
-            }),
-          }),
-        };
-        return fn(tx);
-      },
+describe("stageCsvImportAction", () => {
+  it("stages the rows for the session user as importer", async () => {
+    const result = await stageCsvImportAction({ jobId: JOB_ID, fileName: "people.csv", rows: [ROW] });
+    expect(result).toEqual({ success: true, importId: IMPORT_ID });
+    expect(mocks.requireJobPermission).toHaveBeenCalledWith("candidates:edit", JOB_ID);
+    expect(mocks.stageCandidateImport).toHaveBeenCalledWith(
+      expect.objectContaining({ actor: ACTOR, jobId: JOB_ID, source: "csv", fileName: "people.csv" }),
     );
   });
 
-  it("imports a new candidate through the shared service and delivers its effects", async () => {
-    mocks.selectQueue.push([]); // tx.select(candidates): no existing candidate
+  it("refuses without candidates:edit on the job", async () => {
+    mocks.requireJobPermission.mockRejectedValue(new Error("You are not assigned to this job."));
+    const result = await stageCsvImportAction({ jobId: JOB_ID, rows: [ROW] });
+    expect(result.success).toBe(false);
+    expect(mocks.stageCandidateImport).not.toHaveBeenCalled();
+  });
 
-    const result = await importCandidatesAction({ jobId: JOB_ID, rows: [row()] });
+  it("refuses more than 500 rows and an empty file", async () => {
+    const many = Array.from({ length: 501 }, (_, index) => ({ ...ROW, rowNumber: index + 2 }));
+    expect((await stageCsvImportAction({ jobId: JOB_ID, rows: many })).success).toBe(false);
+    expect((await stageCsvImportAction({ jobId: JOB_ID, rows: [] })).success).toBe(false);
+    expect(mocks.stageCandidateImport).not.toHaveBeenCalled();
+  });
 
-    expect(result).toMatchObject({ success: true, imported: 1, alreadyInPipeline: 0, errors: [] });
-    expect(mocks.createApplicationInTx).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({
-        workspaceId: WORKSPACE_ID,
-        jobId: JOB_ID,
-        channel: "csv_import",
-        candidate: { kind: "existing", candidateId: "cand-new" },
-        actorUserId: "user-1",
-      }),
+  it("reports a closed job", async () => {
+    mocks.stageCandidateImport.mockResolvedValue({ ok: false, code: "jobNotOpen" });
+    const result = await stageCsvImportAction({ jobId: JOB_ID, rows: [ROW] });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("stageGreenhouseImportAction", () => {
+  it("fetches with the key for this request only and stages the rows with what the provider skipped", async () => {
+    mocks.fetchGreenhouse.mockResolvedValue({ rows: [ROW], skipped: 3 });
+    const result = await stageGreenhouseImportAction({ jobId: JOB_ID, apiKey: " key " });
+    expect(result).toEqual({ success: true, importId: IMPORT_ID });
+    expect(mocks.fetchGreenhouse).toHaveBeenCalledWith("key");
+    const staged = mocks.stageCandidateImport.mock.calls[0]![0];
+    expect(staged).toMatchObject({ source: "greenhouse", skippedAtSource: 3 });
+    expect(JSON.stringify(staged)).not.toContain("key\"");
+  });
+
+  it("makes no outbound call in the demo or without permission", async () => {
+    mocks.demo = true;
+    expect((await stageGreenhouseImportAction({ jobId: JOB_ID, apiKey: "key" })).success).toBe(false);
+    mocks.demo = false;
+    mocks.resolveImportActor.mockResolvedValue(null);
+    expect((await stageGreenhouseImportAction({ jobId: JOB_ID, apiKey: "key" })).success).toBe(false);
+    expect(mocks.fetchGreenhouse).not.toHaveBeenCalled();
+  });
+});
+
+describe("continueCandidateImportAction", () => {
+  it("only continues the session user's own import, re-checking access to its job", async () => {
+    mocks.ownRun = [];
+    expect((await continueCandidateImportAction({ importId: IMPORT_ID })).success).toBe(false);
+    expect(mocks.processImportBatch).not.toHaveBeenCalled();
+
+    mocks.ownRun = [{ id: IMPORT_ID, jobId: JOB_ID }];
+    mocks.requireJobPermission.mockRejectedValue(new Error("no access"));
+    expect((await continueCandidateImportAction({ importId: IMPORT_ID })).success).toBe(false);
+    expect(mocks.processImportBatch).not.toHaveBeenCalled();
+  });
+
+  it("writes one batch and returns the progress", async () => {
+    mocks.ownRun = [{ id: IMPORT_ID, jobId: JOB_ID }];
+    mocks.processImportBatch.mockResolvedValue({ claimed: true, status: "running", processedNow: 25 });
+    mocks.getImportView.mockResolvedValue({ run: { status: "running" }, rows: [], filter: "problems", filterTotal: 0 });
+    const result = await continueCandidateImportAction({ importId: IMPORT_ID });
+    expect(result).toMatchObject({ success: true, busy: false });
+    expect(mocks.processImportBatch).toHaveBeenCalledWith(
+      expect.objectContaining({ importId: IMPORT_ID, maxRows: 25 }),
     );
-    // Effects run once the row is stored, never inside the transaction.
-    expect(mocks.runEffects).toHaveBeenCalledTimes(1);
-  });
-
-  it("counts a candidate already in this job's pipeline and creates nothing", async () => {
-    mocks.selectQueue.push([{ id: "cand-existing", deletedAt: null }]);
-    mocks.createApplicationInTx.mockResolvedValue({ ok: false, code: "alreadyApplied" });
-
-    const result = await importCandidatesAction({
-      jobId: JOB_ID,
-      rows: [row({ email: "ada@example.com" })],
-    });
-
-    expect(result).toMatchObject({ success: true, imported: 0, alreadyInPipeline: 1 });
-    expect(mocks.runEffects).not.toHaveBeenCalled();
-  });
-
-  it("reuses an existing candidate for a different job", async () => {
-    mocks.selectQueue.push([{ id: "cand-existing", deletedAt: null }]);
-
-    const result = await importCandidatesAction({ jobId: JOB_ID, rows: [row()] });
-
-    expect(result).toMatchObject({ success: true, imported: 1 });
-    expect(mocks.createApplicationInTx).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ candidate: { kind: "existing", candidateId: "cand-existing" } }),
-    );
-  });
-
-  it("reports a candidate in the trash instead of applying them", async () => {
-    mocks.selectQueue.push([{ id: "cand-trashed", deletedAt: new Date() }]);
-
-    const result = await importCandidatesAction({ jobId: JOB_ID, rows: [row()] });
-
-    expect(result).toMatchObject({ success: true, imported: 0 });
-    if (result.success) expect(result.errors[0]).toMatchObject({ reason: expect.stringMatching(/trash/i) });
-    expect(mocks.createApplicationInTx).not.toHaveBeenCalled();
-  });
-
-  it("rejects an invalid email and continues with the rest of the batch", async () => {
-    mocks.selectQueue.push([]); // tx.select(candidates) for the valid row
-
-    const result = await importCandidatesAction({
-      jobId: JOB_ID,
-      rows: [row({ email: "not-an-email" }), row({ email: "grace@example.com" }, 3)],
-    });
-
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.imported).toBe(1);
-      expect(result.errors).toHaveLength(1);
-      expect(result.errors[0]).toMatchObject({ row: 2, email: "not-an-email" });
-    }
-  });
-
-  it("returns an error when the job is not found in the workspace", async () => {
-    mocks.selectQueue.length = 0;
-    mocks.selectQueue.push([]);
-
-    const result = await importCandidatesAction({ jobId: JOB_ID, rows: [row()] });
-
-    expect(result.success).toBe(false);
-    if (!result.success) expect(result.error).toMatch(/job not found/i);
-    expect(mocks.createApplicationInTx).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ["a draft", { status: "draft" }],
-    ["a closed", { status: "closed" }],
-    ["an expired", { validThrough: new Date("2020-01-01T00:00:00Z") }],
-  ])("refuses to import into %s job", async (_name, overrides) => {
-    mocks.selectQueue.length = 0;
-    mocks.selectQueue.push([{ ...OPEN_JOB, ...overrides }]);
-
-    const result = await importCandidatesAction({ jobId: JOB_ID, rows: [row()] });
-
-    expect(result.success).toBe(false);
-    if (!result.success) expect(result.error).toMatch(/not open/i);
-    expect(mocks.transactionImpl).not.toHaveBeenCalled();
-  });
-
-  it("reports a job without an open stage as a row error, not a crash", async () => {
-    mocks.selectQueue.push([]);
-    mocks.createApplicationInTx.mockResolvedValue({ ok: false, code: "notAccepting" });
-
-    const result = await importCandidatesAction({ jobId: JOB_ID, rows: [row()] });
-
-    expect(result.success).toBe(true);
-    if (result.success) expect(result.errors[0]?.reason).toMatch(/open pipeline stage/i);
-  });
-
-  it("rejects when the caller lacks candidates:edit permission", async () => {
-    mocks.requirePermission.mockRejectedValue(new Error("forbidden"));
-    mocks.requireJobPermission.mockRejectedValue(new Error("forbidden"));
-
-    const result = await importCandidatesAction({ jobId: JOB_ID, rows: [row()] });
-
-    expect(result.success).toBe(false);
-    if (!result.success) expect(result.error).toMatch(/permission/i);
   });
 });
