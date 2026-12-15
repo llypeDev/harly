@@ -74,6 +74,7 @@ export type ApplicationChannel =
   | "mcp"
   | "pool"
   | "csv_import"
+  | "migration"
   | "manual";
 
 type ChannelPolicy = {
@@ -98,6 +99,11 @@ type ChannelPolicy = {
    * bulk imports, which would otherwise start one scoring job per row.
    */
   followUps: boolean;
+  /**
+   * History brought over from another ATS (a Pandapé migration): the job may
+   * be a draft or closed, and the application keeps its original date.
+   */
+  migration?: boolean;
 };
 
 export const APPLICATION_CHANNELS: Record<ApplicationChannel, ChannelPolicy> = {
@@ -108,6 +114,7 @@ export const APPLICATION_CHANNELS: Record<ApplicationChannel, ChannelPolicy> = {
   mcp: { source: "sourced", selfServe: false, trashedProfile: "refuse", followUps: true },
   pool: { source: "sourced", selfServe: false, trashedProfile: "refuse", followUps: true },
   csv_import: { source: "csv_import", selfServe: false, trashedProfile: "refuse", followUps: false },
+  migration: { source: "csv_import", selfServe: false, trashedProfile: "refuse", followUps: false, migration: true },
   manual: { source: "manual", selfServe: false, trashedProfile: "refuse", followUps: true },
 };
 
@@ -160,6 +167,8 @@ export type CreateApplicationInput = {
   submission?: ApplicationSubmission;
   /** The candidate's language (page locale or Accept-Language), for their first email. */
   locale?: string | null;
+  /** When the candidate applied, for the `migration` channel only; otherwise now. */
+  appliedAt?: Date | null;
 };
 
 /** Who and what the "application received" emails are about. */
@@ -360,8 +369,11 @@ export async function createApplicationInTx(
     .for("key share")
     .limit(1);
   if (!job) return { ok: false, code: "jobNotFound" };
-  // Drafts, closed and expired jobs accept no applications on any path.
-  if (!isJobOpenForApplications(job, now)) return { ok: false, code: "jobNotOpen" };
+  // Drafts, closed and expired jobs accept no applications on any path, except
+  // a migration recording where a candidate applied in the previous ATS.
+  if (!policy.migration && !isJobOpenForApplications(job, now)) {
+    return { ok: false, code: "jobNotOpen" };
+  }
 
   const config = normalizeJobApplicationConfig(job.applicationConfig);
   const submission = input.submission;
@@ -464,7 +476,7 @@ export async function createApplicationInTx(
       pipelineOrder: nextOrder?.value ?? 1,
       source,
       status: "active",
-      appliedAt: now,
+      appliedAt: policy.migration && input.appliedAt && input.appliedAt <= now ? input.appliedAt : now,
       coverLetter,
       snapshot: {
         firstName: candidate.firstName,

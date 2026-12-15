@@ -41,6 +41,7 @@ const SOURCE_NAMES: Record<Exclude<ImportSource, "csv">, string> = {
   ashby: "Ashby",
   lever: "Lever",
   join: "JOIN",
+  pandape: "Pandapé",
 };
 
 export function useImportSourceName() {
@@ -76,7 +77,7 @@ export function UnfinishedImports({
           <li key={run.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
             <div className="min-w-0 space-y-0.5">
               <p className="truncate text-sm">
-                {t("unfinished.row", { source: sourceName(run.source), job: run.jobTitle })}
+                {t("unfinished.row", { source: sourceName(run.source), job: run.jobTitle || t("talentPool") })}
               </p>
               <p className="text-xs text-muted-foreground">
                 {t(`statuses.${run.status}`)}

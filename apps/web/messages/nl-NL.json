@@ -2825,6 +2825,9 @@
           },
           "join": {
             "description": "Migreer kandidaatprofielen met een token met alleen-lezenrechten."
+          },
+          "pandape": {
+            "description": "Haal processen, fasen en kandidaten uit Pandapé."
           }
         },
         "joinMarketplace": {
@@ -5219,7 +5222,8 @@
           "workable": "Subdomein + token",
           "ashby": "Alleen-lezen-API-sleutel",
           "lever": "Opportunities-sleutel",
-          "join": "API-token"
+          "join": "API-token",
+          "pandape": "Exportbestand"
         },
         "csvHelp": "De eerste rij moet kolomkoppen bevatten. Gebruik Volledige naam of Voornaam + Achternaam, plus E-mail. CSV, CSV met puntkomma's en TSV worden ondersteund.",
         "downloadTemplate": "Sjabloon downloaden",
@@ -5269,7 +5273,9 @@
         "fileErrors": {
           "needsHeaderAndRow": "Het bestand heeft een kopregel en minstens één kandidaat nodig.",
           "noCandidateRows": "Het bestand bevat geen kandidaatrijen.",
-          "duplicateHeader": "De kolomkop \"{header}\" komt vaker voor. Hernoem de dubbele kolommen en probeer het opnieuw."
+          "duplicateHeader": "De kolomkop \"{header}\" komt vaker voor. Hernoem de dubbele kolommen en probeer het opnieuw.",
+          "unreadableXlsx": "Dit .xlsx-bestand kan niet worden gelezen. Sla het opnieuw op in Excel of exporteer het als CSV.",
+          "notPandapeExport": "Dit is niet de kandidatenexport van Pandapé. Gebruik in Pandapé Kandidaten → Eigen database → Exporteren, of kies CSV-bestand als bron."
         },
         "mappingErrors": {
           "duplicateColumn": "Elke bronkolom kan maar één keer worden gekoppeld.",
@@ -5388,7 +5394,14 @@
           "kept": "Kandidaten die vóór het stoppen zijn geïmporteerd, blijven bewaard.",
           "importMore": "Meer importeren"
         },
-        "mapCustomFields": "Aangepaste velden"
+        "mapCustomFields": "Aangepaste velden",
+        "pandapeFileLabel": "Pandapé-kandidatenexport",
+        "pandapeHelp": "Open in Pandapé Kandidaten → Eigen database → Exporteren en kies een maand (.csv of .xlsx). Importeer eerst de vacatures (Instellingen → Integraties → Pandapé), zodat elke kandidaat in de vacature komt die van het Pandapé-proces is gemaakt.",
+        "pandapeRecognized": "Pandapé-export herkend: {total} kandidaten, waarvan {routed} met een als vacature geïmporteerd proces. Elke kandidaat solliciteert in de eerste fase van die vacature met de oorspronkelijke datum; de Pandapé-mappen staan niet in de export.",
+        "pandapeFallbackLabel": "Kandidaten van wie het proces niet is geïmporteerd",
+        "pandapeFallbackPool": "Toevoegen aan de talentpool",
+        "pandapeSensitive": "CPF, geboortedatum en geslacht worden nooit in profielvelden geïmporteerd. Wil je er een bewaren, maak dan een aangepast kandidaatveld en koppel de kolom hieronder.",
+        "talentPool": "Talentpool"
       },
       "candidateReferrals": {
         "updateError": "Verwijzing kon niet worden bijgewerkt.",
@@ -11351,6 +11364,78 @@
         "turnedOn": "Vacaturefeeds aangezet",
         "turnedOff": "Vacaturefeeds uitgezet"
       }
+    },
+    "pandape": {
+      "page": {
+        "title": "Importeren uit Pandapé",
+        "subtitle": "Breng je Pandapé-processen met hun fasen over als Harly-vacatures. Kandidaten volgen via het exportbestand van Pandapé."
+      },
+      "import": {
+        "connectTitle": "Verbinden met Pandapé",
+        "connectHelp": "Je vindt de client-ID en het secret in Pandapé onder Instellingen → Webhooks en API's.",
+        "clientId": "Client-ID",
+        "clientSecret": "Secret",
+        "statusFilter": "Processtatus",
+        "allStatuses": "Alle statussen",
+        "recruitmentFilter": "Werving",
+        "allRecruitment": "Extern en intern",
+        "externalRecruitment": "Alleen extern",
+        "internalRecruitment": "Alleen intern",
+        "credentialsNote": "Harly gebruikt ze alleen voor deze import en slaat ze nooit op. Pandapé staat 1.000 API-verzoeken per 5 minuten toe.",
+        "loading": "Laden…",
+        "loadProcesses": "Processen tonen",
+        "selectTitle": "Kies de processen om te importeren",
+        "selectHelp": "{shown} van {total} processen, nieuwste eerst. Al geïmporteerde processen linken naar hun vacature.",
+        "search": "Processen zoeken",
+        "selectAll": "Alle getoonde selecteren",
+        "columns": {
+          "process": "Proces",
+          "city": "Plaats",
+          "status": "Status",
+          "openings": "Plaatsen",
+          "published": "Gepubliceerd",
+          "folder": "Pandapé-fase",
+          "processes": "Processen",
+          "kind": "Betekent in Harly"
+        },
+        "alreadyImported": "Al geïmporteerd",
+        "back": "Terug",
+        "mapStages": "Fasen koppelen voor {count, plural, one {# proces} other {# processen}}",
+        "selectionLimit": "Importeer maximaal {max} processen tegelijk.",
+        "stagesTitle": "Wat betekent elke fase?",
+        "stagesHelp": "Harly bepaalt wat een fase doet op basis van deze keuze, niet van de naam: aangenomen- en afgewezen-fasen sluiten een sollicitatie af. Controleer de suggesties vóór het importeren.",
+        "kindFor": "Betekenis van {folder}",
+        "statusNote": "Open en wachtende processen worden concepten om na te kijken en te publiceren; gedeactiveerde, verlopen en verwijderde worden gesloten geïmporteerd.",
+        "importing": "Importeren…",
+        "importJobs": "{count, plural, one {# vacature} other {# vacatures}} importeren",
+        "doneTitle": "Vacatures geïmporteerd",
+        "doneSummary": "{created} aangemaakt, {skipped} al geïmporteerd, {failed} mislukt.",
+        "created": "Aangemaakt",
+        "skipped": "Al geïmporteerd",
+        "failed": "Mislukt",
+        "candidatesNext": "Importeer daarna de kandidaten uit het exportbestand van Pandapé: elke kandidaat solliciteert op de vacature van het eigen proces.",
+        "importCandidates": "Kandidaten importeren",
+        "importMore": "Meer processen importeren"
+      },
+      "stageKinds": {
+        "applied": "Gesolliciteerd (instroom)",
+        "screening": "Screening",
+        "interview": "Gesprek",
+        "offer": "Aanbod",
+        "hired": "Aangenomen",
+        "rejected": "Afgewezen",
+        "custom": "Andere stap"
+      },
+      "statuses": {
+        "pendingPublication": "Publicatie in afwachting",
+        "published": "Gepubliceerd",
+        "deactivated": "Gedeactiveerd",
+        "deleted": "Verwijderd",
+        "requested": "Aangevraagd",
+        "assigned": "Toegewezen",
+        "expired": "Verlopen",
+        "unknown": "Onbekend"
+      }
     }
   },
   "labels": {
@@ -13448,7 +13533,8 @@
         "direct_apply": "Direct gesolliciteerd",
         "internal": "Intern",
         "email": "E-mail",
-        "event": "Evenement"
+        "event": "Evenement",
+        "pandape_import": "Pandapé-import"
       }
     }
   },
@@ -14287,7 +14373,8 @@
         "importNotEditable": "Deze import kan niet meer worden gewijzigd.",
         "tooManyRows": "Een import kan maximaal 5.000 kandidaten bevatten.",
         "importStageFailed": "De import kon niet worden voorbereid. Probeer het opnieuw.",
-        "nothingToImportFromSource": "Geen volledige kandidaatprofielen om te importeren ({skipped} overgeslagen)."
+        "nothingToImportFromSource": "Geen volledige kandidaatprofielen om te importeren ({skipped} overgeslagen).",
+        "pandapeNeedsFullAccess": "Voor het importeren van een Pandapé-export heb je toestemming nodig om kandidaten in alle vacatures te bewerken."
       },
       "referrals": {
         "workspaceAccessDenied": "Geen toegang tot de werkruimte.",
@@ -15129,6 +15216,18 @@
         "invalidEmail": "Vul een geldig contact-e-mailadres in.",
         "invalidLinkedinCompanyId": "De LinkedIn-bedrijfs-ID is een getal.",
         "invalidInput": "De vacaturefeedinstellingen zijn ongeldig."
+      }
+    },
+    "pandape": {
+      "disabledInDemo": "De Pandapé-import staat uit in de demo.",
+      "noPermission": "Je hebt geen toestemming om vacatures te maken.",
+      "invalidRequest": "Controleer de client-ID, het secret en de selectie en probeer het opnieuw.",
+      "errors": {
+        "invalidCredentials": "Pandapé heeft deze client-ID en dit secret niet geaccepteerd.",
+        "forbidden": "Met deze Pandapé-gegevens kunnen geen processen worden gelezen. Vraag Pandapé om API-toegang in te schakelen.",
+        "rateLimited": "De Pandapé-limiet van 1.000 verzoeken per 5 minuten is bereikt. Wacht een paar minuten en probeer het opnieuw.",
+        "unavailable": "Pandapé is niet bereikbaar. Probeer het zo opnieuw.",
+        "unexpectedResponse": "Pandapé antwoordde in een onverwacht formaat. Probeer het opnieuw of neem contact op met support als het blijft gebeuren."
       }
     }
   },

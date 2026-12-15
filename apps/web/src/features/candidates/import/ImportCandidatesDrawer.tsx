@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Download, FileSpreadsheet, Upload } from "lucide-react";
+import { Download, FileInput, FileSpreadsheet, Upload } from "lucide-react";
 import { toast } from "@/lib/notification-island/toast";
 
 import {
@@ -17,6 +17,7 @@ import {
   stageAshbyImportAction,
   stageCsvImportAction,
   stageGreenhouseImportAction,
+  stagePandapeImportAction,
   stageJoinImportAction,
   stageLeverImportAction,
   stageWorkableImportAction,
@@ -47,11 +48,23 @@ import {
   autoMapCustomFieldColumns,
   buildCandidateImportRows,
   MAX_IMPORT_FILE_BYTES,
+  MAX_IMPORT_ROWS,
   prepareCandidateImport,
+  prepareCandidateImportRows,
   validateCandidateImportMapping,
+  type CandidateImportValues,
+  type PreparedCandidateImport,
   type CustomFieldImportMapping,
 } from "@/features/candidates/import/candidate-import";
 import { getCustomFieldFormDefinitionsAction } from "@/features/custom-fields/actions";
+import {
+  decodeExportFile,
+  isPandapeExport,
+  pandapeExportColumns,
+  pandapeRowValues,
+  type PandapeExportColumns,
+} from "@/features/pandape/export";
+import { isXlsxFile, readXlsxFirstSheet } from "@/lib/xlsx";
 import type { CustomFieldDefinitionView } from "@/features/custom-fields/shared";
 import {
   AshbyLogo,
@@ -124,7 +137,20 @@ const IMPORT_SOURCE_OPTIONS: SourceOption[] = [
     label: "JOIN.com",
     logo: JoinLogo,
   },
+  {
+    value: "pandape",
+    label: "Pandapé",
+    logo: FileInput,
+  },
 ];
+
+/** Rows one Pandapé export may hold (a month is ~5,000); staged 500 at a time. */
+const PANDAPE_ROW_LIMIT = 20_000;
+const PANDAPE_MAX_FILE_BYTES = 25 * 1024 * 1024;
+const PANDAPE_CHUNK = 500;
+const TALENT_POOL = "__pool__";
+const FILE_ACCEPT =
+  ".csv,.tsv,.xlsx,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 const UNMAPPED = "__unmapped__";
 const PREVIEW_ROWS = 5;
@@ -137,6 +163,8 @@ type ParsedFile = {
   mapping: ImportMapping;
   /** Columns mapped to candidate custom fields, by field key. */
   customMapping: CustomFieldImportMapping;
+  /** Set when the file is Pandapé's candidate export: its column positions. */
+  pandape?: PandapeExportColumns;
 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -163,6 +191,7 @@ export function ImportCandidatesDrawer({
   const [ashbyApiKey, setAshbyApiKey] = useState("");
   const [leverApiKey, setLeverApiKey] = useState("");
   const [joinApiToken, setJoinApiToken] = useState("");
+  const [pandapeFallback, setPandapeFallback] = useState<string>(TALENT_POOL);
   const [isPending, startTransition] = useTransition();
   // The running import this drawer is writing, batch after batch, while open.
   const openRef = useRef(open);
@@ -198,15 +227,33 @@ export function ImportCandidatesDrawer({
     setAshbyApiKey("");
     setLeverApiKey("");
     setJoinApiToken("");
+    setPandapeFallback(TALENT_POOL);
   }
 
   async function handleFile(selected: File) {
-    if (selected.size > MAX_IMPORT_FILE_BYTES) {
+    if (selected.size > (source === "pandape" ? PANDAPE_MAX_FILE_BYTES : MAX_IMPORT_FILE_BYTES)) {
       toast.error(t("fileTooLarge"));
       return;
     }
-    const text = await selected.text();
-    const prepared = prepareCandidateImport(text);
+    const limit = source === "pandape" ? PANDAPE_ROW_LIMIT : MAX_IMPORT_ROWS;
+    let prepared: PreparedCandidateImport;
+    if (isXlsxFile(selected)) {
+      try {
+        prepared = prepareCandidateImportRows(
+          await readXlsxFirstSheet(await selected.arrayBuffer()),
+          ",",
+          limit,
+        );
+      } catch {
+        toast.error(t("fileErrors.unreadableXlsx"));
+        return;
+      }
+    } else if (source === "pandape") {
+      // Pandapé writes its CSV as UTF-16 without a byte order mark.
+      prepared = prepareCandidateImport(decodeExportFile(await selected.arrayBuffer()), limit);
+    } else {
+      prepared = prepareCandidateImport(await selected.text(), limit);
+    }
     if ("error" in prepared) {
       const error = prepared.error;
       toast.error(
@@ -216,11 +263,20 @@ export function ImportCandidatesDrawer({
       );
       return;
     }
+    const pandape =
+      source === "pandape" && isPandapeExport(prepared.headers)
+        ? pandapeExportColumns(prepared.headers)
+        : undefined;
+    if (source === "pandape" && !pandape) {
+      toast.error(t("fileErrors.notPandapeExport"));
+      return;
+    }
     setFile({
       fileName: selected.name,
       headers: prepared.headers,
       dataRows: prepared.dataRows,
       truncated: prepared.truncated,
+      pandape,
       ...(() => {
         const mapping = autoMapColumns(prepared.headers);
         return {
@@ -258,14 +314,26 @@ export function ImportCandidatesDrawer({
     });
   }
 
-  const rowsToImport = useMemo(
-    () => (file ? buildCandidateImportRows(file) : []),
-    [file],
-  );
+  const rowsToImport = useMemo(() => {
+    if (!file) return [];
+    if (!file.pandape) return buildCandidateImportRows(file);
+    const columns = file.pandape;
+    // Profile, history and routing come from the export; custom fields from the mapping.
+    return file.dataRows.map((cells, index) => {
+      const values: Record<string, string> = pandapeRowValues(cells, columns);
+      for (const [key, column] of Object.entries(file.customMapping)) {
+        const value = (cells[column] ?? "").trim();
+        if (value) values[`cf:${key}`] = value;
+      }
+      return { rowNumber: index + 2, values: values as CandidateImportValues };
+    });
+  }, [file]);
+  const pandapeRouted = file?.pandape
+    ? rowsToImport.filter((row) => (row.values as Record<string, string>)["meta:vacancies"]).length
+    : 0;
 
-  const mappingIssue = file
-    ? validateCandidateImportMapping(file.mapping, file.customMapping)
-    : null;
+  const mappingIssue =
+    file && !file.pandape ? validateCandidateImportMapping(file.mapping, file.customMapping) : null;
   const mappingError = mappingIssue
     ? t(`mappingErrors.${mappingIssue}`, {
         fullName: tField("fullName"),
@@ -348,7 +416,12 @@ export function ImportCandidatesDrawer({
   }
 
   function stageCsv() {
-    if (!file || !jobId) return;
+    if (!file) return;
+    if (file.pandape) {
+      stagePandape(file.fileName);
+      return;
+    }
+    if (!jobId) return;
     startTransition(async () => {
       await afterStage(
         await stageCsvImportAction({
@@ -357,6 +430,28 @@ export function ImportCandidatesDrawer({
           rows: rowsToImport,
         }),
       );
+    });
+  }
+
+  /** A Pandapé export is staged 500 rows at a time into one import. */
+  function stagePandape(fileName: string) {
+    startTransition(async () => {
+      let importId: string | null = null;
+      for (let start = 0; start < rowsToImport.length; start += PANDAPE_CHUNK) {
+        const result = await stagePandapeImportAction({
+          jobId: pandapeFallback === TALENT_POOL ? null : pandapeFallback,
+          fileName,
+          appendTo: importId,
+          rows: rowsToImport.slice(start, start + PANDAPE_CHUNK),
+        });
+        if (!result.success) {
+          toast.error(result.error);
+          if (importId) await openImport(importId);
+          return;
+        }
+        importId = result.importId;
+      }
+      if (importId) await openImport(importId);
     });
   }
 
@@ -548,12 +643,12 @@ export function ImportCandidatesDrawer({
                     {t("cancel")}
                   </Button>
                 </SheetClose>
-                {source === "csv" ? (
+                {source === "csv" || source === "pandape" ? (
                   <Button
                     onClick={stageCsv}
                     disabled={
                       !file ||
-                      !jobId ||
+                      (!jobId && !file.pandape) ||
                       validRowCount === 0 ||
                       Boolean(mappingError) ||
                       isPending
@@ -655,13 +750,15 @@ export function ImportCandidatesDrawer({
               </div>
             </div>
 
-            {source === "csv" ? (
+            {source === "csv" || source === "pandape" ? (
               <div className="space-y-2">
-                <Label htmlFor="import-file">{t("sources.csv")}</Label>
+                <Label htmlFor="import-file">
+                  {source === "pandape" ? t("pandapeFileLabel") : t("sources.csv")}
+                </Label>
                 <Input
                   id="import-file"
                   type="file"
-                  accept=".csv,.tsv,text/csv,text/tab-separated-values"
+                  accept={FILE_ACCEPT}
                   onChange={(e) => {
                     const selected = e.target.files?.[0];
                     if (selected) void handleFile(selected);
@@ -669,18 +766,49 @@ export function ImportCandidatesDrawer({
                   }}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {t("csvHelp")}
+                  {source === "pandape" ? t("pandapeHelp") : t("csvHelp")}
                 </p>
-                <Button
-                  type="button"
-                  variant="link"
-                  size="sm"
-                  className="h-auto px-0"
-                  onClick={downloadTemplate}
-                >
-                  <Download className="size-3.5" />
-                  {t("downloadTemplate")}
-                </Button>
+                {source === "csv" ? (
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    className="h-auto px-0"
+                    onClick={downloadTemplate}
+                  >
+                    <Download className="size-3.5" />
+                    {t("downloadTemplate")}
+                  </Button>
+                ) : null}
+                {file?.pandape ? (
+                  <div className="space-y-2 rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground">
+                    <p>
+                      {t("pandapeRecognized", {
+                        total: rowsToImport.length,
+                        routed: pandapeRouted,
+                      })}
+                    </p>
+                    <div className="space-y-1">
+                      <Label htmlFor="pandape-fallback" className="text-xs text-foreground">
+                        {t("pandapeFallbackLabel")}
+                      </Label>
+                      <Select value={pandapeFallback} onValueChange={setPandapeFallback}>
+                        <SelectTrigger id="pandape-fallback">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value={TALENT_POOL}>{t("pandapeFallbackPool")}</SelectItem>
+                          {jobs.map((job) => (
+                            <SelectItem key={job.id} value={job.id}>
+                              {job.title}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <p>{t("pandapeSensitive")}</p>
+                  </div>
+                ) : null}
                 {file?.truncated ? (
                   <p className="text-xs text-amber-600 dark:text-amber-400">
                     {t("truncated", { fileName: file.fileName })}
@@ -897,7 +1025,7 @@ export function ImportCandidatesDrawer({
 
             {file ? (
               <>
-                <div className="space-y-2">
+                <div className={file.pandape ? "hidden" : "space-y-2"}>
                   <Label>{t("mapColumns")}</Label>
                   <div className="grid grid-cols-2 gap-3">
                     {IMPORT_FIELDS.map((field) => (

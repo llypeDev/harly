@@ -301,6 +301,7 @@ const PROVIDER_IMPORT_NAMES: Record<string, string> = {
   ashby_import: "Ashby",
   lever_import: "Lever",
   join_import: "JOIN",
+  pandape_import: "Pandapé",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

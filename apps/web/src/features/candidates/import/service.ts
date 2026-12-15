@@ -26,7 +26,9 @@ import {
   candidates,
   db,
   dsarRequests,
+  externalReferences,
   jobs,
+  poolEntries,
   type CandidateImport,
 } from "@harly/db";
 
@@ -41,7 +43,11 @@ import {
   loadJobAccessTargets,
 } from "@/features/jobs/member-access";
 import { isJobOpenForApplications } from "@/features/jobs/visibility";
-import { candidateScopeSql, type WorkspaceSearchActor } from "@/features/search/scope";
+import {
+  candidateScopeSql,
+  isUnrestrictedScope,
+  type WorkspaceSearchActor,
+} from "@/features/search/scope";
 import { logAuditEvent } from "@/lib/audit-log";
 import { createLogger } from "@/lib/logger";
 import { createNotification } from "@/server/notify/inbox";
@@ -113,11 +119,17 @@ export type ImportActor = WorkspaceSearchActor;
 export async function resolveImportActor(
   workspaceId: string,
   userId: string | null,
-  jobId: string,
+  jobId: string | null,
 ): Promise<ImportActor | null> {
   if (!userId) return null;
   const policy = await getActiveMemberPolicy(workspaceId, userId);
   if (!policy || !policy.permissions.includes("candidates:edit")) return null;
+  // A migration that routes rows to many jobs (or none, into the talent pool)
+  // needs access to every job and every candidate.
+  if (jobId === null) {
+    if (!isUnrestrictedScope(policy.scope)) return null;
+    return { workspaceId, userId, permissions: policy.permissions, scope: policy.scope };
+  }
   const targets = await loadJobAccessTargets(workspaceId, [jobId]);
   const accessible = await jobsAccessibleToMember({
     workspaceId,
@@ -131,7 +143,11 @@ export async function resolveImportActor(
 
 type JobState = { id: string; title: string } | { code: "jobNotFound" | "jobNotOpen" };
 
-async function loadOpenJob(workspaceId: string, jobId: string): Promise<JobState> {
+async function loadOpenJob(
+  workspaceId: string,
+  jobId: string,
+  options: { migration?: boolean } = {},
+): Promise<JobState> {
   const [job] = await db
     .select({
       id: jobs.id,
@@ -145,8 +161,9 @@ async function loadOpenJob(workspaceId: string, jobId: string): Promise<JobState
     .where(and(eq(jobs.workspaceId, workspaceId), eq(jobs.id, jobId)))
     .limit(1);
   if (!job || job.deletedAt) return { code: "jobNotFound" };
-  // Drafts, closed and expired jobs take no applications, imported or not.
-  if (!isJobOpenForApplications(job)) return { code: "jobNotOpen" };
+  // Drafts, closed and expired jobs take no applications, imported or not;
+  // a migration (Pandapé) records history there and is the one exception.
+  if (!options.migration && !isJobOpenForApplications(job)) return { code: "jobNotOpen" };
   return { id: job.id, title: job.title };
 }
 
@@ -261,7 +278,87 @@ async function candidatesInJob(workspaceId: string, jobId: string, candidateIds:
 
 export type StageImportResult =
   | { ok: true; importId: string }
-  | { ok: false; code: "jobNotFound" | "jobNotOpen" | "noRows" | "tooManyRows" };
+  | { ok: false; code: "jobNotFound" | "jobNotOpen" | "noRows" | "tooManyRows" | "notAppendable" };
+
+/** Most rows a Pandapé migration import may hold across all its parts. */
+export const MAX_MIGRATION_ROWS = 20_000;
+
+/**
+ * Pandapé rows name the processes they applied to (`meta:vacancies`); the jobs
+ * this workspace created from those processes become the row's `meta:jobs`.
+ * Looked up here, on the server, so a browser can't point rows at other jobs.
+ */
+async function resolveMigrationJobs(
+  workspaceId: string,
+  staged: Array<{ values: Record<string, string> }>,
+) {
+  const vacancyIds = [
+    ...new Set(staged.flatMap((row) => (row.values["meta:vacancies"] ?? "").split(",").filter(Boolean))),
+  ];
+  const byVacancy = new Map<string, string>();
+  for (let start = 0; start < vacancyIds.length; start += MATCH_CHUNK) {
+    const rows = await db
+      .select({ externalId: externalReferences.externalId, jobId: jobs.id })
+      .from(externalReferences)
+      .innerJoin(
+        jobs,
+        and(eq(jobs.id, externalReferences.entityId), eq(jobs.workspaceId, workspaceId), isNull(jobs.deletedAt)),
+      )
+      .where(
+        and(
+          eq(externalReferences.workspaceId, workspaceId),
+          eq(externalReferences.source, "pandape"),
+          eq(externalReferences.entity, "job"),
+          inArray(externalReferences.externalId, vacancyIds.slice(start, start + MATCH_CHUNK)),
+        ),
+      );
+    for (const row of rows) byVacancy.set(row.externalId, row.jobId);
+  }
+  for (const row of staged) {
+    const jobIds = [
+      ...new Set((row.values["meta:vacancies"] ?? "").split(",").flatMap((id) => byVacancy.get(id) ?? [])),
+    ];
+    if (jobIds.length) row.values["meta:jobs"] = jobIds.join(",");
+    else delete row.values["meta:jobs"];
+  }
+}
+
+/**
+ * A part of a large file: rows whose email already came in an earlier part of
+ * the same import are duplicates within the file, like repeats inside a part.
+ */
+async function markEarlierDuplicates(
+  importId: string,
+  staged: Array<{ values: Record<string, string> }>,
+  analyzed: Array<{ issue: ImportRowIssue | null; match: unknown; decision: ImportDecision }>,
+) {
+  const emails = [
+    ...new Set(staged.map((row) => (row.values.email ?? "").trim().toLowerCase()).filter(Boolean)),
+  ];
+  if (emails.length === 0) return;
+  const seen = new Set<string>();
+  for (let start = 0; start < emails.length; start += MATCH_CHUNK) {
+    const rows = await db
+      .select({ email: sql<string>`lower(${candidateImportRows.payload}->>'email')` })
+      .from(candidateImportRows)
+      .where(
+        and(
+          eq(candidateImportRows.importId, importId),
+          inArray(sql`lower(${candidateImportRows.payload}->>'email')`, emails.slice(start, start + MATCH_CHUNK)),
+        ),
+      );
+    for (const row of rows) seen.add(row.email);
+  }
+  staged.forEach((row, index) => {
+    const analysis = analyzed[index];
+    if (!analysis || analysis.issue) return;
+    if (seen.has((row.values.email ?? "").trim().toLowerCase())) {
+      analysis.issue = "duplicateInFile";
+      analysis.match = null;
+      analysis.decision = "skip";
+    }
+  });
+}
 
 /**
  * Stages rows for review: validates each one, matches the whole set against
@@ -270,17 +367,35 @@ export type StageImportResult =
  */
 export async function stageCandidateImport(input: {
   actor: ImportActor;
-  jobId: string;
+  /** Null only for a Pandapé migration: rows name their jobs or join the pool. */
+  jobId: string | null;
   source: ImportSource;
   fileName?: string | null;
   rows: readonly { rowNumber: number; values: Record<string, unknown> }[];
   skippedAtSource?: number;
+  /** Adds the rows to this unconfirmed import of the same person (large files arrive in parts). */
+  appendTo?: string | null;
 }): Promise<StageImportResult> {
   const { actor } = input;
+  const migration = input.source === "pandape";
   if (input.rows.length === 0) return { ok: false, code: "noRows" };
   if (input.rows.length > MAX_STAGED_ROWS) return { ok: false, code: "tooManyRows" };
-  const job = await loadOpenJob(actor.workspaceId, input.jobId);
-  if ("code" in job) return { ok: false, code: job.code };
+  if (input.jobId === null && !migration) return { ok: false, code: "jobNotFound" };
+  const job = input.jobId === null ? null : await loadOpenJob(actor.workspaceId, input.jobId, { migration });
+  if (job && "code" in job) return { ok: false, code: job.code };
+  let appendRun: CandidateImport | null = null;
+  if (input.appendTo) {
+    appendRun = await loadOwnRun(actor.workspaceId, actor.userId, input.appendTo);
+    if (
+      !appendRun ||
+      appendRun.status !== "ready" ||
+      appendRun.source !== input.source ||
+      appendRun.jobId !== (job?.id ?? null)
+    ) {
+      return { ok: false, code: "notAppendable" };
+    }
+    if (appendRun.totalRows + input.rows.length > MAX_MIGRATION_ROWS) return { ok: false, code: "tooManyRows" };
+  }
 
   // Row numbers identify rows in messages and must be unique per import.
   const numbers = new Set(input.rows.map((row) => row.rowNumber));
@@ -300,21 +415,32 @@ export async function stageCandidateImport(input: {
     } satisfies StagedRowInput & { values: Record<string, string> };
   });
 
+  if (migration) await resolveMigrationJobs(actor.workspaceId, staged);
   const parsedRows = staged.flatMap((row) => (row.parsed ? [row.parsed] : []));
   const existing = await loadMatchCandidates(actor, parsedRows);
   const analyzed = analyzeImportRows(staged, existing);
+  if (appendRun) await markEarlierDuplicates(appendRun.id, staged, analyzed);
   const matchedIds = [
     ...new Set(analyzed.flatMap((row) => (row.match ? [row.match.candidateId] : []))),
   ];
-  const inJob = await candidatesInJob(actor.workspaceId, job.id, matchedIds);
+  const inJob = job ? await candidatesInJob(actor.workspaceId, job.id, matchedIds) : new Set<string>();
 
   const importId = await db.transaction(async (tx) => {
-    const [run] = await tx
+    const [run] = appendRun
+      ? await tx
+          .update(candidateImports)
+          .set({
+            totalRows: sql`${candidateImports.totalRows} + ${staged.length}`,
+            updatedAt: new Date(),
+          })
+          .where(and(eq(candidateImports.id, appendRun.id), eq(candidateImports.status, "ready")))
+          .returning({ id: candidateImports.id })
+      : await tx
       .insert(candidateImports)
       .values({
         workspaceId: actor.workspaceId,
         createdById: actor.userId,
-        jobId: job.id,
+        jobId: job?.id ?? null,
         source: input.source,
         fileName: input.fileName?.slice(0, 255) || null,
         status: "ready",
@@ -382,7 +508,7 @@ async function summarize(run: CandidateImport, jobTitle?: string): Promise<Impor
     .from(candidateImportRows)
     .where(eq(candidateImportRows.importId, run.id));
   let title = jobTitle;
-  if (title === undefined) {
+  if (title === undefined && run.jobId) {
     const [job] = await db
       .select({ title: jobs.title })
       .from(jobs)
@@ -390,6 +516,7 @@ async function summarize(run: CandidateImport, jobTitle?: string): Promise<Impor
       .limit(1);
     title = job?.title ?? "";
   }
+  title ??= "";
   return {
     id: run.id,
     source: isImportSource(run.source) ? run.source : "csv",
@@ -449,7 +576,7 @@ export async function listUnfinishedImports(
   const runs = await db
     .select({ run: candidateImports, jobTitle: jobs.title })
     .from(candidateImports)
-    .innerJoin(jobs, eq(jobs.id, candidateImports.jobId))
+    .leftJoin(jobs, eq(jobs.id, candidateImports.jobId))
     .where(
       and(
         eq(candidateImports.workspaceId, workspaceId),
@@ -459,7 +586,7 @@ export async function listUnfinishedImports(
     )
     .orderBy(desc(candidateImports.createdAt))
     .limit(10);
-  return Promise.all(runs.map(({ run, jobTitle }) => summarize(run, jobTitle)));
+  return Promise.all(runs.map(({ run, jobTitle }) => summarize(run, jobTitle ?? "")));
 }
 
 /** One import with a page of its rows, for the review and result screens. */
@@ -640,8 +767,10 @@ export async function startImport(input: {
   if (!run) return { ok: false, code: "notFound" };
   if (run.status === "running") return { ok: true };
   if (run.status !== "ready") return { ok: false, code: "notEditable" };
-  const job = await loadOpenJob(run.workspaceId, run.jobId);
-  if ("code" in job) return { ok: false, code: job.code };
+  const job = run.jobId
+    ? await loadOpenJob(run.workspaceId, run.jobId, { migration: run.source === "pandape" })
+    : null;
+  if (job && "code" in job) return { ok: false, code: job.code };
   const now = new Date();
   const [started] = await db
     .update(candidateImports)
@@ -649,7 +778,7 @@ export async function startImport(input: {
     .where(and(eq(candidateImports.id, run.id), eq(candidateImports.status, "ready")))
     .returning();
   if (!started) return { ok: false, code: "notEditable" };
-  const summary = await summarize(started, job.title);
+  const summary = await summarize(started, job?.title ?? "");
   await logAuditEvent({
     workspaceId: run.workspaceId,
     actorId: input.userId,
@@ -731,11 +860,9 @@ async function finishRun(
     metadata: { ...auditCounts(ended), failureCode: options.failureCode ?? null },
   });
   if (options.notify && run.createdById && (status === "completed" || status === "failed")) {
-    const [job] = await db
-      .select({ title: jobs.title })
-      .from(jobs)
-      .where(eq(jobs.id, run.jobId))
-      .limit(1);
+    const [job] = run.jobId
+      ? await db.select({ title: jobs.title }).from(jobs).where(eq(jobs.id, run.jobId)).limit(1)
+      : [];
     const values = {
       job: job?.title ?? "",
       created: ended.createdCount,
@@ -751,7 +878,7 @@ async function finishRun(
           ? `Candidate import finished for ${values.job}`
           : `Candidate import stopped for ${values.job}`,
       body: `${values.created} added, ${values.merged} merged, ${values.failed} failed.`,
-      href: `/dashboard/jobs/${run.jobId}`,
+      href: run.jobId ? `/dashboard/jobs/${run.jobId}` : "/dashboard/candidates",
       copy: {
         key: status === "completed" ? "candidateImportCompleted" : "candidateImportFailed",
         values,
@@ -793,7 +920,7 @@ class RowFailure extends Error {
 
 type RowOutcome =
   | { kind: "done" }
-  | { kind: Extract<ImportRowStatus, "imported" | "merged" | "already_in_job">; effects?: ApplicationCreatedEffects };
+  | { kind: Extract<ImportRowStatus, "imported" | "merged" | "already_in_job">; effects?: ApplicationCreatedEffects[] };
 
 const MERGE_TARGET_COLUMNS = {
   id: candidates.id,
@@ -864,6 +991,61 @@ async function recordRow(
     })
     .where(eq(candidateImports.id, run.id));
   return true;
+}
+
+/**
+ * A Pandapé row's applications: one in each job made from a process it applied
+ * to (entry stage, original date, the channel it came through as source). With
+ * no such job it goes to the import's fallback job, or else the talent pool.
+ */
+async function writeMigrationApplications(
+  tx: Tx,
+  run: CandidateImport,
+  actor: ImportActor,
+  row: typeof candidateImportRows.$inferSelect,
+  candidateId: string,
+  status: "imported" | "merged",
+): Promise<RowOutcome> {
+  const payload = (row.payload ?? {}) as Record<string, string>;
+  const routed = (payload["meta:jobs"] ?? "").split(",").filter(Boolean);
+  const targets = routed.length ? routed : run.jobId ? [run.jobId] : [];
+  const appliedAt = payload["meta:appliedAt"] ? new Date(`${payload["meta:appliedAt"]}T12:00:00Z`) : null;
+  const source = payload["meta:source"] || importApplicationSource("pandape");
+  const effects: ApplicationCreatedEffects[] = [];
+  let created = 0;
+  for (const jobId of targets) {
+    const result = await createApplicationInTx(tx, {
+      workspaceId: run.workspaceId,
+      jobId,
+      channel: "migration",
+      source,
+      appliedAt: appliedAt && Number.isFinite(appliedAt.getTime()) ? appliedAt : null,
+      candidate: { kind: "existing", candidateId },
+      actorUserId: run.createdById,
+    });
+    if (result.ok) {
+      created += 1;
+      effects.push(result.effects);
+      continue;
+    }
+    // A job deleted since staging, or one already holding this candidate, is
+    // passed over; the other jobs of the row still get their application.
+    if (result.code === "alreadyApplied" || result.code === "jobNotFound") continue;
+    if (result.code === "notAccepting") throw new RowFailure("importRowFailed");
+    throw new RowFailure("importRowFailed");
+  }
+  if (targets.length === 0) {
+    await tx
+      .insert(poolEntries)
+      .values({ workspaceId: run.workspaceId, candidateId, addedById: actor.userId, source: "imported" })
+      .onConflictDoNothing();
+  }
+  if (targets.length > 0 && created === 0) {
+    await recordRow(tx, run, row.id, "already_in_job", { candidateId });
+    return { kind: "already_in_job" };
+  }
+  await recordRow(tx, run, row.id, status, { candidateId });
+  return { kind: status, effects };
 }
 
 /** Writes one row in its own transaction: one bad row never rolls back the rest. */
@@ -995,6 +1177,7 @@ async function processRow(
             lastName: values.lastName,
             email: values.email,
             phone: values.phone,
+            address: values.address,
             location: values.location,
             linkedinUrl: values.linkedinUrl,
             githubUrl: values.githubUrl,
@@ -1012,6 +1195,10 @@ async function processRow(
         status = "imported";
       }
 
+      if (run.source === "pandape") {
+        return writeMigrationApplications(tx, run, actor, row, candidateId, status);
+      }
+      if (!run.jobId) throw new RunStop("jobNotFound");
       const created = await createApplicationInTx(tx, {
         workspaceId: run.workspaceId,
         jobId: run.jobId,
@@ -1031,7 +1218,7 @@ async function processRow(
         throw new RowFailure("importRowFailed");
       }
       await recordRow(tx, run, row.id, status, { candidateId });
-      return { kind: status, effects: created.effects };
+      return { kind: status, effects: [created.effects] };
     });
   } catch (error) {
     if (error instanceof RunStop) throw error;
@@ -1102,8 +1289,10 @@ export async function processImportBatch(input: {
       const ended = await finishRun(run, "failed", { failureCode: "creatorLostAccess", notify: input.notify });
       return { claimed: true, status: (ended?.status as ImportRunStatus) ?? "failed", processedNow };
     }
-    const job = await loadOpenJob(run.workspaceId, run.jobId);
-    if ("code" in job) {
+    const job = run.jobId
+      ? await loadOpenJob(run.workspaceId, run.jobId, { migration: run.source === "pandape" })
+      : null;
+    if (job && "code" in job) {
       const ended = await finishRun(run, "failed", {
         failureCode: job.code,
         actorId: run.createdById,
@@ -1140,7 +1329,9 @@ export async function processImportBatch(input: {
         processedNow += 1;
         // Events, webhooks and the usual follow-up work, now that the row is stored.
         if ("effects" in outcome && outcome.effects) {
-          await outcome.effects.run().catch((error) => log.error(error, "import row effects failed"));
+          for (const effects of outcome.effects) {
+            await effects.run().catch((error) => log.error(error, "import row effects failed"));
+          }
         }
       }
     }

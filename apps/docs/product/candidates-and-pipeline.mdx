@@ -378,8 +378,10 @@ the destination job, which must be open for applications, then the source.
 
 An import has three steps, and nothing is written until you confirm:
 
-1. **Read the rows.** For a CSV file, map its columns and choose **Review**.
-   Files hold up to 500 rows. For an ATS, create the provider credential first,
+1. **Read the rows.** For a CSV or Excel (`.xlsx`) file, map its columns and
+   choose **Review**. Files hold up to 500 rows; Portuguese column names such
+   as *Nome*, *Sobrenome* and *Celular* are recognized. A Pandapé export has its
+   own source and limits, see [Pandapé migration](/integrations/pandape). For an ATS, create the provider credential first,
    then choose the ATS, paste the credential and select its import action. The
    credential is used for that request and is never saved by Harly; only the
    fetched profiles are kept for the review. Profiles missing a first name,

@@ -127,6 +127,7 @@ export const importRowSchema = z.object({
     value.toLowerCase(),
   ),
   phone: optionalText,
+  address: optionalText,
   location: optionalText,
   linkedinUrl: optionalProfileUrl,
   githubUrl: optionalProfileUrl,
@@ -146,6 +147,7 @@ export const IMPORT_ROW_KEYS = [
   "lastName",
   "email",
   "phone",
+  "address",
   "location",
   "linkedinUrl",
   "githubUrl",
@@ -156,6 +158,22 @@ export const IMPORT_ROW_KEYS = [
   "educationEntries",
   "experienceEntries",
 ] as const;
+
+/**
+ * Migration details a row may carry besides profile values (Pandapé): the
+ * previous ATS's process ids it applied to, when it applied (YYYY-MM-DD) and
+ * the Harly source key of the channel it came through. `meta:jobs` is written
+ * by the server from `meta:vacancies`, never taken from the browser.
+ */
+export const IMPORT_META_KEYS = ["meta:vacancies", "meta:appliedAt", "meta:source", "meta:jobs"] as const;
+export type ImportMetaKey = (typeof IMPORT_META_KEYS)[number];
+
+const META_PATTERNS: Record<ImportMetaKey, RegExp> = {
+  "meta:vacancies": /^\d{1,12}(,\d{1,12}){0,49}$/,
+  "meta:appliedAt": /^\d{4}-\d{2}-\d{2}$/,
+  "meta:source": /^[a-z0-9_]{1,40}$/,
+  "meta:jobs": /^[0-9a-f-]{36}(,[0-9a-f-]{36}){0,49}$/,
+};
 
 /** Longest value kept per field; longer text is cut, never rejected. */
 const MAX_VALUE_LENGTH = 20_000;
@@ -172,6 +190,12 @@ export function stagedImportValues(values: Record<string, unknown>): Record<stri
     const value = values[key];
     if (typeof value === "string" && value.length > 0) {
       result[key] = value.slice(0, MAX_VALUE_LENGTH);
+    }
+  }
+  for (const key of IMPORT_META_KEYS) {
+    const value = values[key];
+    if (key !== "meta:jobs" && typeof value === "string" && META_PATTERNS[key].test(value)) {
+      result[key] = value;
     }
   }
   let customCount = 0;

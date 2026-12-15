@@ -2825,6 +2825,9 @@
           },
           "join": {
             "description": "Migrate candidate profiles with a read-only token."
+          },
+          "pandape": {
+            "description": "Move processes, stages and candidates out of Pandapé."
           }
         },
         "joinMarketplace": {
@@ -5219,7 +5222,8 @@
           "workable": "Subdomain + token",
           "ashby": "Read-only API key",
           "lever": "Opportunities key",
-          "join": "API token"
+          "join": "API token",
+          "pandape": "Export file"
         },
         "csvHelp": "The first row should contain column headers. Use Full name or First name + Last name, plus Email. CSV, semicolon-separated CSV and TSV are supported.",
         "downloadTemplate": "Download template",
@@ -5269,7 +5273,9 @@
         "fileErrors": {
           "needsHeaderAndRow": "The file needs a header row and at least one candidate.",
           "noCandidateRows": "The file does not contain any candidate rows.",
-          "duplicateHeader": "The header \"{header}\" is repeated. Rename duplicate columns and try again."
+          "duplicateHeader": "The header \"{header}\" is repeated. Rename duplicate columns and try again.",
+          "unreadableXlsx": "This .xlsx file could not be read. Save it again from Excel or export it as CSV.",
+          "notPandapeExport": "This is not Pandapé's candidate export. Use Candidates → Own database → Export in Pandapé, or pick CSV file as the source."
         },
         "mappingErrors": {
           "duplicateColumn": "Each source column can only be mapped once.",
@@ -5388,7 +5394,14 @@
           "kept": "Candidates imported before it stopped are kept.",
           "importMore": "Import more"
         },
-        "mapCustomFields": "Custom fields"
+        "mapCustomFields": "Custom fields",
+        "pandapeFileLabel": "Pandapé candidate export",
+        "pandapeHelp": "In Pandapé, open Candidates → Own database → Export and choose a month (.csv or .xlsx). Import the jobs first (Settings → Integrations → Pandapé) so each candidate lands in the job made from their Pandapé process.",
+        "pandapeRecognized": "Pandapé export recognized: {total} candidates, {routed} of them with a process imported as a job. Each one applies to that job's first stage with the original application date; Pandapé's folders are not in the export.",
+        "pandapeFallbackLabel": "Candidates whose process was not imported",
+        "pandapeFallbackPool": "Add to the talent pool",
+        "pandapeSensitive": "CPF, birth date and sex are never imported into profile fields. To keep one, create a candidate custom field and map the column below.",
+        "talentPool": "Talent pool"
       },
       "candidateReferrals": {
         "updateError": "Unable to update referral.",
@@ -11351,6 +11364,78 @@
         "turnedOn": "Job feeds turned on",
         "turnedOff": "Job feeds turned off"
       }
+    },
+    "pandape": {
+      "page": {
+        "title": "Import from Pandapé",
+        "subtitle": "Bring your Pandapé processes over as Harly jobs, with their stages. Candidates follow from Pandapé's export file."
+      },
+      "import": {
+        "connectTitle": "Connect to Pandapé",
+        "connectHelp": "Find the client ID and secret in Pandapé under Settings → Webhooks and APIs.",
+        "clientId": "Client ID",
+        "clientSecret": "Secret",
+        "statusFilter": "Process status",
+        "allStatuses": "All statuses",
+        "recruitmentFilter": "Recruitment",
+        "allRecruitment": "External and internal",
+        "externalRecruitment": "External only",
+        "internalRecruitment": "Internal only",
+        "credentialsNote": "Harly uses these only for this import and never saves them. Pandapé allows 1,000 API requests every 5 minutes.",
+        "loading": "Loading…",
+        "loadProcesses": "List processes",
+        "selectTitle": "Choose the processes to import",
+        "selectHelp": "{shown} of {total} processes, newest first. Processes already imported are linked to their job.",
+        "search": "Search processes",
+        "selectAll": "Select all shown",
+        "columns": {
+          "process": "Process",
+          "city": "City",
+          "status": "Status",
+          "openings": "Openings",
+          "published": "Published",
+          "folder": "Pandapé stage",
+          "processes": "Processes",
+          "kind": "Means in Harly"
+        },
+        "alreadyImported": "Already imported",
+        "back": "Back",
+        "mapStages": "Map stages for {count, plural, one {# process} other {# processes}}",
+        "selectionLimit": "Import at most {max} processes at a time.",
+        "stagesTitle": "What does each stage mean?",
+        "stagesHelp": "Harly decides what a stage does from this choice, not from its name: hired and rejected stages close an application. Check the suggestions before importing.",
+        "kindFor": "Meaning of {folder}",
+        "statusNote": "Open and pending processes become drafts to review and publish; deactivated, expired and deleted ones are imported closed.",
+        "importing": "Importing…",
+        "importJobs": "Import {count, plural, one {# job} other {# jobs}}",
+        "doneTitle": "Jobs imported",
+        "doneSummary": "{created} created, {skipped} already imported, {failed} failed.",
+        "created": "Created",
+        "skipped": "Already imported",
+        "failed": "Failed",
+        "candidatesNext": "Next, import candidates from Pandapé's export file: each one applies to the job made from their process.",
+        "importCandidates": "Import candidates",
+        "importMore": "Import more processes"
+      },
+      "stageKinds": {
+        "applied": "Applied (entry)",
+        "screening": "Screening",
+        "interview": "Interview",
+        "offer": "Offer",
+        "hired": "Hired",
+        "rejected": "Rejected",
+        "custom": "Other step"
+      },
+      "statuses": {
+        "pendingPublication": "Pending publication",
+        "published": "Published",
+        "deactivated": "Deactivated",
+        "deleted": "Deleted",
+        "requested": "Requested",
+        "assigned": "Assigned",
+        "expired": "Expired",
+        "unknown": "Unknown"
+      }
     }
   },
   "labels": {
@@ -13448,7 +13533,8 @@
         "direct_apply": "Direct apply",
         "internal": "Internal",
         "email": "Email",
-        "event": "Event"
+        "event": "Event",
+        "pandape_import": "Pandapé import"
       }
     }
   },
@@ -14287,7 +14373,8 @@
         "importNotEditable": "This import can no longer be changed.",
         "tooManyRows": "An import can hold up to 5,000 candidates.",
         "importStageFailed": "Could not prepare the import. Try again.",
-        "nothingToImportFromSource": "No complete candidate profiles to import ({skipped} skipped)."
+        "nothingToImportFromSource": "No complete candidate profiles to import ({skipped} skipped).",
+        "pandapeNeedsFullAccess": "Importing a Pandapé export needs permission to edit candidates on every job."
       },
       "referrals": {
         "workspaceAccessDenied": "Workspace access denied.",
@@ -15129,6 +15216,18 @@
         "invalidEmail": "Enter a valid contact email.",
         "invalidLinkedinCompanyId": "The LinkedIn company ID is a number.",
         "invalidInput": "The job feed settings aren't valid."
+      }
+    },
+    "pandape": {
+      "disabledInDemo": "Pandapé import is turned off in the demo.",
+      "noPermission": "You don't have permission to create jobs.",
+      "invalidRequest": "Check the client ID, secret and selection, then try again.",
+      "errors": {
+        "invalidCredentials": "Pandapé did not accept this client ID and secret.",
+        "forbidden": "These Pandapé credentials can't read processes. Ask Pandapé to enable API access for them.",
+        "rateLimited": "Pandapé's limit of 1,000 requests every 5 minutes was reached. Wait a few minutes and try again.",
+        "unavailable": "Pandapé could not be reached. Try again in a moment.",
+        "unexpectedResponse": "Pandapé answered in an unexpected format. Try again, or contact support if it keeps happening."
       }
     }
   },

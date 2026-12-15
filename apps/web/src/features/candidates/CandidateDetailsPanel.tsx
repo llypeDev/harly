@@ -78,6 +78,7 @@ const APPLICATION_SOURCE_ICON: Record<string, typeof Briefcase> = {
   ashby_import: FileInput,
   lever_import: FileInput,
   join_import: FileInput,
+  pandape_import: FileInput,
   referral: Users,
   linkedin: Briefcase,
   career_page: Globe,

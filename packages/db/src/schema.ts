@@ -1940,10 +1940,10 @@ export const candidateImports = pgTable(
     createdById: text("created_by_id").references(() => user.id, {
       onDelete: "set null",
     }),
-    jobId: uuid("job_id")
-      .notNull()
-      .references(() => jobs.id, { onDelete: "cascade" }),
-    // csv, greenhouse, workable, ashby, lever or join.
+    // The job every row applies to. Null for a Pandapé migration whose rows
+    // name their own jobs: rows with none join the talent pool.
+    jobId: uuid("job_id").references(() => jobs.id, { onDelete: "cascade" }),
+    // csv, greenhouse, workable, ashby, lever, join or pandape.
     source: text("source").notNull(),
     fileName: text("file_name"),
     status: text("status").default("ready").notNull(),
@@ -2041,6 +2041,42 @@ export const candidateImportRows = pgTable(
 );
 
 export type CandidateImportRow = typeof candidateImportRows.$inferSelect;
+
+/**
+ * Links a Harly record to the record it was imported from in another system,
+ * such as a Pandapé vacancy, so running the same import again finds what it
+ * already created instead of making a duplicate. `entity` names the Harly
+ * table ("job"), `externalId` is the other system's id as text.
+ */
+export const externalReferences = pgTable(
+  "external_references",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    source: text("source").notNull(),
+    entity: text("entity").notNull(),
+    externalId: text("external_id").notNull(),
+    entityId: uuid("entity_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("external_references_source_external_idx").on(
+      table.workspaceId,
+      table.source,
+      table.entity,
+      table.externalId,
+    ),
+    index("external_references_entity_idx").on(
+      table.workspaceId,
+      table.entity,
+      table.entityId,
+    ),
+  ],
+);
+
+export type ExternalReference = typeof externalReferences.$inferSelect;
 export type NewCandidateImportRow = typeof candidateImportRows.$inferInsert;
 
 export const applications = pgTable(

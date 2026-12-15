@@ -10,6 +10,7 @@ export const IMPORT_SOURCES = [
   "ashby",
   "lever",
   "join",
+  "pandape",
 ] as const;
 export type ImportSource = (typeof IMPORT_SOURCES)[number];
 
@@ -114,7 +115,8 @@ export type ImportDecisionGroup = (typeof IMPORT_DECISION_GROUPS)[number];
 export type ImportRunSummary = {
   id: string;
   source: ImportSource;
-  jobId: string;
+  /** Null for a Pandapé migration routing rows to their own jobs or the pool. */
+  jobId: string | null;
   jobTitle: string;
   fileName: string | null;
   status: ImportRunStatus;

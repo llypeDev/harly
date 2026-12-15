@@ -31,20 +31,22 @@ export const IMPORT_FIELDS: ImportField[] = [
 ];
 
 const HEADER_ALIASES: Record<ImportFieldKey, string[]> = {
-  fullName: ["full name", "name", "candidate name", "candidate"],
-  firstName: ["first name", "firstname", "first", "given name"],
-  lastName: ["last name", "lastname", "last", "surname", "family name"],
-  email: ["email", "email address", "e-mail", "e mail"],
-  phone: ["phone", "phone number", "mobile", "telephone", "cell"],
-  location: ["location", "city", "address"],
-  linkedinUrl: ["linkedin", "linkedin url", "linkedin profile"],
-  githubUrl: ["github", "github url", "github profile"],
-  websiteUrl: ["website", "website url", "portfolio", "personal site", "site"],
-  headline: ["headline", "current title", "job title", "title", "role"],
+  fullName: ["full name", "name", "candidate name", "candidate", "nome completo", "nome do candidato", "candidato"],
+  firstName: ["first name", "firstname", "first", "given name", "nome", "primeiro nome"],
+  lastName: ["last name", "lastname", "last", "surname", "family name", "sobrenome", "ultimo nome"],
+  email: ["email", "email address", "e mail", "endereco de e mail", "e mail do candidato"],
+  phone: ["phone", "phone number", "mobile", "telephone", "cell", "telefone", "celular", "telefone celular", "telefone 1", "fone", "whatsapp"],
+  location: ["location", "city", "address", "cidade", "localizacao", "municipio", "endereco"],
+  linkedinUrl: ["linkedin", "linkedin url", "linkedin profile", "perfil linkedin", "perfil do linkedin", "url do linkedin"],
+  githubUrl: ["github", "github url", "github profile", "perfil github"],
+  websiteUrl: ["website", "website url", "portfolio", "personal site", "site", "site pessoal"],
+  headline: ["headline", "current title", "job title", "title", "role", "cargo", "cargo atual", "ultimo cargo"],
 };
 
 function normalizeHeader(header: string): string {
   return header
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .trim()
     .toLowerCase()
     .replace(/[_-]+/g, " ")
@@ -65,6 +67,16 @@ export function autoMapColumns(
     if (index !== -1) {
       mapping[field.key] = index;
     }
+  }
+
+  // A lone "Nome" column (Portuguese exports) holds the whole name.
+  if (
+    mapping.firstName !== undefined &&
+    mapping.lastName === undefined &&
+    mapping.fullName === undefined
+  ) {
+    mapping.fullName = mapping.firstName;
+    delete mapping.firstName;
   }
 
   return mapping;

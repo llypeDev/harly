@@ -86,6 +86,8 @@ async function stageResult(result: StageImportResult): Promise<StageImportAction
       return { success: false, error: tv("noRowsToImport") };
     case "tooManyRows":
       return { success: false, error: t("tooManyRows") };
+    case "notAppendable":
+      return { success: false, error: t("importNotEditable") };
   }
 }
 
@@ -138,6 +140,67 @@ export async function stageCsvImportAction(input: {
   }
 }
 
+const pandapeSchema = z.object({
+  /** Fallback job for rows whose processes were not imported; null sends them to the pool. */
+  jobId: z.uuid().nullable(),
+  fileName: z.string().max(255).optional().nullable(),
+  /** The import an earlier part of the same file created. */
+  appendTo: z.uuid().nullable().optional(),
+  rows: z
+    .array(
+      z.object({
+        rowNumber: z.number().int().min(1),
+        values: z.record(z.string(), z.string()),
+      }),
+    )
+    .min(1, "noRowsToImport")
+    .max(500, "maxRowsPerImport"),
+});
+
+/**
+ * Stages one part (at most 500 rows) of a Pandapé candidate export. Rows are
+ * routed to the jobs created from their Pandapé processes, so this needs
+ * `candidates:edit` with access to every job.
+ */
+export async function stagePandapeImportAction(input: {
+  jobId: string | null;
+  fileName?: string | null;
+  appendTo?: string | null;
+  rows: { rowNumber: number; values: Record<string, string> }[];
+}): Promise<StageImportActionResult> {
+  const t = await getTranslations("server.candidates.import");
+  const parsed = pandapeSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: await issueMessage(parsed.error.issues[0]?.message, "invalidImportData"),
+    };
+  }
+  let actor;
+  try {
+    const context = await requirePermission("candidates:edit");
+    actor = await resolveImportActor(context.organization.id, context.user.id, null);
+  } catch {
+    actor = null;
+  }
+  if (!actor) return { success: false, error: t("pandapeNeedsFullAccess") };
+  try {
+    const result = await stageCandidateImport({
+      actor,
+      jobId: parsed.data.jobId,
+      source: "pandape",
+      fileName: parsed.data.fileName ?? null,
+      rows: parsed.data.rows,
+      appendTo: parsed.data.appendTo ?? null,
+    });
+    if (!result.ok && result.code === "notAppendable") return { success: false, error: t("importNotEditable") };
+    return stageResult(result);
+  } catch (error) {
+    log.error(error, "Pandapé import staging failed");
+    return { success: false, error: t("importStageFailed") };
+  }
+}
+
 type ProviderFetch = () => Promise<{
   rows: { rowNumber: number; values: Record<string, string> }[];
   skipped: number;
@@ -157,7 +220,7 @@ const PROVIDER_ERRORS = {
  * only the fetched rows are staged.
  */
 async function stageProviderImport(
-  source: Exclude<ImportSource, "csv">,
+  source: Exclude<ImportSource, "csv" | "pandape">,
   jobId: unknown,
   credentialsValid: boolean,
   fetchRows: ProviderFetch,
@@ -280,7 +343,8 @@ async function ownImport(importId: unknown) {
     .limit(1);
   if (!run) return { ok: false, error: t("importNotFound") } as const;
   try {
-    await requireJobPermission("candidates:edit", run.jobId);
+    if (run.jobId) await requireJobPermission("candidates:edit", run.jobId);
+    else if (!(await resolveImportActor(context.organization.id, context.user.id, null))) throw new Error("scope");
   } catch {
     return { ok: false, error: t("noPermissionToAddCandidates") } as const;
   }

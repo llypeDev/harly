@@ -47,10 +47,22 @@ export type PreparedCandidateImport =
  * This deliberately stays browser-safe so the same checks can be shown before
  * any candidate data reaches the server.
  */
-export function prepareCandidateImport(text: string): PreparedCandidateImport {
+export function prepareCandidateImport(text: string, limit = MAX_IMPORT_ROWS): PreparedCandidateImport {
   const normalized = text.replace(/^\ufeff/, "");
   const delimiter = detectDelimiter(normalized);
-  const rows = parseCsv(normalized, delimiter);
+  return prepareCandidateImportRows(parseCsv(normalized, delimiter), delimiter, limit);
+}
+
+/**
+ * The same checks for rows already split into cells, such as the first sheet
+ * of an .xlsx file (`delimiter` is then only informative).
+ */
+export function prepareCandidateImportRows(
+  rows: string[][],
+  delimiter: "," | ";" | "\t" = ",",
+  /** Rows kept before `truncated` is set; a Pandapé export filters first, then caps. */
+  limit = MAX_IMPORT_ROWS,
+): PreparedCandidateImport {
   if (rows.length < 2) {
     return { error: { code: "needsHeaderAndRow" } };
   }
@@ -69,9 +81,9 @@ export function prepareCandidateImport(text: string): PreparedCandidateImport {
 
   return {
     headers,
-    dataRows: dataRows.slice(0, MAX_IMPORT_ROWS),
+    dataRows: dataRows.slice(0, limit),
     delimiter,
-    truncated: dataRows.length > MAX_IMPORT_ROWS,
+    truncated: dataRows.length > limit,
   };
 }
 
@@ -194,6 +206,8 @@ function findDuplicateHeader(headers: string[]): string | null {
   const seen = new Set<string>();
   for (const header of headers) {
     const normalized = header.toLocaleLowerCase();
+    // Spreadsheets can leave a header cell empty; that is not a duplicate.
+    if (!normalized) continue;
     if (seen.has(normalized)) return header;
     seen.add(normalized);
   }

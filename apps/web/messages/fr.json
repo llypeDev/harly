@@ -2825,6 +2825,9 @@
           },
           "join": {
             "description": "Migrez les profils de candidats avec un jeton en lecture seule."
+          },
+          "pandape": {
+            "description": "Récupérez processus, étapes et candidats depuis Pandapé."
           }
         },
         "joinMarketplace": {
@@ -5219,7 +5222,8 @@
           "workable": "Sous-domaine + jeton",
           "ashby": "Clé API en lecture seule",
           "lever": "Clé Opportunities",
-          "join": "Jeton API"
+          "join": "Jeton API",
+          "pandape": "Fichier exporté"
         },
         "csvHelp": "La première ligne doit contenir les en-têtes de colonnes. Utilisez Full name ou First name + Last name, ainsi que Email. Les formats CSV, CSV séparé par des points-virgules et TSV sont pris en charge.",
         "downloadTemplate": "Télécharger le modèle",
@@ -5269,7 +5273,9 @@
         "fileErrors": {
           "needsHeaderAndRow": "Le fichier doit contenir une ligne d’en-tête et au moins un candidat.",
           "noCandidateRows": "Le fichier ne contient aucune ligne de candidat.",
-          "duplicateHeader": "L’en-tête « {header} » est répété. Renommez les colonnes en double et réessayez."
+          "duplicateHeader": "L’en-tête « {header} » est répété. Renommez les colonnes en double et réessayez.",
+          "unreadableXlsx": "Impossible de lire ce fichier .xlsx. Enregistrez-le à nouveau depuis Excel ou exportez-le en CSV.",
+          "notPandapeExport": "Ce n'est pas l'export de candidats de Pandapé. Utilisez Candidats → Base propre → Exporter dans Pandapé, ou choisissez Fichier CSV comme source."
         },
         "mappingErrors": {
           "duplicateColumn": "Chaque colonne source ne peut être associée qu’une seule fois.",
@@ -5388,7 +5394,14 @@
           "kept": "Les candidats importés avant l’arrêt sont conservés.",
           "importMore": "Importer d’autres candidats"
         },
-        "mapCustomFields": "Champs personnalisés"
+        "mapCustomFields": "Champs personnalisés",
+        "pandapeFileLabel": "Export de candidats Pandapé",
+        "pandapeHelp": "Dans Pandapé, ouvrez Candidats → Base propre → Exporter et choisissez un mois (.csv ou .xlsx). Importez d'abord les offres (Paramètres → Intégrations → Pandapé) pour que chaque candidat arrive dans l'offre créée à partir de son processus Pandapé.",
+        "pandapeRecognized": "Export Pandapé reconnu : {total} candidats, dont {routed} avec un processus importé comme offre. Chacun postule à la première étape de cette offre avec la date d'origine ; les dossiers Pandapé ne figurent pas dans l'export.",
+        "pandapeFallbackLabel": "Candidats dont le processus n'a pas été importé",
+        "pandapeFallbackPool": "Ajouter au vivier de talents",
+        "pandapeSensitive": "Le CPF, la date de naissance et le sexe ne sont jamais importés dans les champs du profil. Pour en conserver un, créez un champ personnalisé de candidat et associez la colonne ci-dessous.",
+        "talentPool": "Vivier de talents"
       },
       "candidateReferrals": {
         "updateError": "Impossible de mettre à jour la recommandation.",
@@ -11351,6 +11364,78 @@
         "turnedOn": "Flux d'offres activés",
         "turnedOff": "Flux d'offres désactivés"
       }
+    },
+    "pandape": {
+      "page": {
+        "title": "Importer depuis Pandapé",
+        "subtitle": "Importez vos processus Pandapé comme offres Harly, avec leurs étapes. Les candidats suivent via le fichier d'export de Pandapé."
+      },
+      "import": {
+        "connectTitle": "Se connecter à Pandapé",
+        "connectHelp": "Le client ID et le secret se trouvent dans Pandapé, sous Paramètres → Webhooks et API.",
+        "clientId": "Client ID",
+        "clientSecret": "Secret",
+        "statusFilter": "Statut du processus",
+        "allStatuses": "Tous les statuts",
+        "recruitmentFilter": "Recrutement",
+        "allRecruitment": "Externe et interne",
+        "externalRecruitment": "Externe uniquement",
+        "internalRecruitment": "Interne uniquement",
+        "credentialsNote": "Harly les utilise uniquement pour cet import et ne les enregistre jamais. Pandapé autorise 1 000 requêtes API toutes les 5 minutes.",
+        "loading": "Chargement…",
+        "loadProcesses": "Lister les processus",
+        "selectTitle": "Choisissez les processus à importer",
+        "selectHelp": "{shown} processus sur {total}, les plus récents d'abord. Les processus déjà importés renvoient vers leur offre.",
+        "search": "Rechercher des processus",
+        "selectAll": "Tout sélectionner",
+        "columns": {
+          "process": "Processus",
+          "city": "Ville",
+          "status": "Statut",
+          "openings": "Postes",
+          "published": "Publié",
+          "folder": "Étape Pandapé",
+          "processes": "Processus",
+          "kind": "Signifie dans Harly"
+        },
+        "alreadyImported": "Déjà importé",
+        "back": "Retour",
+        "mapStages": "Associer les étapes de {count, plural, one {# processus} other {# processus}}",
+        "selectionLimit": "Importez au plus {max} processus à la fois.",
+        "stagesTitle": "Que signifie chaque étape ?",
+        "stagesHelp": "Harly détermine le rôle d'une étape à partir de ce choix, pas de son nom : les étapes embauché et refusé clôturent une candidature. Vérifiez les suggestions avant d'importer.",
+        "kindFor": "Signification de {folder}",
+        "statusNote": "Les processus ouverts et en attente deviennent des brouillons à relire et publier ; les désactivés, expirés et supprimés sont importés fermés.",
+        "importing": "Import en cours…",
+        "importJobs": "Importer {count, plural, one {# offre} other {# offres}}",
+        "doneTitle": "Offres importées",
+        "doneSummary": "{created} créées, {skipped} déjà importées, {failed} en échec.",
+        "created": "Créée",
+        "skipped": "Déjà importée",
+        "failed": "Échec",
+        "candidatesNext": "Importez ensuite les candidats depuis le fichier d'export de Pandapé : chacun postule à l'offre créée à partir de son processus.",
+        "importCandidates": "Importer les candidats",
+        "importMore": "Importer d'autres processus"
+      },
+      "stageKinds": {
+        "applied": "Candidature (entrée)",
+        "screening": "Présélection",
+        "interview": "Entretien",
+        "offer": "Offre",
+        "hired": "Embauché",
+        "rejected": "Refusé",
+        "custom": "Autre étape"
+      },
+      "statuses": {
+        "pendingPublication": "Publication en attente",
+        "published": "Publié",
+        "deactivated": "Désactivé",
+        "deleted": "Supprimé",
+        "requested": "Demandé",
+        "assigned": "Attribué",
+        "expired": "Expiré",
+        "unknown": "Inconnu"
+      }
     }
   },
   "labels": {
@@ -13448,7 +13533,8 @@
         "direct_apply": "Candidature directe",
         "internal": "Interne",
         "email": "E-mail",
-        "event": "Événement"
+        "event": "Événement",
+        "pandape_import": "Import Pandapé"
       }
     }
   },
@@ -14287,7 +14373,8 @@
         "importNotEditable": "Cet import ne peut plus être modifié.",
         "tooManyRows": "Un import peut contenir jusqu’à 5 000 candidats.",
         "importStageFailed": "Impossible de préparer l’import. Réessayez.",
-        "nothingToImportFromSource": "Aucun profil de candidat complet à importer ({skipped} ignorés)."
+        "nothingToImportFromSource": "Aucun profil de candidat complet à importer ({skipped} ignorés).",
+        "pandapeNeedsFullAccess": "L'import d'un export Pandapé nécessite l'autorisation de modifier les candidats sur toutes les offres."
       },
       "referrals": {
         "workspaceAccessDenied": "Accès à l’espace de travail refusé.",
@@ -15129,6 +15216,18 @@
         "invalidEmail": "Saisissez un e-mail de contact valide.",
         "invalidLinkedinCompanyId": "L'ID de l'entreprise sur LinkedIn est un nombre.",
         "invalidInput": "Les paramètres des flux d'offres ne sont pas valides."
+      }
+    },
+    "pandape": {
+      "disabledInDemo": "L'import Pandapé est désactivé dans la démo.",
+      "noPermission": "Vous n'avez pas l'autorisation de créer des offres.",
+      "invalidRequest": "Vérifiez le client ID, le secret et la sélection, puis réessayez.",
+      "errors": {
+        "invalidCredentials": "Pandapé n'a pas accepté ce client ID et ce secret.",
+        "forbidden": "Ces identifiants Pandapé ne peuvent pas lire les processus. Demandez à Pandapé d'activer l'accès API.",
+        "rateLimited": "La limite Pandapé de 1 000 requêtes toutes les 5 minutes est atteinte. Patientez quelques minutes puis réessayez.",
+        "unavailable": "Impossible de joindre Pandapé. Réessayez dans un instant.",
+        "unexpectedResponse": "Pandapé a répondu dans un format inattendu. Réessayez, ou contactez le support si cela se reproduit."
       }
     }
   },

@@ -1,0 +1,108 @@
+---
+title: "Pandapé migration"
+description: "Move processes, stages and candidates from Pandapé to Harly: jobs and stages through Pandapé's API, candidates from Pandapé's export file, with a preview and no duplicates."
+---
+
+Harly can migrate a workspace that recruits in [Pandapé](https://www.pandape.com.br).
+It is a one-time migration in two steps, not a live synchronization:
+
+1. **Jobs and stages, through Pandapé's API.** Each Pandapé process becomes a
+   Harly job with its own stages.
+2. **Candidates, from Pandapé's export file.** Pandapé's public API has no way
+   to list candidates, so they come from the file Pandapé exports. Each
+   candidate applies to the job created from their Pandapé process.
+
+## Before you begin
+
+You need:
+
+- A Harly role that can create jobs (`jobs:create`) for step 1, and that can
+  edit candidates on every job (`candidates:edit` with access to all jobs) for
+  step 2. Owners and admins have both.
+- Pandapé's API client ID and secret. In Pandapé they are under
+  **Settings → Webhooks and APIs**. Harly uses them only for the request that
+  needs them and never stores or logs them.
+
+Pandapé allows 1,000 API requests every 5 minutes per account. Harly stays
+under that limit; a large migration may pause and continue on its own.
+
+## Step 1: import jobs and stages
+
+1. Go to **Settings → Integrations** and choose **Pandapé** under *Import
+   candidates*, or open `/dashboard/jobs/import/pandape`.
+2. Enter the client ID and secret, and optionally filter by process status
+   and by external or internal recruitment. Select **List processes**.
+3. Select the processes to bring over (up to 200 at a time). Processes that
+   were already imported are marked and link to their job.
+4. **Map the stages.** Harly lists every Pandapé stage name used by the chosen
+   processes with a suggested meaning: entry, screening, interview, offer,
+   hired, rejected or another step. Check each one. Harly decides what a stage
+   does from this choice, not from its name, so a stage mapped to *hired* or
+   *rejected* closes applications.
+5. Select **Import jobs**.
+
+Each job gets the process title, description, city, number of openings and
+tags (as keywords), and its stages in Pandapé's order, with hired and rejected
+stages at the end. If a process has no stage for new applicants, or no hired or
+rejected stage, Harly adds one.
+
+| Pandapé status | Harly job |
+| --- | --- |
+| Published, pending publication, requested, assigned | Draft, to review and publish |
+| Deactivated, expired, deleted | Closed |
+
+Nothing is published by the import.
+
+**Running it again is safe.** Harly remembers which Pandapé process each job
+came from. A process already imported into a job that still exists is skipped;
+if that job was deleted, the process is imported again.
+
+## Step 2: import candidates
+
+1. In Pandapé, open **Candidates → Own database → Export**, pick a month and a
+   format (`.csv` or `.xlsx`). Pandapé emails you the file.
+2. In Harly, go to **Candidates → Import** and choose **Pandapé**, or select
+   **Import candidates** at the end of step 1.
+3. Choose the file. Harly recognizes Pandapé's columns on its own, including the
+   UTF-16 encoding Pandapé uses for CSV files. A month can hold thousands of
+   candidates; Harly reads up to 20,000 rows and 25 MB per file.
+4. Choose what happens to candidates whose Pandapé process was not imported:
+   add them to the talent pool, or apply them to a job you pick.
+5. Review the preview. Duplicates are matched against existing candidates by
+   email, phone, LinkedIn and name, exactly as in any other import, so the same
+   person in two monthly files is merged instead of created twice. Confirm to
+   import.
+
+### What is imported
+
+| Pandapé column | In Harly |
+| --- | --- |
+| Nome, Sobrenome, E-mail | First name, last name, email |
+| Celular (or Telefone) | Phone |
+| Cidade | Location |
+| Endereço, CEP | Address |
+| Idiomas | Skills, one entry per language with its level |
+| Formação | Education entries |
+| Experiência profissional | Work experience entries; salaries in this column are left out |
+| Data da candidatura | Application date |
+| Origem da candidatura | Application source (Infojobs, Indeed, LinkedIn, Google, Catho, Jooble, Talent.com, Careerjet, Adzuna; Pandapé's careers page and spontaneous registrations become *Career page*; candidates registered by a recruiter become *Manual*) |
+| Histórico de candidatura na empresa | One application in each job created from those processes, in its first stage |
+
+The export has no column for the Pandapé stage a candidate was in, so every
+application starts in the job's first stage. Applications into closed or draft
+jobs are allowed for this migration only, so historical processes keep their
+candidates.
+
+### What is not imported
+
+- **CPF, birth date and sex** never go into profile fields. To keep one, create
+  a [candidate custom field](/product/custom-fields) and map the column to it in
+  the import.
+- Pandapé tests and questionnaires, video interviews, messages, notes,
+  evaluations, admissions and attachments are not part of the export.
+
+## Privacy
+
+Credentials are never stored. The candidate rows are staged for the preview and
+deleted when the import ends, exactly as for other imports; see
+[Candidate imports](/security/privacy#candidate-imports).

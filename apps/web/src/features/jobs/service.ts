@@ -2,6 +2,8 @@ import { validateEntityCustomFields } from "@/features/custom-fields/server";
 import { sanitizeStoredValues } from "@/features/custom-fields/shared";
 import "server-only";
 
+type JobTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
 
 import { ApiError, type Cursor } from "@harly/api";
@@ -14,6 +16,7 @@ import {
   jobStages,
   type Job,
 } from "@harly/db";
+import type { StageKind } from "@harly/db/stage-kind";
 
 import { publicJobVisibilityConditions } from "./data";
 import { generateUniqueJobSlug } from "./slug";
@@ -22,6 +25,7 @@ import {
   changeJobStatus,
   recordJobUpdated,
   trashJobSafely,
+  type JobLifecycleSource,
   type JobStatusFailureCode,
 } from "./lifecycle";
 import { getPublishBlockers, publishBlockerMessage, type JobStatus } from "./validation";
@@ -157,12 +161,22 @@ function statusFailureToApiError(code: JobStatusFailureCode): ApiError {
   return ApiError.unprocessable(publishBlockerMessage(code));
 }
 
+export type CreateJobForApiOptions = {
+  /** The pipeline to create instead of the default stages (a migrated process). */
+  stages?: ReadonlyArray<{ name: string; kind: StageKind; color: string }>;
+  /** Runs in the creating transaction, e.g. to record where the job came from. */
+  onCreated?: (tx: JobTx, job: Job) => Promise<void>;
+  source?: JobLifecycleSource;
+};
+
 export async function createJobForApi(input: {
   workspaceId: string;
   actorUserId: string;
   values: JobApiInput;
+  options?: CreateJobForApiOptions;
 }): Promise<Job> {
   const { workspaceId, actorUserId, values } = input;
+  const options = input.options ?? {};
   const slug = await generateUniqueJobSlug(
     workspaceId,
     values.slug ?? values.title,
@@ -208,7 +222,18 @@ export async function createJobForApi(input: {
 
     await tx
       .insert(jobStages)
-      .values(defaultStageRows({ workspaceId, jobId: created.id }));
+      .values(
+        options.stages?.length
+          ? options.stages.map((stage, order) => ({
+              workspaceId,
+              jobId: created.id,
+              name: stage.name,
+              color: stage.color,
+              kind: stage.kind,
+              order,
+            }))
+          : defaultStageRows({ workspaceId, jobId: created.id }),
+      );
 
     // API-created jobs should behave exactly like dashboard-created jobs:
     // the caller is the initial, accountable recruiter for the role.
@@ -219,13 +244,15 @@ export async function createJobForApi(input: {
       role: "recruiter",
     });
 
+    await options.onCreated?.(tx, created);
+
     if (status === "draft") return { job: created, effects: null };
     const changed = await applyJobStatusChange(tx, {
       workspaceId,
       jobId: created.id,
       status,
       actor: { userId: actorUserId },
-      source: "api",
+      source: options.source ?? "api",
     });
     if (!changed.ok) throw statusFailureToApiError(changed.code);
     return { job: changed.job, effects: changed.effects };

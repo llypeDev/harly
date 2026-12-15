@@ -1,4 +1,4 @@
-import { FileSpreadsheet, PencilIcon, PlugIcon, RssIcon, WebhookIcon } from "lucide-react";
+import { FileInput, FileSpreadsheet, PencilIcon, PlugIcon, RssIcon, WebhookIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { getTranslations } from "next-intl/server";
 
@@ -127,6 +127,12 @@ const IMPORTERS: Importer[] = [
     logo: JoinLogo,
     logoClassName: "size-6",
     href: "/dashboard/candidates?import=join",
+  },
+  {
+    id: "pandape",
+    name: "Pandapé",
+    logo: FileInput,
+    href: "/dashboard/jobs/import/pandape",
   },
 ];
 

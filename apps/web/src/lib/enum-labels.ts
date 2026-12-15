@@ -30,6 +30,7 @@ const APPLICATION_SOURCES = [
   "ashby_import",
   "lever_import",
   "join_import",
+  "pandape_import",
   "manual",
   "referral",
   "linkedin",
